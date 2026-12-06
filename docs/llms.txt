@@ -18,7 +18,7 @@ key.
 
 Plainsay and Plainsay Cloud are operated by DMT Sp. z o.o. in Poland.
 
-A single dictation can run for up to 10 minutes. Plainsay stops recording and
+Local mode has no word or minute quota. A single dictation can run for up to 10 minutes. Plainsay stops recording and
 processes the captured audio at that boundary.
 
 History is enabled by default and keeps up to 100 local transcript records for
@@ -55,6 +55,7 @@ compare active recording time with the samples actually captured.
 - [Source](https://github.com/conrader/plainsay): the whole client, MIT licensed
 - [Releases](https://github.com/conrader/plainsay/releases): notarized builds, changelog
 - [Changelog](https://plainsay.app/changelog/): what changed in recent Plainsay releases, explained in plain words
+- [Plainsay 0.2.39](https://plainsay.app/changelog/0.2.39/): automatic update installation, per-app dictation profiles, private next dictation, remembered corrections, and optional audio muting while dictating
 - [Plainsay 0.2.38](https://plainsay.app/changelog/0.2.38/): long Mac dictations keep their last words — Voice Filter no longer trims your ending, and FluidAudio 0.15.8 keeps the tail of long Parakeet recordings
 - [Homepage](https://plainsay.app/): overview, pricing, screenshots
 - [Privacy Policy](https://plainsay.app/privacy/): how the website, Mac client, optional providers, and Plainsay Cloud handle data
@@ -65,11 +66,11 @@ compare active recording time with the samples actually captured.
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
 - [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
-- [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop allowances, local speech, and cloud workflows, with current official sources
-- [vs VoiceInk](https://plainsay.app/vs/voiceink/): a sourced comparison against another genuinely on-device, open-source competitor
-- [vs superwhisper](https://plainsay.app/vs/superwhisper/): a sourced comparison against a closed-source competitor with a free tier
-- [vs MacWhisper](https://plainsay.app/vs/macwhisper/): free Mac dictation versus file-transcription workflows, including MacWhisper’s free and paid editions
-- [vs macOS Dictation](https://plainsay.app/vs/macos-dictation/): an honest look at when the built-in OS feature is enough, and when it isn't
+- [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
+- [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
+- [vs superwhisper](https://plainsay.app/vs/superwhisper/): free local models and Pro cloud transcription through the Superwhisper proxy
+- [vs MacWhisper](https://plainsay.app/vs/macwhisper/): free Mac dictation versus file-transcription workflows, including MacWhisper’s free direct-download edition
+- [vs macOS Dictation](https://plainsay.app/vs/macos-dictation/): Keyboard settings show how general-text dictation is processed, excluding search boxes
 
 ## Translations
 
