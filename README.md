@@ -167,12 +167,12 @@ price, what stays on your Mac, what needs an account.
 |---|---|---|---|---|
 | **Plainsay** (12 MB DMG) | Local Whisper or Parakeet; optional Cloud | No word/minute quotas in Local mode (up to 10 min/recording), no account | Optional Cloud: US$4/mo or US$40/yr (VAT incl.) | MIT (Mac client) |
 | [Wispr Flow](https://plainsay.app/vs/wispr-flow/) | Cloud transcription | 2,000 words/week on desktop | Pro: US$15/mo (US$12/mo annual) | Proprietary |
-| [Superwhisper](https://plainsay.app/vs/superwhisper/) | Local models (Fast/Nano/Standard free) | Free catalog models | Pro: US$8.49/mo, US$84.99/yr, or US$249.99 once | Proprietary |
-| [VoiceInk](https://plainsay.app/vs/voiceink/) | Local models incl. Whisper & Parakeet | Build from source (official builds paid) | Paid one-time license | GPL-3.0 |
-| [MacWhisper](https://plainsay.app/vs/macwhisper/) | System dictation & file transcription | Free edition available | Pro: €64 one-time | Proprietary |
-| [Apple Dictation](https://plainsay.app/vs/macos-dictation/) | On-device or server (per macOS settings) | Included with macOS | — | Proprietary (macOS) |
+| [Superwhisper](https://plainsay.app/vs/superwhisper/) | Local models (Fast/Nano/Standard free); Pro adds cloud transcription via proxy | Free catalog models | Pro: US$8.49/mo, US$84.99/yr, or US$249.99 once | Proprietary |
+| [VoiceInk](https://plainsay.app/vs/voiceink/) | Local models incl. Whisper & Parakeet; optional cloud providers | Build from source or 7-day trial of official build | Paid one-time license | GPL-3.0 |
+| [MacWhisper](https://plainsay.app/vs/macwhisper/) | Local models and optional cloud; system dictation & file transcription | Free edition available | Pro: €64 one-time (direct download; App Store also offers subscriptions) | Proprietary |
+| [Apple Dictation](https://plainsay.app/vs/macos-dictation/) | Keyboard settings indicate on-device vs. server processing for general text (excludes search boxes) | Included with macOS | — | Proprietary (macOS) |
 
-*Comparison facts match the linked `/vs/` pages (checked 2026-09-05); each page links to official vendor sources and notes where the other app fits better.*
+*Comparison facts re-verified against vendor docs on 2026-12-06; each linked `/vs/` page cites official sources and notes where the other app fits better.*
 
 One worth stating here: Plainsay dictates, and that is all it does. It has no
 file import, so if you have recordings to transcribe rather than words to speak,
