@@ -1,7 +1,8 @@
 <p align="center"><img src="docs/assets/logo.svg" alt="Plainsay" width="96" height="96"></p>
 <h1 align="center">Plainsay</h1>
 <p align="center"><strong>Hold a key. Speak. Release. Get text at your cursor—or safely on the clipboard.</strong><br>
-A native Mac dictation app in a 12 MB download, with Whisper and Parakeet running locally.</p>
+A native Mac dictation app in a 12 MB download, with Whisper and Parakeet running locally.<br>
+Free, open-source alternative to Wispr Flow and Superwhisper — runs on your Mac.</p>
 <p align="center">
   <a href="https://github.com/conrader/plainsay/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/conrader/plainsay?style=flat-square"></a>
   <a href="https://github.com/conrader/plainsay/releases"><img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/conrader/plainsay/total?style=flat-square&label=GitHub%20downloads"></a>
@@ -162,11 +163,16 @@ flattering — each one ends with the cases where the other app is the better bu
 **[All the main Mac dictation apps compared](https://plainsay.app/compare/)** —
 price, what stays on your Mac, what needs an account.
 
-[vs Wispr Flow](https://plainsay.app/vs/wispr-flow/) ·
-[vs superwhisper](https://plainsay.app/vs/superwhisper/) ·
-[vs VoiceInk](https://plainsay.app/vs/voiceink/) ·
-[vs MacWhisper](https://plainsay.app/vs/macwhisper/) ·
-[vs Apple Dictation](https://plainsay.app/vs/macos-dictation/)
+| App | Speech processing | Free Mac usage | Paid option | License |
+|---|---|---|---|---|
+| **Plainsay** (12 MB DMG) | Local Whisper or Parakeet; optional Cloud | Unlimited Local mode, no account | Optional Cloud: US$4/mo or US$40/yr (VAT incl.) | MIT (Mac client) |
+| [Wispr Flow](https://plainsay.app/vs/wispr-flow/) | Cloud transcription | 2,000 words/week on desktop | Pro: US$15/mo (US$12/mo annual) | Proprietary |
+| [Superwhisper](https://plainsay.app/vs/superwhisper/) | Local models (Fast/Nano/Standard free) | Free catalog models | Pro: US$8.49/mo, US$84.99/yr, or US$249.99 once | Proprietary |
+| [VoiceInk](https://plainsay.app/vs/voiceink/) | Local models incl. Whisper & Parakeet | Build from source (official builds paid) | Paid one-time license | GPL-3.0 |
+| [MacWhisper](https://plainsay.app/vs/macwhisper/) | System dictation & file transcription | Free edition available | Pro: €64 one-time | Proprietary |
+| [Apple Dictation](https://plainsay.app/vs/macos-dictation/) | On-device or server (per macOS settings) | Included with macOS | — | Proprietary (macOS) |
+
+*Comparison facts match the linked `/vs/` pages (checked 2026-09-05); each page links to official vendor sources and notes where the other app fits better.*
 
 One worth stating here: Plainsay dictates, and that is all it does. It has no
 file import, so if you have recordings to transcribe rather than words to speak,
