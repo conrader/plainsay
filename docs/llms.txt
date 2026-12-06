@@ -64,13 +64,15 @@ compare active recording time with the samples actually captured.
 - [Nobody was checking the speech models](https://plainsay.app/verifying-models/): why a signed app that downloads an unverified Core ML model is a supply-chain gap, what WhisperKit and FluidAudio actually guarantee, the pinned-digest fix in v0.2.27, and the corrected missing-file rule after the Parakeet regression in v0.2.28
 - [How it works](https://plainsay.app/how-it-works/): the ASR engine internals (WhisperKit, FluidAudio/Parakeet) and the cleanup design, with real numbers
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
-- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation — including which cases we recommend a competitor for
+- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
 - [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
 - [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
 - [vs superwhisper](https://plainsay.app/vs/superwhisper/): free local models and Pro cloud transcription through the Superwhisper proxy
 - [vs MacWhisper](https://plainsay.app/vs/macwhisper/): free Mac dictation versus file-transcription workflows, including MacWhisper’s free direct-download edition
 - [vs macOS Dictation](https://plainsay.app/vs/macos-dictation/): Keyboard settings show how general-text dictation is processed, excluding search boxes
+- [vs Handy](https://plainsay.app/vs/handy/): Free local dictation with Intel Mac, Windows, and Linux builds.
+- [vs FluidVoice](https://plainsay.app/vs/fluidvoice/): Free personal dictation with built-in local cleanup on Apple silicon.
 
 ## Translations
 
