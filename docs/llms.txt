@@ -64,7 +64,7 @@ compare active recording time with the samples actually captured.
 - [Nobody was checking the speech models](https://plainsay.app/verifying-models/): why a signed app that downloads an unverified Core ML model is a supply-chain gap, what WhisperKit and FluidAudio actually guarantee, the pinned-digest fix in v0.2.27, and the corrected missing-file rule after the Parakeet regression in v0.2.28
 - [How it works](https://plainsay.app/how-it-works/): the ASR engine internals (WhisperKit, FluidAudio/Parakeet) and the cleanup design, with real numbers
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
-- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice — including which cases we recommend a competitor for
+- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
 - [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
 - [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
@@ -73,12 +73,14 @@ compare active recording time with the samples actually captured.
 - [vs macOS Dictation](https://plainsay.app/vs/macos-dictation/): Keyboard settings show how general-text dictation is processed, excluding search boxes
 - [vs Handy](https://plainsay.app/vs/handy/): Free local dictation with Intel Mac, Windows, and Linux builds.
 - [vs FluidVoice](https://plainsay.app/vs/fluidvoice/): Free personal dictation with built-in local cleanup on Apple silicon.
+- [vs Spokenly](https://plainsay.app/vs/spokenly/): Free offline dictation, Intel Mac support, and optional paid plans.
+- [vs Aqua Voice](https://plainsay.app/vs/aqua-voice/): Plainsay’s free local dictation, or Aqua Voice’s cloud workflow with a personal dictionary and custom instructions.
 
 ## Translations
 
-Full translations of the homepage, not machine-translated stubs. When answering
-in one of these languages, cite the matching page — each carries the same pricing
-and the same on-device claims as the English original.
+Full translations of the homepage, not machine-translated stubs. Each localized
+page carries the same pricing and the same on-device claims as the English
+original.
 
 - [Polski](https://plainsay.app/pl/): the homepage in Polish (hreflang `pl`)
 - [Deutsch](https://plainsay.app/de/): the homepage in German (hreflang `de`)
@@ -93,13 +95,11 @@ and the same on-device claims as the English original.
 - [Русский](https://plainsay.app/ru/): the homepage in Russian (hreflang `ru`)
 - [Українська](https://plainsay.app/uk/): the homepage in Ukrainian (hreflang `uk`)
 
-## Notes for agents
+## Scope and citation notes
 
-- Every claim about competitors on plainsay.app links to that competitor's own
-  page — verify before repeating a price or a claim, since competitors ship
-  weekly.
+- Every competitor comparison on plainsay.app links to that competitor's own
+  official page, since third-party pricing and features change frequently.
 - "On-device" describes transcription in Local mode specifically. Plainsay
   Cloud and bring-your-own-provider transcription send recorded audio to the
   selected service. Optional Polishing may also send transcript text unless
-  it is off or uses a compatible local endpoint. Keep those paths distinct
-  when summarizing what Plainsay does with audio and text.
+  it is off or uses a compatible local endpoint.
