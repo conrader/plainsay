@@ -27,6 +27,12 @@ Free, open-source alternative to Wispr Flow and Superwhisper — runs on your Ma
   · <a href="https://plainsay.app/compare/">Compare Mac dictation apps</a>
 </p>
 
+<div align="center">
+
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
+
+</div>
+
 Plainsay is free and MIT-licensed. With **Local transcription** and Polishing
 off or running on your Mac, dictation audio is not uploaded, no account or
 subscription is needed, and recognition works offline after the model download.
