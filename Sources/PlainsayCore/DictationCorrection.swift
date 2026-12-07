@@ -145,7 +145,7 @@ public final class LastDictation {
 
     public func proposal(replacement: String, isUndo: Bool = false) -> DictationCorrectionProposal {
         DictationCorrectionProposal(revision: revision, original: text,
-            replacement: sanitizeForInsertion(replacement), isUndo: isUndo)
+            replacement: isUndo ? replacement : sanitizeForInsertion(replacement), isUndo: isUndo)
     }
 
     public func apply(_ proposal: DictationCorrectionProposal) async throws {

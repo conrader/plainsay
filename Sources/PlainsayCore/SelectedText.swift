@@ -41,8 +41,10 @@ public final class SelectedText {
     /// Apps with incomplete Accessibility support retain the manual Copy path.
     public func replace(with replacement: String) async throws {
         guard !application.isTerminated else { throw VoiceEditError.selectionChanged }
-        guard application.activate(options: []) else { throw VoiceEditError.selectionChanged }
-        try await Task.sleep(for: .milliseconds(200))
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier != application.processIdentifier {
+            _ = application.activate(options: [])
+            try await Task.sleep(for: .milliseconds(200))
+        }
         try Task.checkCancellation()
         let app = AXUIElementCreateApplication(application.processIdentifier)
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == application.processIdentifier,
