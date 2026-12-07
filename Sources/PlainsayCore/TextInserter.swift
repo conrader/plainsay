@@ -8,20 +8,27 @@ import Foundation
 /// `clearContents()`, so the data has to be copied out eagerly rather than held
 /// by reference.
 public struct PasteboardSnapshot: Sendable {
-    /// One dictionary per item: pasteboard type → raw data.
-    let items: [[String: Data]]
+    struct Representation: Sendable {
+        let type: String
+        let data: Data
+    }
+
+    /// One ordered list of representations per item, preserving `NSPasteboardItem.types`
+    /// preference order across capture and restore.
+    let items: [[Representation]]
 
     public var isEmpty: Bool { items.allSatisfy(\.isEmpty) }
 
     public static func capture(from pasteboard: NSPasteboard) -> PasteboardSnapshot {
         let items = (pasteboard.pasteboardItems ?? []).map { item in
-            var copy: [String: Data] = [:]
+            var representations: [Representation] = []
+            representations.reserveCapacity(item.types.count)
             for type in item.types {
                 if let data = item.data(forType: type) {
-                    copy[type.rawValue] = data
+                    representations.append(Representation(type: type.rawValue, data: data))
                 }
             }
-            return copy
+            return representations
         }
         return PasteboardSnapshot(items: items)
     }
@@ -30,11 +37,11 @@ public struct PasteboardSnapshot: Sendable {
         pasteboard.clearContents()
         guard !isEmpty else { return }
 
-        let restored = items.compactMap { dict -> NSPasteboardItem? in
-            guard !dict.isEmpty else { return nil }
+        let restored = items.compactMap { representations -> NSPasteboardItem? in
+            guard !representations.isEmpty else { return nil }
             let item = NSPasteboardItem()
-            for (type, data) in dict {
-                item.setData(data, forType: NSPasteboard.PasteboardType(type))
+            for representation in representations {
+                item.setData(representation.data, forType: NSPasteboard.PasteboardType(representation.type))
             }
             return item
         }
@@ -217,7 +224,7 @@ public struct PasteboardTextInserter: TextInserting {
             // right after, and the second copy would vanish back to whatever was
             // on the clipboard before the dictation. Only restore if nothing else
             // touched the pasteboard since our own write.
-            if pasteboard.changeCount == changeCountAfterOurWrite {
+            if !Task.isCancelled, pasteboard.changeCount == changeCountAfterOurWrite {
                 snapshot.restore(to: pasteboard)
             }
         }

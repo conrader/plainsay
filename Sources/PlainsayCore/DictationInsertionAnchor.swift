@@ -103,9 +103,13 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
     }
 
     public func replace(with text: String) async throws {
-        guard usable, confirmed, Date().timeIntervalSince(updatedAt) <= 300, !app.isTerminated,
-              app.activate(options: []) else { throw DictationCorrectionError.stale }
-        try await Task.sleep(for: .milliseconds(200))
+        guard usable, confirmed, Date().timeIntervalSince(updatedAt) <= 300, !app.isTerminated else {
+            throw DictationCorrectionError.stale
+        }
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier != app.processIdentifier {
+            _ = app.activate(options: [])
+            try await Task.sleep(for: .milliseconds(200))
+        }
         try Task.checkCancellation()
         guard focusMatches(), Self.value(element, kAXValueAttribute) as? String == document,
               let expected = Self.replacing(document, range: range, with: text) else {
@@ -140,7 +144,10 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
     }
 
     private static func checkedRange(_ range: NSRange, in document: String) -> Range<String.Index>? {
-        guard let converted = Range(range, in: document), NSRange(converted, in: document) == range,
+        let utf16Count = document.utf16.count
+        guard range.location >= 0, range.length >= 0,
+              range.location <= utf16Count, range.length <= utf16Count - range.location,
+              let converted = Range(range, in: document), NSRange(converted, in: document) == range,
               (converted.lowerBound == document.endIndex || document.indices.contains(converted.lowerBound)),
               (converted.upperBound == document.endIndex || document.indices.contains(converted.upperBound)) else { return nil }
         return converted
@@ -171,7 +178,7 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
         let ax = result as! AXValue
         guard AXValueGetType(ax) == .cfRange else { return nil }
         var range = CFRange()
-        guard AXValueGetValue(ax, .cfRange, &range) else { return nil }
+        guard AXValueGetValue(ax, .cfRange, &range), range.location >= 0, range.length >= 0 else { return nil }
         return NSRange(location: range.location, length: range.length)
     }
 }

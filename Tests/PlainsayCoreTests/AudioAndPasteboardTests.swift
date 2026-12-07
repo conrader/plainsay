@@ -216,6 +216,37 @@ struct PasteboardSnapshotTests {
         #expect(pasteboard.data(forType: type) == payload)
     }
 
+    @Test("Multi-type items preserve representation preference order across snapshot and restore")
+    func preservesTypePreferenceOrder() throws {
+        let pasteboard = makePasteboard()
+        let orderedTypes = [
+            NSPasteboard.PasteboardType("com.plainsay.test.first"),
+            NSPasteboard.PasteboardType("com.plainsay.test.second"),
+            NSPasteboard.PasteboardType("com.plainsay.test.third"),
+            NSPasteboard.PasteboardType.string,
+        ]
+
+        let item = NSPasteboardItem()
+        for (index, type) in orderedTypes.enumerated() {
+            item.setData(Data("payload-\(index)".utf8), forType: type)
+        }
+        pasteboard.clearContents()
+        pasteboard.writeObjects([item])
+
+        let snapshot = PasteboardSnapshot.capture(from: pasteboard)
+        #expect(snapshot.items.first?.map(\.type) == orderedTypes.map(\.rawValue))
+
+        pasteboard.clearContents()
+        pasteboard.setString("dictated text", forType: .string)
+        snapshot.restore(to: pasteboard)
+
+        let restoredItem = try #require(pasteboard.pasteboardItems?.first)
+        #expect(restoredItem.types == orderedTypes)
+        for (index, type) in orderedTypes.enumerated() {
+            #expect(restoredItem.data(forType: type) == Data("payload-\(index)".utf8))
+        }
+    }
+
     @Test("Restoring an empty snapshot leaves the pasteboard empty, not stale")
     func emptySnapshotClears() {
         let pasteboard = makePasteboard()
@@ -387,6 +418,43 @@ struct PasteboardTextInserterTests {
         #expect(outcome == .inserted)
         #expect(sleeps == [pasteDelay, restoreDelay])
         #expect(pasteboard.string(forType: .string) == "copied meanwhile")
+    }
+
+    @Test("Confirmed paste skips restoring if the task is cancelled during restoreDelay")
+    func confirmedPasteSkipsRestoreWhenCancelled() async {
+        let pasteboard = makePasteboard()
+        pasteboard.clearContents()
+        pasteboard.setString("original clipboard", forType: .string)
+
+        let pasteDelay: Duration = .milliseconds(20)
+        let restoreDelay: Duration = .milliseconds(600)
+        let inserter = PasteboardTextInserter(pasteDelay: pasteDelay, restoreDelay: restoreDelay)
+
+        let task = Task { @MainActor in
+            await inserter.insert(
+                "dictated text",
+                keepOnClipboard: false,
+                concealed: false,
+                pasteboard: pasteboard,
+                isTrusted: { true },
+                certaintyProbe: { .confirmed },
+                captureSnapshot: { PasteboardSnapshot.capture(from: $0) },
+                sendPaste: {},
+                sleep: { duration in
+                    if duration == restoreDelay {
+                        try? await Task.sleep(for: .seconds(10))
+                    }
+                }
+            )
+        }
+
+        // Wait briefly so the task reaches restoreDelay, then cancel it.
+        try? await Task.sleep(for: .milliseconds(20))
+        task.cancel()
+        let outcome = await task.value
+
+        #expect(outcome == .inserted)
+        #expect(pasteboard.string(forType: .string) == "dictated text")
     }
 
     @Test("keepOnClipboard skips snapshot capture and restoreDelay")

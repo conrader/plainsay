@@ -105,6 +105,11 @@ struct DictationCorrectionCommandTests {
         #expect(DictationInsertionAnchor.replacing(original, range: NSRange(location: 1, length: 1), with: "x") == nil)
         #expect(DictationInsertionAnchor.replacing(original, range: NSRange(location: 99, length: 1), with: "x") == nil)
         #expect(DictationInsertionAnchor.replacing("e\u{301}", range: NSRange(location: 0, length: 1), with: "x") == nil)
+        #expect(DictationInsertionAnchor.replacing("a\r\nb", range: NSRange(location: 1, length: 1), with: "x") == nil)
+        #expect(DictationInsertionAnchor.replacing("a\r\nb", range: NSRange(location: 1, length: 2), with: "X") == "aXb")
+        #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: -1, length: 0), with: "x") == nil)
+        #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: 0, length: -1), with: "x") == nil)
+        #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: Int.max, length: 1), with: "x") == nil)
         #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: 3, length: 0), with: "def") == "abcdef")
     }
 
@@ -196,6 +201,24 @@ struct LastDictationTests {
         try await dictation.apply(dictation.proposal(replacement: "Previous selection", isUndo: true))
         #expect(dictation.undoText == nil)
         #expect(target.received == ["Meet Thursday.", "Meet Tuesday.", "Previous selection"])
+    }
+
+    @Test("Undo preserves exact CRLF text from the replaced selection while normal proposals still sanitize")
+    func undoPreservesOriginalCRLF() async throws {
+        let originalCRLF = "line 1\r\nline 2"
+        let target = CorrectionTarget(replacedText: originalCRLF)
+        let dictation = LastDictation(text: "Dictated replacement.", target: target)
+
+        let editProposal = dictation.proposal(replacement: "Clean\r\n\u{1B}text")
+        #expect(editProposal.replacement == "Clean\ntext")
+
+        let undoText = try #require(dictation.undoText)
+        #expect(undoText == originalCRLF)
+        let undoProposal = dictation.proposal(replacement: undoText, isUndo: true)
+        #expect(undoProposal.replacement == originalCRLF)
+        try await dictation.apply(undoProposal)
+        #expect(dictation.text == originalCRLF)
+        #expect(target.received == [originalCRLF])
     }
 
     @Test("A stale preview cannot be applied twice")
