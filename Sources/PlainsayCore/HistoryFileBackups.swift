@@ -108,10 +108,14 @@ extension HistoryFile {
     /// Applies owner-only permissions and backup exclusion, then reads both
     /// back. A copy we cannot make private is not a copy we may rely on.
     static func makePrivate(_ url: URL) -> Bool {
-        if let info = linkStatus(url.path), Int(info.st_mode) & 0o077 != 0 {
+        guard let info = linkStatus(url.path),
+              Int(info.st_mode) & Int(S_IFMT) == Int(S_IFREG) else { return false }
+        if Int(info.st_mode) & 0o077 != 0 {
             _ = chmod(url.path, privateMode)
         }
-        guard let after = linkStatus(url.path), Int(after.st_mode) & 0o077 == 0 else { return false }
+        guard let after = linkStatus(url.path),
+              Int(after.st_mode) & Int(S_IFMT) == Int(S_IFREG),
+              Int(after.st_mode) & 0o077 == 0 else { return false }
         PrivateFiles.excludeFromBackup(url)
         return PrivateFiles.isExcludedFromBackup(url)
     }

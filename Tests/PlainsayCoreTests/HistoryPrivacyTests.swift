@@ -420,4 +420,75 @@ struct HistoryPrivacyTests {
         #expect(!loaded.deletionFailed)
         #expect(!FileManager.default.fileExists(atPath: old.path))
     }
+
+    @Test("An unsearchable parent directory makes HistoryFile.load return .unreadable and keeps history protected",
+          .enabled(if: notRoot, "root ignores directory modes"))
+    func unsearchableParentDirectoryProtectsHistory() throws {
+        let parent = makeDirectory()
+        defer {
+            try? setMode(0o700, parent)
+            try? FileManager.default.removeItem(at: parent)
+        }
+        let dir = parent.appendingPathComponent("nested", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let original = record("kept across EACCES", age: day)
+        try write("[\(try json(original))]", to: historyURL(dir))
+
+        try setMode(0o000, parent)
+        #expect(HistoryFile.load(from: historyURL(dir)) == .unreadable)
+
+        let loaded = history(dir)
+        #expect(loaded.diskState == .protected)
+        loaded.add(record("added while locked"))
+        #expect(loaded.saveFailed && loaded.unsavedInMemory)
+
+        try setMode(0o700, parent)
+        loaded.add(record("after unlock"))
+        #expect(!loaded.saveFailed && !loaded.unsavedInMemory)
+        #expect(loaded.diskState == .owned)
+        #expect(history(dir).records.map(\.text) == ["after unlock", "added while locked", "kept across EACCES"])
+    }
+
+    @Test("A protected history stays protected if its directory briefly loses search permission",
+          .enabled(if: notRoot, "root ignores directory modes"))
+    func protectedHistorySurvivesTransientDirectoryLockout() throws {
+        let dir = makeDirectory()
+        defer {
+            try? setMode(0o700, dir)
+            try? setMode(0o600, historyURL(dir))
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let original = record("must not be wiped", age: day)
+        try write("[\(try json(original))]", to: historyURL(dir))
+        try setMode(0o000, historyURL(dir))
+
+        let loaded = history(dir)
+        #expect(loaded.diskState == .protected)
+
+        // Losing search permission on `dir` during a save must not downgrade `.protected` to `.owned`.
+        try setMode(0o000, dir)
+        loaded.add(record("during lockout"))
+        #expect(loaded.diskState == .protected)
+        #expect(loaded.saveFailed)
+
+        try setMode(0o700, dir)
+        try setMode(0o600, historyURL(dir))
+        loaded.add(record("after recovery"))
+        #expect(!loaded.saveFailed)
+        #expect(history(dir).records.map(\.text) == ["after recovery", "during lockout", "must not be wiped"])
+    }
+
+    @Test("HistoryFile.makePrivate refuses a symlink without modifying its target's mode")
+    func makePrivateDoesNotFollowSymlink() throws {
+        let dir = makeDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let target = dir.appendingPathComponent("target.json")
+        try write("content", to: target)
+        try setMode(0o644, target)
+        let link = dir.appendingPathComponent("link.json")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+
+        #expect(!HistoryFile.makePrivate(link))
+        #expect(try mode(target) == 0o644)
+    }
 }

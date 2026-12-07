@@ -7,31 +7,74 @@ public enum Keychain {
     public static let service = "com.plainsay.dictation"
     public static let geminiKeyAccount = "gemini-api-key"
 
-    public static func set(_ value: String, account: String, service: String = Keychain.service) {
+    struct Backend: Sendable {
+        let update: @Sendable (CFDictionary, CFDictionary) -> OSStatus
+        let add: @Sendable (CFDictionary) -> OSStatus
+        let copyMatching: @Sendable (CFDictionary) -> (OSStatus, CFTypeRef?)
+        let delete: @Sendable (CFDictionary) -> OSStatus
+
+        static let live = Backend(
+            update: { SecItemUpdate($0, $1) },
+            add: { SecItemAdd($0, nil) },
+            copyMatching: { query in
+                var item: CFTypeRef?
+                let status = SecItemCopyMatching(query, &item)
+                return (status, item)
+            },
+            delete: { SecItemDelete($0) }
+        )
+    }
+
+    @discardableResult
+    public static func set(_ value: String, account: String, service: String = Keychain.service) -> Bool {
+        set(value, account: account, service: service, backend: .live)
+    }
+
+    @discardableResult
+    static func set(
+        _ value: String,
+        account: String,
+        service: String = Keychain.service,
+        backend: Backend
+    ) -> Bool {
+        guard !value.isEmpty else {
+            return delete(account: account, service: service, backend: backend)
+        }
+
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
         ]
-
-        guard !value.isEmpty else {
-            SecItemDelete(query as CFDictionary)
-            return
-        }
-
         let data = Data(value.utf8)
         let attributes: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
         ]
 
-        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        var status = backend.update(query as CFDictionary, attributes as CFDictionary)
         if status == errSecItemNotFound {
-            SecItemAdd(query.merging(attributes) { $1 } as CFDictionary, nil)
+            status = backend.add(query.merging(attributes) { $1 } as CFDictionary)
+            if status == errSecDuplicateItem {
+                status = backend.update(query as CFDictionary, attributes as CFDictionary)
+            }
         }
+        if status != errSecSuccess {
+            Log.pipeline.error("Keychain set failed for account \(account, privacy: .public): OSStatus \(status, privacy: .public)")
+            return false
+        }
+        return true
     }
 
     public static func get(account: String, service: String = Keychain.service) -> String? {
+        get(account: account, service: service, backend: .live)
+    }
+
+    static func get(
+        account: String,
+        service: String = Keychain.service,
+        backend: Backend
+    ) -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -40,9 +83,14 @@ public enum Keychain {
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
 
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data,
+        let (status, item) = backend.copyMatching(query as CFDictionary)
+        guard status == errSecSuccess else {
+            if status != errSecItemNotFound {
+                Log.pipeline.error("Keychain get failed for account \(account, privacy: .public): OSStatus \(status, privacy: .public)")
+            }
+            return nil
+        }
+        guard let data = item as? Data,
               let string = String(data: data, encoding: .utf8),
               !string.isEmpty
         else { return nil }
@@ -50,11 +98,26 @@ public enum Keychain {
         return string
     }
 
-    public static func delete(account: String, service: String = Keychain.service) {
-        SecItemDelete([
+    @discardableResult
+    public static func delete(account: String, service: String = Keychain.service) -> Bool {
+        delete(account: account, service: service, backend: .live)
+    }
+
+    @discardableResult
+    static func delete(
+        account: String,
+        service: String = Keychain.service,
+        backend: Backend
+    ) -> Bool {
+        let status = backend.delete([
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
         ] as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            Log.pipeline.error("Keychain delete failed for account \(account, privacy: .public): OSStatus \(status, privacy: .public)")
+            return false
+        }
+        return true
     }
 }

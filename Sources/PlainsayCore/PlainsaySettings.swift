@@ -194,12 +194,12 @@ public final class PlainsaySettings {
         Keychain.get(account: $0.keychainAccount) ?? ""
     }
     @ObservationIgnored var cleanupKeyStore: (String, CleanupProvider) -> Void = {
-        Keychain.set($0, account: $1.keychainAccount)
+        _ = Keychain.set($0, account: $1.keychainAccount)
     }
     /// Account-addressed key writes (the legacy Gemini setter and speech
     /// keys). Swapped by tests for the same reason as `cleanupKeyStore`.
     @ObservationIgnored var accountKeyStore: (String, String) -> Void = {
-        Keychain.set($0, account: $1)
+        _ = Keychain.set($0, account: $1)
     }
 
     /// Whether a Polishing key is stored, for callers that poll (the HUD chip
@@ -400,7 +400,7 @@ public final class PlainsaySettings {
         replacementRules = decode(.replacementRules, ReplacementRuleSet())
         dismissedTermProposals = defaults.stringArray(forKey: Key.dismissedTermProposals.rawValue) ?? []
         cleanupEnabled = defaults.object(forKey: Key.cleanupEnabled.rawValue) as? Bool ?? true
-        usageStatisticsConsentRevision = defaults.integer(forKey: Key.usageStatisticsConsentRevision.rawValue)
+        usageStatisticsConsentRevision = max(0, defaults.integer(forKey: Key.usageStatisticsConsentRevision.rawValue))
         playFeedbackSounds = defaults.object(forKey: Key.playFeedbackSounds.rawValue) as? Bool ?? true
         muteOutputWhileRecording = defaults.object(forKey: Key.muteOutputWhileRecording.rawValue) as? Bool ?? false
         historyEnabled = defaults.object(forKey: Key.historyEnabled.rawValue) as? Bool ?? true
