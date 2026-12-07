@@ -202,7 +202,7 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         var fields: [(String, String)] = [("model", model), ("response_format", "json")]
-        if let language { fields.append(("language", language)) }
+        if let language, !language.isEmpty { fields.append(("language", language)) }
         // Same glossary trick as on-device: Whisper conditions on this text.
         if let prompt, !prompt.isEmpty { fields.append(("prompt", prompt)) }
 
