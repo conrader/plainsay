@@ -85,7 +85,7 @@
   .card strong{color:var(--signal)}
   address{font-style:normal;line-height:1.75}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "url": "https://plainsay.app/about/", "name": "Who makes Plainsay", "description": "Plainsay is built and operated by DMT Sp. z o.o. in Baranowo, Poland. Company registration, contact details, and what we publish so you can check our claims rather than trust them.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "mainEntity": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "url": "https://plainsay.app/about/", "name": "Who makes Plainsay", "description": "Plainsay is built and operated by DMT Sp. z o.o. in Baranowo, Poland. Company registration, contact details, and what we publish so you can check our claims rather than trust them.", "inLanguage": "en", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "mainEntity": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}}</script>
 </head>
 <body>
 <div class="page">
@@ -100,7 +100,7 @@
     </div>
   </nav>
 
-  <div class="wrap">
+  <main class="wrap">
 
     <header class="hero">
       <div class="eyebrow">About</div>
@@ -140,7 +140,8 @@
       <h2 class="big">What we publish so you can check us</h2>
       <p class="dim">Every privacy claim on this site is the kind that is easy to make and hard to verify. These are the things we put in the open so you do not have to take our word for any of it:</p>
       <ul class="plain">
-        <li><b>The Mac client is MIT licensed.</b> The <a href="https://github.com/conrader/plainsay">full source</a> is on GitHub. If Local mode uploaded your audio, it would be visible in that code, and anyone could say so publicly.</li>
+        <li><b>The Mac client is MIT licensed and free in Local mode.</b> The <a href="https://github.com/conrader/plainsay">full source</a> is on GitHub. Local mode is free and account-free, running WhisperKit or FluidAudio Parakeet on-device. Optional Plainsay Cloud is US$4/month or US$40/year, VAT included, funding development without gating Local mode.</li>
+        <li><b>Privacy controls are explicit.</b> Private next dictation keeps a single dictation on-device and out of History, and optional anonymous usage statistics are off by default.</li>
         <li><b>Releases are signed and notarized.</b> Every build is signed with an Apple Developer ID and notarized by Apple, and <a href="https://github.com/conrader/plainsay/releases">published with its checksums</a>.</li>
         <li><b>The benchmarks are reproducible.</b> The <a href="https://github.com/conrader/plainsay/blob/main/BENCHMARK.md">method and the raw result data</a> are in the repository, so the speed and accuracy numbers can be re-run rather than trusted.</li>
         <li><b>The comparisons name their sources.</b> Our <a href="/compare/">comparison page</a> cites where each competitor claim comes from, and says plainly when a rival is the better choice.</li>
@@ -157,7 +158,7 @@
       <p><a href="/privacy/">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="/terms/">Terms of Service</a></p>
     </section>
 
-  </div>
+  </main>
 
   <footer>
     <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
@@ -165,9 +166,11 @@
     <span class="spacer"></span>
     <div class="links">
       <a href="/">Home</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
       <a href="/why-on-device/">Why on-device</a>
       <a href="/how-it-works/">How it works</a>
-      <a href="/about/">About</a>
+      <a href="/about/" aria-current="page">About</a>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
       <a href="https://github.com/conrader/plainsay">Source</a>

@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/terms/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Terms of Service — Plainsay", "url": "https://plainsay.app/terms/", "description": "Terms for the free Plainsay Local app, optional Plainsay Cloud subscription, accounts, billing, usage limits, cancellation, and consumer rights.", "inLanguage": "en", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/"}}</script>
 <style>
   :root{
     --ink:#14161a;--bone:#f2efe9;--slate:#7a8194;--signal:#6fd3c7;--ember:#e8896b;
@@ -72,7 +73,7 @@
       <div class="eyebrow">Legal · Terms</div>
       <h1>Local is free. Cloud is optional.</h1>
       <p class="sub">These terms keep the open-source Mac app separate from the optional paid service and explain the Cloud price, allowance, renewal, cancellation, withdrawal, and complaint rules.</p>
-      <div class="updated">Effective 29 August 2026</div>
+      <div class="updated">Effective 29 August 2026 · Last updated 7 December 2026</div>
     </header>
 
     <section id="provider">
@@ -99,7 +100,7 @@
         <table>
           <thead><tr><th>Mode</th><th>What it is</th><th>Payment to DMT</th><th>Who processes content</th></tr></thead>
           <tbody>
-            <tr><td>Plainsay Local</td><td>The open-source Mac app with on-device speech recognition and optional local Polishing</td><td>Free</td><td>Your Mac</td></tr>
+            <tr><td>Plainsay Local</td><td>The free, account-free open-source Mac app with on-device speech recognition (WhisperKit or FluidAudio Parakeet) and optional local Polishing</td><td>Free</td><td>Your Mac</td></tr>
             <tr><td>Bring your own key</td><td>The app connects directly to an API or compatible endpoint you configure</td><td>No Cloud fee to DMT; your provider may charge you</td><td>The provider you choose, under its terms</td></tr>
             <tr><td>Plainsay Cloud</td><td>DMT’s hosted speech recognition and Polishing service</td><td>Paid recurring subscription</td><td>DMT and the providers described in the Privacy Policy</td></tr>
           </tbody>
@@ -116,8 +117,8 @@
 
     <section id="requirements">
       <h2>4. Technical requirements and permissions</h2>
-      <p>The official Mac build currently requires Apple silicon and macOS 14 or later. Core operation needs microphone and accessibility permissions. Some actions use clipboard or automation permissions. Local speech models require a download and disk space; Cloud and bring-your-own-key modes require internet access. The app is distributed directly by DMT rather than through the Mac App Store and uses Apple signing, notarization, and signed update metadata.</p>
-      <p>Features may depend on macOS, hardware, a configured provider, or third-party availability. Review the app’s mode indicator before dictating confidential material: Local mode and hosted modes have different data flows.</p>
+      <p>The official Mac build currently requires Apple silicon and macOS 14 or later. Core operation needs microphone and accessibility permissions. Some actions use clipboard or automation permissions. Local speech models (WhisperKit or FluidAudio Parakeet) require a one-time download and disk space; Cloud and bring-your-own-key modes require internet access. The app is distributed directly by DMT (DMG and Homebrew cask <code>brew install --cask conrader/plainsay/plainsay</code>) rather than through the Mac App Store and uses Apple signing, notarization, and signed update metadata. Signed updates download and install automatically by default; automatic installation and checks can be disabled in Settings → General.</p>
+      <p>Features may depend on macOS, hardware, a configured provider, or third-party availability. Review the app’s mode indicator before dictating confidential material: Local mode and hosted modes have different data flows. You can also use <strong>Private next dictation</strong> to keep a single dictation on-device and out of History. Optional anonymous usage statistics are off by default.</p>
     </section>
 
     <section id="contract">
@@ -134,10 +135,10 @@
     <section id="price">
       <h2>6. Price, billing, and renewal</h2>
       <div class="card">
-        <p><strong>Monthly:</strong> USD 4 gross per month, including applicable VAT.</p>
-        <p><strong>Annual:</strong> USD 40 gross per year, including applicable VAT.</p>
+        <p><strong>Monthly:</strong> US$4/month (US$4 gross per month, VAT included).</p>
+        <p><strong>Annual:</strong> US$40/year (US$40 gross per year, VAT included).</p>
       </div>
-      <p>These are final gross consumer prices. VAT is included and is not added on top of USD 4 or USD 40 at checkout. The binding total, currency, billing interval, and first charge date are shown immediately before you order, with no undisclosed mandatory charge. Stripe processes payment details; DMT does not receive your full card number.</p>
+      <p>These are final gross consumer prices. VAT is included and is not added on top of US$4 or US$40 at checkout. The binding total, currency, billing interval, and first charge date are shown immediately before you order, with no undisclosed mandatory charge. Stripe processes payment details; DMT does not receive your full card number.</p>
       <p>A subscription renews automatically for the same billing interval until cancelled. Stripe normally charges the saved payment method at the start of each period. If a payment fails, we may retry it and temporarily limit Cloud after reasonable notice. You are responsible only for charges properly disclosed and authorized under applicable law.</p>
     </section>
 
@@ -260,6 +261,9 @@
     <span class="spacer"></span>
     <div class="links">
       <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/" aria-current="page">Terms</a>
       <a href="https://github.com/conrader/plainsay">Source</a>
