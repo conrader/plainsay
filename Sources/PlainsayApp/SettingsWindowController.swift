@@ -67,6 +67,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         // Release the closed window so its SwiftUI view hierarchy (including
         // Permissions polling) tears down cleanly and reopening picks up any
         // interface-language change in the window title.

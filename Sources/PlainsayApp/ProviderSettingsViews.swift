@@ -12,7 +12,11 @@ struct APIKeyField: View {
     let onSave: (String) -> Void
 
     @State private var draft = ""
-    @State private var saved = false
+    @State private var savedKey: String?
+
+    private var isSaved: Bool {
+        savedKey != nil && draft == savedKey
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -21,12 +25,12 @@ struct APIKeyField: View {
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(save)
                 Button(
-                    saved
+                    isSaved
                         ? Localization.appString("apiKey.saved", fallback: "Saved")
                         : Localization.appString("apiKey.save", fallback: "Save"),
                     action: save
                 )
-                .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(Self.validatedKey(for: draft) == nil)
             }
 
             HStack(spacing: 10) {
@@ -44,7 +48,7 @@ struct APIKeyField: View {
                     Button("Remove", role: .destructive) {
                         onSave("")
                         draft = ""
-                        saved = false
+                        savedKey = nil
                     }
                     .buttonStyle(.borderless)
                     .font(.callout)
@@ -52,12 +56,29 @@ struct APIKeyField: View {
             }
         }
         .onAppear { draft = currentKey }
-        .onChange(of: currentKey) { _, new in draft = new }
+        .onChange(of: currentKey) { _, new in
+            if new != draft {
+                draft = new
+                savedKey = nil
+            }
+        }
+        .onChange(of: draft) { _, new in
+            if new != savedKey {
+                savedKey = nil
+            }
+        }
+    }
+
+    nonisolated static func validatedKey(for draft: String) -> String? {
+        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     private func save() {
-        onSave(draft.trimmingCharacters(in: .whitespacesAndNewlines))
-        saved = true
+        guard let key = Self.validatedKey(for: draft) else { return }
+        draft = key
+        onSave(key)
+        savedKey = key
     }
 }
 

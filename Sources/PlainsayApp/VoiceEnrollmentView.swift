@@ -1,5 +1,96 @@
+import Observation
 import SwiftUI
 import PlainsayCore
+
+/// Owns the per-view enrollment task lifecycle so closing the view or
+/// restarting enrollment while model preparation is in flight cannot start the
+/// microphone afterwards or let a superseded task cancel a newer run.
+@MainActor
+@Observable
+final class VoiceEnrollmentSession {
+    private(set) var secondsRemaining = 0
+    private(set) var errorMessage: String?
+    private(set) var recordTask: Task<Void, Never>?
+    private var generation: UInt64 = 0
+
+    var isActive: Bool { recordTask != nil }
+
+    func record(
+        sampleSeconds: Int = 6,
+        prepare: @escaping @MainActor () async throws -> Void,
+        start: @escaping @MainActor () async throws -> Void,
+        sleepOneSecond: @escaping @MainActor () async throws -> Void = { try await Task.sleep(for: .seconds(1)) },
+        stopAndExtract: @escaping @MainActor () async throws -> [Float]?,
+        cancelEnrollment: @escaping @MainActor () -> Void,
+        onEnrolled: @escaping @MainActor ([Float]) -> Void
+    ) {
+        errorMessage = nil
+        generation &+= 1
+        let run = generation
+        recordTask?.cancel()
+        recordTask = Task { @MainActor [weak self] in
+            defer {
+                if let self, self.generation == run {
+                    self.recordTask = nil
+                }
+            }
+            do {
+                try await prepare()
+                try Task.checkCancellation()
+                guard let self, self.generation == run else { return }
+
+                try await start()
+                if Task.isCancelled || self.generation != run {
+                    // `start()` may have begun capturing while the view disappeared;
+                    // stop the mic unless a newer enrollment run now owns it.
+                    if !self.isActive {
+                        cancelEnrollment()
+                    }
+                    return
+                }
+
+                self.secondsRemaining = sampleSeconds
+                for _ in 0..<sampleSeconds {
+                    try Task.checkCancellation()
+                    try await sleepOneSecond()
+                    guard self.generation == run else { return }
+                    self.secondsRemaining -= 1
+                }
+
+                let embedding = try await stopAndExtract()
+                try Task.checkCancellation()
+                guard self.generation == run else { return }
+
+                if let embedding {
+                    onEnrolled(embedding)
+                } else {
+                    self.errorMessage = Localization.appString(
+                        "voice.tooQuiet", fallback: "That was too quiet or too short — try again and speak clearly."
+                    )
+                }
+            } catch is CancellationError {
+                if let self, self.generation == run {
+                    cancelEnrollment()
+                }
+            } catch {
+                if let self, self.generation == run {
+                    cancelEnrollment()
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    func cancel(isRecording: Bool, cancelEnrollment: @MainActor () -> Void) {
+        let hadActiveRun = recordTask != nil
+        generation &+= 1
+        recordTask?.cancel()
+        recordTask = nil
+        if hadActiveRun || isRecording {
+            cancelEnrollment()
+        }
+    }
+}
 
 /// Lets someone teach Plainsay their own voice, then filter dictations down
 /// to it. Shared between Settings and the Setup Assistant — both just need a
@@ -12,9 +103,7 @@ import PlainsayCore
 struct VoiceEnrollmentView: View {
     @Bindable var settings: PlainsaySettings
     let enrollment: VoiceEnrollment
-    @State private var secondsRemaining = 0
-    @State private var errorMessage: String?
-    @State private var recordTask: Task<Void, Never>?
+    @State private var session = VoiceEnrollmentSession()
 
     /// Long enough for a couple of natural sentences, short enough that
     /// nobody has to think about what to say.
@@ -39,7 +128,7 @@ struct VoiceEnrollmentView: View {
                     Text(
                         Localization.appFormat(
                             "voice.recordingCountdown", fallback: "Recording — keep talking for %ds…",
-                            secondsRemaining
+                            session.secondsRemaining
                         )
                     )
                 }
@@ -53,6 +142,7 @@ struct VoiceEnrollmentView: View {
                     ) {
                         record()
                     }
+                    .disabled(enrollment.isPreparingModel || session.isActive)
                     if settings.voiceEmbedding != nil {
                         Label("Voice sample saved", systemImage: "checkmark.circle.fill")
                             .font(.caption)
@@ -70,7 +160,7 @@ struct VoiceEnrollmentView: View {
                 )
             }
 
-            if let errorMessage {
+            if let errorMessage = session.errorMessage {
                 Text(errorMessage)
                     .font(.caption)
                     .foregroundStyle(.orange)
@@ -87,38 +177,23 @@ struct VoiceEnrollmentView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onDisappear {
-            recordTask?.cancel()
-            if enrollment.isRecording { enrollment.cancel() }
+            session.cancel(isRecording: enrollment.isRecording) {
+                enrollment.cancel()
+            }
         }
     }
 
     private func record() {
-        errorMessage = nil
-        recordTask?.cancel()
-        recordTask = Task {
-            do {
-                try await enrollment.prepare()
-                try await enrollment.start()
-                secondsRemaining = Self.sampleSeconds
-                for _ in 0..<Self.sampleSeconds {
-                    try Task.checkCancellation()
-                    try await Task.sleep(for: .seconds(1))
-                    secondsRemaining -= 1
-                }
-                if let embedding = try await enrollment.stopAndExtractEmbedding() {
-                    settings.voiceEmbedding = embedding
-                    settings.voiceFilterEnabled = true
-                } else {
-                    errorMessage = Localization.appString(
-                        "voice.tooQuiet", fallback: "That was too quiet or too short — try again and speak clearly."
-                    )
-                }
-            } catch is CancellationError {
-                enrollment.cancel()
-            } catch {
-                enrollment.cancel()
-                errorMessage = error.localizedDescription
+        session.record(
+            sampleSeconds: Self.sampleSeconds,
+            prepare: { try await enrollment.prepare() },
+            start: { try await enrollment.start() },
+            stopAndExtract: { try await enrollment.stopAndExtractEmbedding() },
+            cancelEnrollment: { enrollment.cancel() },
+            onEnrolled: { embedding in
+                settings.voiceEmbedding = embedding
+                settings.voiceFilterEnabled = true
             }
-        }
+        )
     }
 }
