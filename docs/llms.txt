@@ -4,8 +4,8 @@
 > Whisper or Parakeet transcribes entirely on your Mac — no account or
 > subscription. Optional Plainsay Cloud sends recorded audio for hosted
 > transcription and transcript text for hosted Polishing, without a
-> transcription-model download, for US$4 gross/month (VAT included), with 900
-> transcription minutes per rolling 30 days.
+> transcription-model download, for US$4/month or US$40/year (VAT included),
+> with 900 transcription minutes per rolling 30 days.
 
 Plainsay is a from-scratch Swift/SwiftUI menu-bar app: global hotkey capture,
 a choice of local Core ML transcription (WhisperKit or NVIDIA Parakeet TDT
@@ -23,9 +23,15 @@ processes the captured audio at that boundary.
 
 History is enabled by default and keeps up to 100 local transcript records for
 30 days. The user can select 7, 30, 90, or 365 days, clear it, or turn it off;
-turning it off deletes saved transcripts. On each app launch, interrupted
-recordings older than 7 days are removed and only the newest 20 are kept; Clear
-History purges them too.
+turning it off deletes saved transcripts. Since v0.2.39, **Private next
+dictation** keeps a single dictation on-device, out of History, and excluded
+from optional usage statistics. Opt-in anonymous usage statistics are off by
+default. On each app launch, interrupted recordings older than 7 days are
+removed and only the newest 20 are kept; Clear History purges them too.
+
+Official builds are distributed as a signed, notarized DMG and via Homebrew
+(`brew install --cask conrader/plainsay/plainsay`). Signed updates download and
+install automatically by default and can be configured in Settings > General.
 
 The first configured spoken language is the main language sent to providers and
 models that accept only one language hint. Whisper also retries an evidently
