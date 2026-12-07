@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Offline Voice Dictation on Apple Silicon Macs — Plainsay</title>
-<meta name="description" content="Run Whisper or NVIDIA Parakeet offline on Apple Silicon Macs with Plainsay. Compare model speed, download size, pinned digest verification, privacy boundaries, and zero-account local setup.">
+<meta name="description" content="Run Whisper or NVIDIA Parakeet offline on Apple silicon Macs with Plainsay. Model speed, download size, pinned digest verification, and local setup.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Plainsay">
 <meta property="og:title" content="Offline Voice Dictation on Apple Silicon Macs — Plainsay">
@@ -14,6 +14,9 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Offline Voice Dictation on Apple Silicon Macs — Plainsay">
+<meta name="twitter:description" content="Run Whisper or NVIDIA Parakeet locally through Core ML on Apple Silicon Macs with no account, pinned model verification, and clear privacy boundaries.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/offline-mac-dictation/">
 <style>
@@ -94,7 +97,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Offline Voice Dictation on Apple Silicon Macs", "description": "Run Whisper or NVIDIA Parakeet offline on Apple Silicon Macs with Plainsay. Compare model speed, download size, pinned digest verification, privacy boundaries, and zero-account local setup.", "url": "https://plainsay.app/offline-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Offline Voice Dictation on Apple Silicon Macs", "description": "Run Whisper or NVIDIA Parakeet offline on Apple silicon Macs with Plainsay. Model speed, download size, pinned digest verification, and local setup.", "url": "https://plainsay.app/offline-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/offline-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}</script>
 </head>
 <body>
 <div class="page">
@@ -266,7 +269,7 @@
 
     <section>
       <h2 class="kicker">Related guides</h2>
-      <p><a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/how-it-works/">How it works</a> — engine internals and paste insertion. <a href="/why-on-device/">Why on-device</a> — full privacy and storage details. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside nine alternatives.</p>
+      <p><a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/how-it-works/">How it works</a> — engine internals and paste insertion. <a href="/why-on-device/">Why on-device</a> — full privacy and storage details. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside eleven alternatives.</p>
     </section>
 
     <div class="final">

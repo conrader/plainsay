@@ -315,6 +315,7 @@
       if (event.key === 'Escape') { event.preventDefault(); closeNotice(); }
       if (event.key !== 'Tab') return;
       const items = Array.from(dialog.querySelectorAll('button:not(:disabled), input:not([tabindex="-1"]), a[href]'));
+      if (!items.length) return;
       const first = items[0], last = items[items.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -341,7 +342,7 @@
 
   function handleDownload(event) {
     if (event.type === 'auxclick' && event.button !== 1) return;
-    const link = event.target instanceof Element ? event.target.closest('a[href*="Plainsay-latest.dmg"]') : null;
+    const link = event.target instanceof Element ? event.target.closest('a[href*="Plainsay-"][href$=".dmg"]') : null;
     if (!link) return;
     if (link.hasAttribute('data-pn-anyway')) { beacon('anyway'); return; }
     event.preventDefault();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nobody was checking the speech models — Plainsay</title>
-<meta name="description" content="Plainsay downloaded a Core ML speech model at first run and executed it with no integrity check. Neither WhisperKit nor FluidAudio verifies a file it just fetched. Here is the gap and how we closed it.">
+<meta name="description" content="Neither WhisperKit nor FluidAudio verified downloaded Core ML speech models. Here is the supply-chain gap and how Plainsay pinned model digests.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plainsay">
 <meta property="og:title" content="Nobody was checking the speech models">
@@ -14,6 +14,9 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nobody was checking the speech models">
+<meta name="twitter:description" content="A signed, notarised app that downloads an unverified Core ML model and runs it. What the libraries actually guarantee, and what we had to add.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/verifying-models/">
 <style>
@@ -81,7 +84,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nobody was checking the speech models", "description": "Plainsay downloaded a Core ML speech model at first run and executed it with no integrity check. Neither WhisperKit nor FluidAudio verifies a file it just fetched. Here is the gap, the initial mistake, and the corrected check.", "url": "https://plainsay.app/verifying-models/", "inLanguage": "en", "datePublished": "2026-08-26", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nobody was checking the speech models", "description": "Neither WhisperKit nor FluidAudio verified downloaded Core ML speech models. Here is the supply-chain gap and how Plainsay pinned model digests.", "url": "https://plainsay.app/verifying-models/", "inLanguage": "en", "datePublished": "2026-08-26", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/verifying-models/", "image": "https://plainsay.app/assets/social-preview.png"}</script>
 </head>
 <body>
 <div class="page">

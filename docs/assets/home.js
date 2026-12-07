@@ -47,8 +47,12 @@
     helper.style.opacity = '0';
     document.body.appendChild(helper);
     helper.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(helper);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } finally {
+      document.body.removeChild(helper);
+    }
     if (!ok) {
       throw new Error('Copy command failed');
     }
