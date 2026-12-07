@@ -407,8 +407,8 @@ public final class AudioRecorder: AudioRecording {
             peak=\(peak, format: .fixed(precision: 4), privacy: .public), \
             device=\(self.currentInputDeviceName, privacy: .public)
             """)
-        if samples.isEmpty || peak < 0.001 {
-            Log.audio.error("microphone captured silence — scheduling audio engine rebuild for next recording")
+        if heldFor >= 0.5, samples.isEmpty || peak == 0 {
+            Log.audio.error("microphone captured zero-signal audio after \(heldFor, format: .fixed(precision: 2), privacy: .public)s — scheduling audio engine rebuild for next recording")
             needsEngineRebuild = true
         }
         if captureWasInterrupted {

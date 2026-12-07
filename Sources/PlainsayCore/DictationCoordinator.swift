@@ -443,6 +443,8 @@ public final class DictationCoordinator {
             history.acknowledgeInsertionIssues()
         }
         if case .error(let message) = phase, message == lastErrorMessage {
+            resetTask?.cancel()
+            resetTask = nil
             phase = .idle
         }
         lastErrorMessage = nil
