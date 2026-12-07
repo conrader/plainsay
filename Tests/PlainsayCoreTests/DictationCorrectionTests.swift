@@ -56,6 +56,48 @@ struct DictationCorrectionCommandTests {
         #expect(throws: DictationCorrectionError.emptyCommand) { try DictationCorrectionCommand.parse(" \n") }
     }
 
+    @Test("Parsing handles case-insensitive verbs, multiline phrases, and empty quoted targets")
+    func parseEdgeCases() throws {
+        #expect(try DictationCorrectionCommand.parse("CHANGE foo TO bar.") == .replace("foo", "bar"))
+        #expect(try DictationCorrectionCommand.parse("REPLACE alpha WITH beta!") == .replace("alpha", "beta!"))
+        #expect(try DictationCorrectionCommand.parse("ZMIEŃ kot NA pies.") == .replace("kot", "pies"))
+        #expect(try DictationCorrectionCommand.parse("ZAMIEŃ jeden NA dwa") == .replace("jeden", "dwa"))
+
+        // Multiline phrases and quoted multiline phrases rely on dotMatchesLineSeparators.
+        #expect(try DictationCorrectionCommand.parse("Change line 1\nline 2 to line 3\nline 4.") == .replace("line 1\nline 2", "line 3\nline 4"))
+        #expect(try DictationCorrectionCommand.parse("Replace \"a\nb\" with \"c\nd.\".") == .replace("a\nb", "c\nd."))
+
+        // Empty quoted operands are rejected.
+        #expect(throws: DictationCorrectionError.emptyCommand) {
+            try DictationCorrectionCommand.parse(#"Replace "" with "hello""#)
+        }
+        #expect(throws: DictationCorrectionError.emptyCommand) {
+            try DictationCorrectionCommand.parse(#"Replace "hello" with """#)
+        }
+    }
+
+    @Test("boundedPattern guards numeric separators only for numeric phrases and escapes metacharacters")
+    func boundedPatternBehavior() throws {
+        for numeric in ["10", "$125", "3.14", "10:30", "50%", "2026-12-07", "1/2"] {
+            let pattern = DictationCorrectionCommand.boundedPattern(for: numeric)
+            #expect(pattern.hasPrefix(#"(?<![\p{N}][.,:/-])(?<![\p{L}\p{N}_])"#))
+            #expect(pattern.hasSuffix(#"(?![\p{L}\p{N}_])(?![.,:/-][\p{N}])"#))
+        }
+
+        for nonNumeric in ["Tuesday", "plain say", "v2", "10px"] {
+            let pattern = DictationCorrectionCommand.boundedPattern(for: nonNumeric)
+            #expect(pattern.hasPrefix(#"(?<![\p{L}\p{N}_])"#))
+            #expect(!pattern.contains(#"(?<![\p{N}][.,:/-])"#))
+            #expect(!pattern.contains(#"(?![.,:/-][\p{N}])"#))
+        }
+
+        // Regex metacharacters in the target phrase must match literally.
+        #expect(try DictationCorrectionCommand.replace("a.b", "c.d").localReplacement(in: "Use a.b here", undoText: nil) == "Use c.d here")
+        #expect(throws: DictationCorrectionError.noMatch) {
+            try DictationCorrectionCommand.replace("a.b", "c.d").localReplacement(in: "Use axb here", undoText: nil)
+        }
+    }
+
     @Test("Insertion ranges use UTF-16 safely and reject split emoji or invalid offsets")
     @MainActor func ranges() {
         let original = "👋 hello café"

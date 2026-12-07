@@ -1,6 +1,9 @@
 // The macOS 15 AVFAudio SDK predates Swift sendability annotations. Access to
 // these objects is confined to the main actor or the explicitly serial audio
 // tap processor below.
+#if canImport(Accelerate)
+import Accelerate
+#endif
 @preconcurrency import AVFoundation
 import Foundation
 
@@ -324,8 +327,7 @@ public final class AudioRecorder: AudioRecording {
         // Peak amplitude is the one number that separates "the model heard
         // nothing" from "the microphone captured nothing". Without it, an empty
         // transcript is unattributable.
-        var peak: Float = 0
-        for sample in samples where abs(sample) > peak { peak = abs(sample) }
+        let peak = Self.peakAmplitude(samples[...])
         Log.audio.info("""
             captured \(samples.count, privacy: .public) samples \
             (\(Double(samples.count) / whisperSampleRate, format: .fixed(precision: 2), privacy: .public)s), \
@@ -396,10 +398,25 @@ public final class AudioRecorder: AudioRecording {
         _ samples: [Float], threshold: Float = 0.02
     ) -> Bool {
         let window = Int(tailWindow * whisperSampleRate)
-        guard samples.count > window else { return false }
-        var peak: Float = 0
-        for sample in samples.suffix(window) where abs(sample) > peak { peak = abs(sample) }
+        guard window > 0, samples.count > window else { return false }
+        let peak = peakAmplitude(samples.suffix(window))
         return peak > threshold
+    }
+
+    private nonisolated static func peakAmplitude(_ samples: ArraySlice<Float>) -> Float {
+        guard !samples.isEmpty else { return 0 }
+        #if canImport(Accelerate)
+        var peak: Float = 0
+        samples.withUnsafeBufferPointer { buffer in
+            guard let baseAddress = buffer.baseAddress, !buffer.isEmpty else { return }
+            vDSP_maxmgv(baseAddress, 1, &peak, vDSP_Length(buffer.count))
+        }
+        return peak
+        #else
+        var peak: Float = 0
+        for sample in samples where abs(sample) > peak { peak = abs(sample) }
+        return peak
+        #endif
     }
 
     /// Name of the current default input, for the log line above.

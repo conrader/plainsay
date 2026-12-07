@@ -1,3 +1,6 @@
+#if canImport(Accelerate)
+import Accelerate
+#endif
 import Foundation
 import os
 
@@ -23,16 +26,19 @@ public final class AudioSampleSink: @unchecked Sendable {
     ///   stop capture and process every sample retained by the sink instead of
     ///   silently continuing a truncated recording.
     public init(seconds: Double = 600, sampleRate: Double = 16_000) {
-        capacity = Int(seconds * sampleRate)
-        storage = .allocate(capacity: capacity)
-        storage.initialize(repeating: 0, count: capacity)
+        let requestedCapacity = max(0, Int(seconds * sampleRate))
+        let allocationCount = max(1, requestedCapacity)
+        guard let rawStorage = calloc(allocationCount, MemoryLayout<Float>.stride) else {
+            fatalError("AudioSampleSink failed to allocate \(allocationCount) Float samples via calloc")
+        }
+        capacity = requestedCapacity
+        storage = rawStorage.bindMemory(to: Float.self, capacity: allocationCount)
         lock = .allocate(capacity: 1)
         lock.initialize(to: os_unfair_lock())
     }
 
     deinit {
-        storage.deinitialize(count: capacity)
-        storage.deallocate()
+        free(storage)
         lock.deinitialize(count: 1)
         lock.deallocate()
     }
@@ -58,9 +64,16 @@ public final class AudioSampleSink: @unchecked Sendable {
         storage.advanced(by: start).update(from: samples, count: n)
         writeIndexValue = start + n
 
+        let rms: Float
+        #if canImport(Accelerate)
+        var meanSquare: Float = 0
+        vDSP_measqv(samples, 1, &meanSquare, vDSP_Length(n))
+        rms = meanSquare.squareRoot()
+        #else
         var sumOfSquares: Float = 0
         for i in 0..<n { sumOfSquares += samples[i] * samples[i] }
-        let rms = (sumOfSquares / Float(n)).squareRoot()
+        rms = (sumOfSquares / Float(n)).squareRoot()
+        #endif
         levelBitsValue = rms.bitPattern
 
         os_unfair_lock_unlock(lock)

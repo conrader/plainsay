@@ -23,6 +23,20 @@ public enum DictationCorrectionCommand: Equatable, Sendable {
     case undo
     case rewrite(String)
 
+    private static let replaceRegexes: [NSRegularExpression] = [
+        #"^(?:change|replace)\s+(.+?)\s+(?:to|with)\s+(.+)$"#,
+        #"^(?:zmień|zamień)\s+(.+?)\s+na\s+(.+)$"#
+    ].map { try! NSRegularExpression(pattern: $0, options: [.caseInsensitive, .dotMatchesLineSeparators]) }
+
+    private static let quotedPhraseRegex = try! NSRegularExpression(
+        pattern: #"^["“](.*)["”][.!?]?$"#,
+        options: [.dotMatchesLineSeparators]
+    )
+
+    private static let numericPhraseRegex = try! NSRegularExpression(
+        pattern: #"^[\p{Sc}]?\d+(?:[.,:/-]\d+)*%?$"#
+    )
+
     public static func parse(_ transcript: String) throws -> Self {
         let command = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !command.isEmpty else { throw DictationCorrectionError.emptyCommand }
@@ -30,19 +44,14 @@ public enum DictationCorrectionCommand: Equatable, Sendable {
         if ["undo", "undo that", "undo last dictation", "cofnij", "cofnij to", "cofnij ostatnie dyktowanie"].contains(normalized) {
             return .undo
         }
-        let patterns = [
-            #"^(?:change|replace)\s+(.+?)\s+(?:to|with)\s+(.+)$"#,
-            #"^(?:zmień|zamień)\s+(.+?)\s+na\s+(.+)$"#
-        ]
-        for pattern in patterns {
-            let regex = try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators])
-            let source = command as NSString
-            if let match = regex.firstMatch(in: command, range: NSRange(location: 0, length: source.length)) {
+        let source = command as NSString
+        let sourceRange = NSRange(location: 0, length: source.length)
+        for regex in replaceRegexes {
+            if let match = regex.firstMatch(in: command, range: sourceRange) {
                 func phrase(_ index: Int) -> String {
                     let raw = source.substring(with: match.range(at: index)).trimmingCharacters(in: .whitespacesAndNewlines)
-                    let quotes = try! NSRegularExpression(pattern: #"^["“](.*)["”][.!?]?$"#, options: [.dotMatchesLineSeparators])
                     let ns = raw as NSString
-                    if let quoted = quotes.firstMatch(in: raw, range: NSRange(location: 0, length: ns.length)) {
+                    if let quoted = quotedPhraseRegex.firstMatch(in: raw, range: NSRange(location: 0, length: ns.length)) {
                         return ns.substring(with: quoted.range(at: 1))
                     }
                     if index == 2, raw.hasSuffix(".") { return String(raw.dropLast()) }
@@ -81,7 +90,8 @@ public enum DictationCorrectionCommand: Equatable, Sendable {
     /// one component of a time, decimal, date, or version ("change 10" must
     /// not silently edit "10:30").
     static func boundedPattern(for from: String) -> String {
-        let numeric = from.range(of: #"^[\p{Sc}]?\d+(?:[.,:/-]\d+)*%?$"#, options: .regularExpression) != nil
+        let nsFrom = from as NSString
+        let numeric = numericPhraseRegex.firstMatch(in: from, range: NSRange(location: 0, length: nsFrom.length)) != nil
         let prefix = numeric ? #"(?<![\p{N}][.,:/-])"# : ""
         let suffix = numeric ? #"(?![.,:/-][\p{N}])"# : ""
         return prefix + #"(?<![\p{L}\p{N}_])"# + NSRegularExpression.escapedPattern(for: from) + #"(?![\p{L}\p{N}_])"# + suffix

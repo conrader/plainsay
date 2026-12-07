@@ -94,6 +94,85 @@ struct AudioSampleSinkTests {
         full.withUnsafeBufferPointer { loud.append($0.baseAddress!, count: $0.count) }
         #expect(loud.normalizedLevel > 0.95)
     }
+
+    @Test("Zero-capacity sink handles allocation, overflow, drain, and reset safely")
+    func zeroCapacitySink() {
+        let sink = AudioSampleSink(seconds: 0, sampleRate: 16_000)
+        #expect(sink.capacity == 0)
+        #expect(sink.count == 0)
+        #expect(sink.isAtCapacity)
+        #expect(!sink.didOverflow)
+        #expect(sink.level == 0)
+        #expect(sink.normalizedLevel == 0)
+        #expect(sink.drain().isEmpty)
+        #expect(sink.drain(last: 10).isEmpty)
+
+        let samples: [Float] = [0.25, -0.5]
+        samples.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
+        #expect(sink.count == 0)
+        #expect(sink.isAtCapacity)
+        #expect(sink.didOverflow)
+        #expect(sink.level == 0)
+        #expect(sink.drain().isEmpty)
+
+        sink.reset()
+        #expect(!sink.didOverflow)
+        #expect(sink.isAtCapacity)
+    }
+
+    @Test("Non-positive append counts are ignored without mutating state")
+    func nonPositiveAppendCountIsNoOp() {
+        let sink = AudioSampleSink(seconds: 1, sampleRate: 8)
+        let samples: [Float] = [0.5]
+        samples.withUnsafeBufferPointer { ptr in
+            sink.append(ptr.baseAddress!, count: 0)
+            sink.append(ptr.baseAddress!, count: -3)
+        }
+        #expect(sink.count == 0)
+        #expect(sink.level == 0)
+        #expect(!sink.didOverflow)
+        #expect(!sink.isAtCapacity)
+        #expect(sink.drain().isEmpty)
+    }
+
+    @Test("RMS level matches exact root-mean-square across constant, signed, large, and truncated buffers")
+    func rmsAccuracy() {
+        let sink = AudioSampleSink(seconds: 1, sampleRate: 512)
+
+        let constant: [Float] = [0.5, 0.5, 0.5, 0.5]
+        constant.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
+        #expect(abs(sink.level - 0.5) < 1e-6)
+
+        let mixed: [Float] = [0.3, -0.4]
+        mixed.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
+        let expectedMixed = ((Float(0.09) + Float(0.16)) / 2).squareRoot()
+        #expect(abs(sink.level - expectedMixed) < 1e-6)
+
+        // Larger buffer exercises SIMD lanes and scalar tail in vDSP_measqv.
+        let large: [Float] = (0..<259).map { i in
+            let sign: Float = (i % 2 == 0) ? 1 : -1
+            return sign * Float(i % 10) * 0.1
+        }
+        large.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
+        let expectedLarge = (large.reduce(Float(0)) { $0 + $1 * $1 } / Float(large.count)).squareRoot()
+        #expect(abs(sink.level - expectedLarge) < 1e-5)
+
+        // Truncated append must compute RMS only over the n samples actually written.
+        let small = AudioSampleSink(seconds: 1, sampleRate: 2)
+        let overflowing: [Float] = [0.6, 0.8, 100.0]
+        overflowing.withUnsafeBufferPointer { small.append($0.baseAddress!, count: $0.count) }
+        let expectedTruncated = ((Float(0.36) + Float(0.64)) / 2).squareRoot()
+        #expect(small.count == 2)
+        #expect(small.isAtCapacity)
+        #expect(small.didOverflow)
+        #expect(abs(small.level - expectedTruncated) < 1e-6)
+
+        small.reset()
+        #expect(!small.didOverflow)
+        #expect(!small.isAtCapacity)
+        #expect(small.count == 0)
+        #expect(small.level == 0)
+    }
 }
 
 @Suite("Pasteboard handling")

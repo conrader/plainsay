@@ -57,6 +57,18 @@ struct VoiceEditTests {
         #expect(!diff.after.contains { $0.changed })
     }
 
+    @Test("Diff tokenization splits words, whitespace runs, punctuation, Unicode, and emoji deterministically")
+    func diffTokenization() {
+        #expect(VoiceEditDiff.tokens("").isEmpty)
+
+        let sample = "Cześć_123,  \t\n👋 world!?"
+        let tokens = VoiceEditDiff.tokens(sample)
+        #expect(tokens == ["Cześć_123", ",", "  \t\n", "👋", " ", "world", "!", "?"])
+        #expect(tokens.joined() == sample)
+        // Repeated calls share the hoisted regex with identical results.
+        #expect(VoiceEditDiff.tokens(sample) == tokens)
+    }
+
     @Test("A changed selection, range, or surrounding document prevents replacement")
     @MainActor func selectionValidation() {
         let range = CFRange(location: 4, length: 3)

@@ -72,4 +72,27 @@ struct TailGraceTests {
         // otherwise the grace period pastes its own silence onto every use.
         #expect(DictationCoordinator.tailPollInterval <= .milliseconds(100))
     }
+
+    @Test("Negative peaks, custom thresholds, and exact tail-window boundaries are handled accurately")
+    func endedMidSpeechPeakAndBoundary() {
+        let window = Int(AudioRecorder.tailWindow * whisperSampleRate)
+        #expect(!AudioRecorder.endedMidSpeech([]))
+
+        // Negative spike inside tail window must be detected by magnitude scan.
+        var negativeTail = [Float](repeating: 0, count: window + 10)
+        negativeTail[negativeTail.count - 1] = -0.15
+        #expect(AudioRecorder.endedMidSpeech(negativeTail, threshold: 0.1))
+        #expect(!AudioRecorder.endedMidSpeech(negativeTail, threshold: 0.15))
+        #expect(!AudioRecorder.endedMidSpeech(negativeTail, threshold: 0.2))
+
+        // Peak at the sample immediately before the tail window does not trigger;
+        // peak at the first sample inside the tail window does trigger.
+        var justOutside = [Float](repeating: 0, count: window + 10)
+        justOutside[justOutside.count - window - 1] = 0.5
+        #expect(!AudioRecorder.endedMidSpeech(justOutside))
+
+        var justInside = [Float](repeating: 0, count: window + 10)
+        justInside[justInside.count - window] = -0.5
+        #expect(AudioRecorder.endedMidSpeech(justInside))
+    }
 }
