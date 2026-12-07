@@ -202,6 +202,9 @@ struct DictationProfileEditorTests {
 
         let id = profiles[0].id
         for index in 0..<200 { try profiles.addTerm("term\(index)", to: id) }
+        // Re-adding an existing term at the cap is an idempotent no-op.
+        try profiles.addTerm("TERM0", to: id)
+        #expect(profiles[0].extraTerms.count == 200)
         #expect(throws: DictationProfileEditError.tooManyTerms) { try profiles.addTerm("term200", to: id) }
 
         for index in 0..<20 { try profiles.assign("com.example.app\(index)", to: id) }

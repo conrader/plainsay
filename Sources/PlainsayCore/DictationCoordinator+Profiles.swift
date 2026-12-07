@@ -51,6 +51,7 @@ extension DictationCoordinator {
         if MailTarget.isComposer(bundleIdentifier: bundleIdentifier, windowTitle: nil) {
             return .email
         }
+        guard MailTarget.needsWindowTitle(bundleIdentifier: bundleIdentifier) else { return .plain }
         return MailTarget.isComposer(bundleIdentifier: bundleIdentifier, windowTitle: targetWindowTitle())
             ? .email : .plain
     }

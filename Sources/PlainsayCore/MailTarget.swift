@@ -66,6 +66,15 @@ public enum MailTarget {
         "zoho mail", "yahoo mail", "roundcube", "poczta",
     ]
 
+    /// Whether identifying an email composer in this app requires reading its
+    /// focused window title. Only browsers need the title; dedicated mail
+    /// clients match on bundle ID alone, and all other apps are never composers.
+    public static func needsWindowTitle(bundleIdentifier: String?) -> Bool {
+        guard let bundleIdentifier else { return false }
+        let id = bundleIdentifier.lowercased()
+        return browserBundleIdentifiers.contains { $0.lowercased() == id }
+    }
+
     /// Decides whether this target should be treated as an email composer.
     ///
     /// - Parameters:

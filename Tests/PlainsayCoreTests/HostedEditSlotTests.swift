@@ -223,4 +223,54 @@ struct HostedEditSlotTests {
         #expect(window.result == nil)
         #expect(window.message == DictationCorrectionError.stale.localizedDescription)
     }
+
+    @Test("Cancelling before the spawned task runs never dispatches to the editor",
+          arguments: EditingWindow.allCases)
+    func cancelBeforeDispatchNeverCallsEditor(kind: EditingWindow) async throws {
+        let (_, window) = await makeWindow(kind)
+        let editor = ScriptedEditor(.reply)
+        editor.hold.release()
+        let task = try #require(window.preview(editor))
+        window.cancel()
+        await task.value
+        #expect(editor.calls == 0)
+        #expect(!window.busy)
+        #expect(window.result == nil)
+    }
+
+    @Test("Arm → disarm before the spawned task runs refuses without calling the editor",
+          arguments: EditingWindow.allCases)
+    func transientArmBeforeDispatchNeverCallsEditor(kind: EditingWindow) async throws {
+        let (harness, window) = await makeWindow(kind)
+        let editor = ScriptedEditor(.reply)
+        editor.hold.release()
+        let task = try #require(window.preview(editor))
+        #expect(harness.coordinator.armPrivateNextDictation() == nil)
+        harness.coordinator.disarmPrivate()
+        await task.value
+        #expect(editor.calls == 0)
+        #expect(!window.busy)
+        #expect(window.result == nil)
+        #expect(window.message == refusalMessage)
+    }
+
+    @Test("HostedEditGate.send does not call editor when task is already cancelled")
+    func gateSendRespectsPreCancelledTask() async {
+        let gate = HostedEditGate()
+        let editor = ScriptedEditor(.reply)
+        editor.hold.release()
+        let task = Task<Void, Error> {
+            try await Task.sleep(for: .milliseconds(50))
+            _ = try await gate.send(sampleSlotRequest, to: editor)
+        }
+        task.cancel()
+        do {
+            try await task.value
+            Issue.record("Expected CancellationError")
+        } catch is CancellationError {
+            #expect(editor.calls == 0)
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+    }
 }

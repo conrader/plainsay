@@ -110,7 +110,9 @@ public final class UsageStatistics {
         self.monitor = monitor
         monitor.start(queue: DispatchQueue(label: "app.plainsay.usage-statistics"))
         pollTask = Task { [weak self] in
+            defer { monitor.cancel() }
             while !Task.isCancelled {
+                guard self != nil else { return }
                 self?.flush(isOnline: monitor.currentPath.status == .satisfied)
                 try? await Task.sleep(for: .seconds(60))
             }

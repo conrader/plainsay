@@ -222,10 +222,10 @@ extension Array where Element == DictationProfile {
         guard let index = firstIndex(where: { $0.id == profileID }) else { return }
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
+        guard !self[index].extraTerms.contains(where: { $0.lowercased() == trimmed.lowercased() }) else { return }
         guard self[index].extraTerms.count < DictationProfile.maxTerms else {
             throw DictationProfileEditError.tooManyTerms
         }
-        guard !self[index].extraTerms.contains(where: { $0.lowercased() == trimmed.lowercased() }) else { return }
         self[index].extraTerms.append(trimmed)
     }
 }
