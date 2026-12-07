@@ -30,7 +30,7 @@ struct AudioSampleSinkTests {
     @Test("Appended samples come back in order")
     func appendAndDrain() {
         let sink = AudioSampleSink(seconds: 1, sampleRate: 100)
-        var samples: [Float] = [0.1, 0.2, 0.3]
+        let samples: [Float] = [0.1, 0.2, 0.3]
 
         samples.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
 
@@ -41,7 +41,7 @@ struct AudioSampleSinkTests {
     @Test("Writing past capacity truncates and flags the overflow")
     func overflowIsBounded() {
         let sink = AudioSampleSink(seconds: 1, sampleRate: 4)
-        var samples = [Float](repeating: 0.5, count: 10)
+        let samples = [Float](repeating: 0.5, count: 10)
 
         samples.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
 
@@ -53,7 +53,7 @@ struct AudioSampleSinkTests {
     @Test("The exact final sample signals capacity before anything is dropped")
     func exactCapacitySignalsBeforeOverflow() {
         let sink = AudioSampleSink(seconds: 1, sampleRate: 4)
-        var exactFit: [Float] = [0.1, 0.2, 0.3, 0.4]
+        let exactFit: [Float] = [0.1, 0.2, 0.3, 0.4]
 
         exactFit.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
 
@@ -61,7 +61,7 @@ struct AudioSampleSinkTests {
         #expect(sink.isAtCapacity)
         #expect(!sink.didOverflow)
 
-        var extra: [Float] = [0.5]
+        let extra: [Float] = [0.5]
         extra.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
         #expect(sink.count == 4)
         #expect(sink.didOverflow)
@@ -71,7 +71,7 @@ struct AudioSampleSinkTests {
     @Test("Reset rewinds for the next recording")
     func resetClears() {
         let sink = AudioSampleSink(seconds: 1, sampleRate: 100)
-        var samples: [Float] = [0.4, 0.4]
+        let samples: [Float] = [0.4, 0.4]
         samples.withUnsafeBufferPointer { sink.append($0.baseAddress!, count: $0.count) }
 
         sink.reset()
@@ -85,12 +85,12 @@ struct AudioSampleSinkTests {
     @Test("Silence reads as zero on the meter, loud audio near full")
     func levelMapping() {
         let quiet = AudioSampleSink(seconds: 1, sampleRate: 100)
-        var silence = [Float](repeating: 0, count: 10)
+        let silence = [Float](repeating: 0, count: 10)
         silence.withUnsafeBufferPointer { quiet.append($0.baseAddress!, count: $0.count) }
         #expect(quiet.normalizedLevel == 0)
 
         let loud = AudioSampleSink(seconds: 1, sampleRate: 100)
-        var full = [Float](repeating: 1.0, count: 10)
+        let full = [Float](repeating: 1.0, count: 10)
         full.withUnsafeBufferPointer { loud.append($0.baseAddress!, count: $0.count) }
         #expect(loud.normalizedLevel > 0.95)
     }

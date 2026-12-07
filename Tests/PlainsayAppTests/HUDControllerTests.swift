@@ -110,7 +110,7 @@ struct HUDControllerTests {
     @MainActor
     func observeDoesNotRetainTargetStrongly() async {
         var box: ObservedBox? = ObservedBox()
-        weak var weakBox = box
+        let isAlive = { [weak box] in box != nil }
         let recorder = ValueRecorder<Int>()
         let task = HUDController.observe({ [weak box] in
             box?.value
@@ -119,9 +119,10 @@ struct HUDControllerTests {
         })
 
         #expect(await waitUntil { recorder.values == [0] })
+        #expect(isAlive())
 
         box = nil
-        #expect(weakBox == nil)
+        #expect(!isAlive())
 
         task.cancel()
         await task.value
