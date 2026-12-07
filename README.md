@@ -273,7 +273,7 @@ are ranges. Polishing can overlap any speech mode. Failures are capped at
     {
       "day": "2026-11-16",
       "weekly_active": true,
-      "app_version": "0.2.38",
+      "app_version": "0.2.39",
       "macos_version": "15.7",
       "dictations": "5-19",
       "audio_minutes": "1-<5",
