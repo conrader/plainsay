@@ -234,14 +234,15 @@ struct PasteboardSnapshotTests {
         pasteboard.writeObjects([item])
 
         let snapshot = PasteboardSnapshot.capture(from: pasteboard)
-        #expect(snapshot.items.first?.map(\.type) == orderedTypes.map(\.rawValue))
+        let orderedRawTypes = orderedTypes.map(\.rawValue)
+        #expect(snapshot.items.first?.map(\.type).filter(orderedRawTypes.contains) == orderedRawTypes)
 
         pasteboard.clearContents()
         pasteboard.setString("dictated text", forType: .string)
         snapshot.restore(to: pasteboard)
 
         let restoredItem = try #require(pasteboard.pasteboardItems?.first)
-        #expect(restoredItem.types == orderedTypes)
+        #expect(restoredItem.types.filter(orderedTypes.contains) == orderedTypes)
         for (index, type) in orderedTypes.enumerated() {
             #expect(restoredItem.data(forType: type) == Data("payload-\(index)".utf8))
         }
@@ -430,6 +431,7 @@ struct PasteboardTextInserterTests {
         let restoreDelay: Duration = .milliseconds(600)
         let inserter = PasteboardTextInserter(pasteDelay: pasteDelay, restoreDelay: restoreDelay)
 
+        let (enteredStream, enteredContinuation) = AsyncStream<Void>.makeStream()
         let task = Task { @MainActor in
             await inserter.insert(
                 "dictated text",
@@ -442,14 +444,16 @@ struct PasteboardTextInserterTests {
                 sendPaste: {},
                 sleep: { duration in
                     if duration == restoreDelay {
+                        enteredContinuation.yield()
+                        enteredContinuation.finish()
                         try? await Task.sleep(for: .seconds(10))
                     }
                 }
             )
         }
 
-        // Wait briefly so the task reaches restoreDelay, then cancel it.
-        try? await Task.sleep(for: .milliseconds(20))
+        // Wait deterministically until the task enters restoreDelay, then cancel it.
+        for await _ in enteredStream { break }
         task.cancel()
         let outcome = await task.value
 

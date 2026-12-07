@@ -224,6 +224,10 @@ public struct PasteboardTextInserter: TextInserting {
             // right after, and the second copy would vanish back to whatever was
             // on the clipboard before the dictation. Only restore if nothing else
             // touched the pasteboard since our own write.
+            // Also skip restoring if this task was cancelled during `restoreDelay`:
+            // an early wakeup could overwrite the clipboard while the target app is
+            // still processing ⌘V. Leaving the dictated text on the clipboard is safer
+            // than causing the app to paste stale pre-dictation content.
             if !Task.isCancelled, pasteboard.changeCount == changeCountAfterOurWrite {
                 snapshot.restore(to: pasteboard)
             }
