@@ -34,6 +34,7 @@ public final class HostedEditGate {
     /// armed while the request was out.
     public func send(_ request: VoiceEditRequest, to editor: any TextEditing) async throws -> String {
         try check()
+        try Task.checkCancellation()
         let reply: String
         do {
             reply = try await editor.edit(request)

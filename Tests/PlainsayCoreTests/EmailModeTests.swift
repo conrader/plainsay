@@ -59,6 +59,15 @@ struct MailTargetTests {
     func noTarget() {
         #expect(!MailTarget.isComposer(bundleIdentifier: nil, windowTitle: "New Message - Gmail"))
     }
+
+    @Test("Only browsers require a window title check")
+    func needsWindowTitleOnlyForBrowsers() {
+        #expect(MailTarget.needsWindowTitle(bundleIdentifier: "com.google.Chrome"))
+        #expect(MailTarget.needsWindowTitle(bundleIdentifier: "COM.APPLE.SAFARI"))
+        #expect(!MailTarget.needsWindowTitle(bundleIdentifier: "com.apple.mail"))
+        #expect(!MailTarget.needsWindowTitle(bundleIdentifier: "com.apple.TextEdit"))
+        #expect(!MailTarget.needsWindowTitle(bundleIdentifier: nil))
+    }
 }
 
 @Suite("Email formatting prompt")

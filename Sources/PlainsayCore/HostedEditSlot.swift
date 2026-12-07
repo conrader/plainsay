@@ -37,6 +37,14 @@ public final class HostedEditSlot {
         current = id
         let gate = gate
         let task = gate.track(Task { [weak self] in
+            guard self?.current == id else { return }
+            if let reason = gate.armCancellation(of: id) {
+                guard let self, self.current == id else { return }
+                self.current = nil
+                self.task = nil
+                onFailure(HostedEditRefused(message: reason))
+                return
+            }
             let result: Result<String, Error>
             do { result = .success(try await gate.send(request, to: editor)) }
             catch { result = .failure(error) }

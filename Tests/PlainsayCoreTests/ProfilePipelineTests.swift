@@ -16,6 +16,7 @@ final class FrontmostBox {
     var bundleIdentifier: String? = "com.example.editor"
     var windowTitle: String?
     var captures = 0
+    var titleReads = 0
 }
 
 /// Answers `/v1/me` as an active subscriber and counts the calls per host.
@@ -113,7 +114,10 @@ struct ProfileHarness {
                 frontmost.captures += 1
                 return frontmost.bundleIdentifier
             },
-            readTargetWindowTitle: { frontmost.windowTitle },
+            readTargetWindowTitle: {
+                frontmost.titleReads += 1
+                return frontmost.windowTitle
+            },
             usesInjectedEngine: true
         )
     }
@@ -441,5 +445,28 @@ struct ProfilePipelineTests {
         let line = PasteDecisionLog.copyOnlyMessage(targetBundleIdentifier: "com.apple.Terminal")
         #expect(line.contains("output=copy-only") && line.contains("target=com.apple.Terminal"))
         #expect(PasteDecisionLog.copyOnlyMessage(targetBundleIdentifier: nil).contains("target=redacted"))
+    }
+
+    @Test("Email layout reads the window title only for browsers, never for ordinary apps or native mail")
+    func windowTitleReadOnlyForBrowsers() async throws {
+        let harness = ProfileHarness(signedIn: true)
+        harness.settings.emailModeEnabled = true
+        await harness.ready()
+
+        harness.frontmost.windowTitle = "Compose Mail - Gmail"
+        harness.dictate(in: vscode)
+        try await harness.settle()
+        #expect(harness.frontmost.titleReads == 0)
+        #expect(harness.cleaner.receivedStyle == .plain)
+
+        harness.dictate(in: "com.apple.mail")
+        try await harness.settle()
+        #expect(harness.frontmost.titleReads == 0)
+        #expect(harness.cleaner.receivedStyle == CleanupStyle(layout: .email))
+
+        harness.dictate(in: "com.google.Chrome")
+        try await harness.settle()
+        #expect(harness.frontmost.titleReads == 1)
+        #expect(harness.cleaner.receivedStyle == CleanupStyle(layout: .email))
     }
 }
