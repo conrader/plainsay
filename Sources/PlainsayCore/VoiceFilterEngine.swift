@@ -286,7 +286,14 @@ public enum VoiceFilterError: LocalizedError {
 @MainActor
 @Observable
 public final class VoiceEnrollment {
-    private let recorder: any AudioRecording
+    private enum RecorderStorage {
+        case lazy(factory: @MainActor @Sendable () -> any AudioRecording, active: (any AudioRecording)?)
+        case injected(any AudioRecording)
+    }
+
+    @ObservationIgnored private var recorderStorage: RecorderStorage
+    @ObservationIgnored private var isStarting = false
+    @ObservationIgnored private var startGeneration: UInt64 = 0
     private let filterEngine: VoiceFilterEngine
     public private(set) var isRecording = false
     public private(set) var loadState: SpeechModelLoadState = .idle
@@ -315,17 +322,68 @@ public final class VoiceEnrollment {
         }
     }
 
+    /// Creates an enrollment coordinator whose capture recorder is allocated on
+    /// demand when `start()` runs, and released again once recording stops or
+    /// cancels. This keeps `AppModel.shared` from eagerly allocating a second
+    /// 10-minute `AudioSampleSink` buffer at launch when enrollment isn't used.
     public init(
-        recorder: any AudioRecording = AudioRecorder(),
+        makeRecorder: @escaping @MainActor @Sendable () -> any AudioRecording = { AudioRecorder() },
         now: @escaping @MainActor @Sendable () -> Date = { Date() },
         requestMicrophone: @escaping @MainActor @Sendable () async -> Bool = {
             await AudioRecorder.requestMicrophoneAccess()
         }
     ) {
-        self.recorder = recorder
+        self.recorderStorage = .lazy(factory: makeRecorder, active: nil)
         self.filterEngine = VoiceFilterEngine()
         self.now = now
         self.requestMicrophone = requestMicrophone
+    }
+
+    /// Creates an enrollment coordinator backed by an externally owned recorder
+    /// (typically a test double). Unlike the default lazy factory, an injected
+    /// recorder is retained across start/stop/cancel cycles.
+    public init(
+        recorder: any AudioRecording,
+        now: @escaping @MainActor @Sendable () -> Date = { Date() },
+        requestMicrophone: @escaping @MainActor @Sendable () async -> Bool = {
+            await AudioRecorder.requestMicrophoneAccess()
+        }
+    ) {
+        self.recorderStorage = .injected(recorder)
+        self.filterEngine = VoiceFilterEngine()
+        self.now = now
+        self.requestMicrophone = requestMicrophone
+    }
+
+    /// Exposed to tests to verify whether a capture recorder is currently held.
+    var hasActiveRecorder: Bool { activeRecorder != nil }
+
+    private var activeRecorder: (any AudioRecording)? {
+        switch recorderStorage {
+        case .lazy(_, let active): active
+        case .injected(let recorder): recorder
+        }
+    }
+
+    private func acquireRecorder() -> any AudioRecording {
+        switch recorderStorage {
+        case .injected(let recorder):
+            return recorder
+        case .lazy(_, let active?):
+            return active
+        case .lazy(let factory, nil):
+            let created = factory()
+            recorderStorage = .lazy(factory: factory, active: created)
+            return created
+        }
+    }
+
+    private func releaseRecorderIfOwned() {
+        // Only drop recorders created by our lazy factory; an explicitly
+        // injected recorder stays attached across cancel/restart cycles.
+        if case .lazy(let factory, _) = recorderStorage {
+            recorderStorage = .lazy(factory: factory, active: nil)
+        }
     }
 
     public func prepare() async throws {
@@ -391,16 +449,33 @@ public final class VoiceEnrollment {
     /// Security › Microphone, left nothing there to switch on either
     /// (conrader/plainsay#49).
     public func start() async throws {
+        guard !isRecording, !isStarting else { return }
+        isStarting = true
+        let generation = startGeneration
+        defer { isStarting = false }
+
         guard await requestMicrophone() else { throw AudioRecorderError.microphoneDenied }
-        try recorder.start()
+        // If `cancel()` or `stopAndExtractEmbedding()` ran while awaiting
+        // microphone authorization, do not allocate or start a recorder.
+        guard generation == startGeneration else { return }
+
+        let recorder = acquireRecorder()
+        do {
+            try recorder.start()
+        } catch {
+            if !isRecording { releaseRecorderIfOwned() }
+            throw error
+        }
         isRecording = true
     }
 
     /// Stops recording and returns a voice embedding, or nil if too little
     /// audio was captured to enroll from.
     public func stopAndExtractEmbedding() async throws -> [Float]? {
+        startGeneration &+= 1
         isRecording = false
-        let samples = recorder.stop()
+        let samples = activeRecorder?.stop() ?? []
+        releaseRecorderIfOwned()
         guard Double(samples.count) / whisperSampleRate >= Self.minimumSampleDuration else {
             return nil
         }
@@ -412,7 +487,9 @@ public final class VoiceEnrollment {
     /// would be a second untruth on top of the frozen bar this replaced. The
     /// poll keeps running until the load is genuinely terminal.
     public func cancel() {
+        startGeneration &+= 1
         isRecording = false
-        recorder.cancel()
+        activeRecorder?.cancel()
+        releaseRecorderIfOwned()
     }
 }
