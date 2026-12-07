@@ -2,6 +2,8 @@
 """Run macOS release control flow with local Git remotes and fake release tools."""
 
 import hashlib
+import importlib.util
+import json
 import os
 import plistlib
 from pathlib import Path
@@ -116,6 +118,8 @@ def fake_tool(tool, args):
                 digest = "bad" if mode == "bad-github-asset" else state[extension + "_sha"]
                 print(f"Plainsay-{version}.{extension}\tsha256:{digest}")
         elif args[:2] == ["repo", "view"]:
+            if mode == "repo-view-fails":
+                return 1
             print("https://example.invalid/plainsay")
         else:
             raise AssertionError(args)
@@ -1011,6 +1015,79 @@ class ReleaseSandbox(unittest.TestCase):
         self.assertIn("rm -rf", self.events())
         self.assertNotRegex(self.events(), r"\.release-backups|git push|gh release create")
         self.assert_clean_nightly()
+
+    def test_repo_view_failure_after_verification_still_clears_pending_marker(self):
+        self.bump_main()
+        self.make_tap()
+        self.install_sign_update()
+        output = self.manual(mode="repo-view-fails", match="Published 0.3.0")
+        self.assertIn("https://github.com/conrader/plainsay/releases/latest", output)
+        self.assertFalse((self.state / "publish.pending").exists())
+        self.assertFalse(self.manual_stage().exists())
+        self.assert_unlocked()
+
+
+class PinModelDigestsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("pin_model_digests", ROOT / "Scripts/pin-model-digests.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cls.module = module
+
+    def test_render_swift_preserves_json_escapes_in_raw_literal(self):
+        payload = json.dumps({"name": 'quote"and\\slash'}, indent=2) + "\n"
+        swift = self.module.render_swift(payload)
+        self.assertIn('    static let json = #"""\n', swift)
+        extracted = swift.split('#"""\n', 1)[1].rsplit('\n"""#', 1)[0]
+        self.assertEqual(extracted, payload)
+        self.assertEqual(json.loads(extracted), {"name": 'quote"and\\slash'})
+
+    def test_render_swift_escalates_delimiter_when_payload_contains_closing_sequence(self):
+        payload = 'contains """# sequence'
+        swift = self.module.render_swift(payload)
+        self.assertIn('    static let json = ##"""\n', swift)
+        self.assertIn('\n"""##\n', swift)
+        extracted = swift.split('##"""\n', 1)[1].rsplit('\n"""##', 1)[0]
+        self.assertEqual(extracted, payload)
+
+    def test_render_swift_escalates_delimiter_when_payload_contains_raw_escape_sequence(self):
+        payload = json.dumps({"path": r"a\#(x)b"}, indent=2) + "\n"
+        swift = self.module.render_swift(payload)
+        self.assertIn('    static let json = ##"""\n', swift)
+        extracted = swift.split('##"""\n', 1)[1].rsplit('\n"""##', 1)[0]
+        self.assertEqual(extracted, payload)
+        self.assertEqual(json.loads(extracted), {"path": r"a\#(x)b"})
+
+    def test_build_fetches_tree_at_pinned_commit(self):
+        urls = []
+
+        def fake_fetch(url):
+            urls.append(url)
+            if "/tree/" in url:
+                return [{"type": "file", "path": "model/weights.bin", "oid": "abc", "size": 4}]
+            return {"sha": "deadbeef1234"}
+
+        old_models = self.module.MODELS
+        old_fetch = self.module.fetch
+        try:
+            self.module.MODELS = {"test-model": ("org/repo", "model")}
+            self.module.fetch = fake_fetch
+            manifest = self.module.build()
+        finally:
+            self.module.MODELS = old_models
+            self.module.fetch = old_fetch
+
+        self.assertEqual(manifest["models"]["test-model"]["commit"], "deadbeef1234")
+        self.assertIn("https://huggingface.co/api/models/org/repo/tree/deadbeef1234/model?recursive=true", urls)
+
+    def test_write_atomic_replaces_target_without_leftover_temp_files(self):
+        with tempfile.TemporaryDirectory(prefix="plainsay-pin-test-") as tmp:
+            target = Path(tmp) / "ModelDigests.swift"
+            target.write_text("old", encoding="utf-8")
+            self.module.write_atomic(target, "new")
+            self.assertEqual(target.read_text(encoding="utf-8"), "new")
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["ModelDigests.swift"])
 
 
 if __name__ == "__main__":

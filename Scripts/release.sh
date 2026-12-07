@@ -624,11 +624,15 @@ grep -Fq "sha256 \"$LOCAL_DMG_SHA\"" <<<"$PUBLISHED_CASK" || {
 	exit 1
 }
 
-DOWNLOAD_URL=$(gh repo view --json url --jq .url)/releases/latest
 # Keep recovery artifacts until publication is verified.
 rm -f "$PENDING"
 rm -rf -- "$RELEASE_STAGE"
 TAP_DIR=""
+if REPO_URL=$(gh repo view --json url --jq .url 2>/dev/null) && [ -n "$REPO_URL" ]; then
+	DOWNLOAD_URL="$REPO_URL/releases/latest"
+else
+	DOWNLOAD_URL="https://github.com/conrader/plainsay/releases/latest"
+fi
 
 echo
 echo "Published $VERSION"
