@@ -68,6 +68,7 @@ public enum ProviderFactory {
 
     public static func makeEngine(
         _ settings: PlainsaySettings,
+        cloudUnavailableReason: String? = nil,
         onState: @escaping @Sendable (SpeechModelLoadState) -> Void
     ) -> any TranscriptionEngine {
         switch settings.transcriptionSource {
@@ -80,7 +81,7 @@ public enum ProviderFactory {
                 // rather than silently transcribing on-device: the user picked
                 // Cloud, and quietly doing something else hides a billing
                 // problem behind working dictation.
-                let message = Localization.coreString(
+                let message = cloudUnavailableReason ?? Localization.coreString(
                     "cloud.signInRequired", fallback: "Sign in to Plainsay Cloud in Settings › Speech."
                 )
                 onState(.failed(message))

@@ -479,23 +479,27 @@ public final class DictationCoordinator {
             // Source changes from Settings or a reopened setup assistant do not go
             // through `start()`. Refresh before building the Cloud engine so it
             // never starts with stale/nil credentials.
-            await refreshCloudCredentialsIfNeeded(generation: generation)
+            let cloudFailure = await refreshCloudCredentialsIfNeeded(generation: generation)
             guard !Task.isCancelled, generation == modelLoadGeneration else { return }
 
-            await loadModel(generation: generation, source: source)
+            await loadModel(generation: generation, source: source, cloudUnavailableReason: cloudFailure)
         } else {
             // On-device and BYOK engines do not need `ProviderFactory.cloudSessionToken`.
             // Refresh Cloud credentials concurrently so slow or offline Cloud HTTP
             // calls never delay local model verification, warmup, or readiness, while
             // still ensuring Cloud cleanup/entitlement credentials are ready before
             // reload completes.
-            async let credentials: Void = refreshCloudCredentialsIfNeeded(generation: generation)
+            async let credentials: String? = refreshCloudCredentialsIfNeeded(generation: generation)
             async let model: Void = loadModel(generation: generation, source: source)
             _ = await (credentials, model)
         }
     }
 
-    private func loadModel(generation: UInt64, source: TranscriptionSource) async {
+    private func loadModel(
+        generation: UInt64,
+        source: TranscriptionSource,
+        cloudUnavailableReason: String? = nil
+    ) async {
         let onState: @Sendable (SpeechModelLoadState) -> Void = { [weak self] state in
             Task { @MainActor in
                 guard let self, self.modelLoadGeneration == generation else { return }
@@ -506,7 +510,7 @@ public final class DictationCoordinator {
         // is the only thing that knows about remote providers.
         let engine = usesInjectedEngine
             ? makeEngine(settings.model, settings.primaryLanguage, onState)
-            : ProviderFactory.makeEngine(settings, onState: onState)
+            : ProviderFactory.makeEngine(settings, cloudUnavailableReason: cloudUnavailableReason, onState: onState)
         guard !Task.isCancelled, generation == modelLoadGeneration else { return }
         self.engine = engine
         do {

@@ -423,7 +423,15 @@ struct SpeechSettings: View {
                         .foregroundStyle(.secondary)
                         .labelStyle(.titleAndIcon)
 
-                        CloudSettingsView(cloud: coordinator.cloud, onCredentialsChanged: {}, showsUsage: false)
+                        CloudSettingsView(
+                            cloud: coordinator.cloud,
+                            onCredentialsChanged: {
+                                if settings.transcriptionSource == .cloud {
+                                    Task { await coordinator.reloadModel() }
+                                }
+                            },
+                            showsUsage: false
+                        )
                     } else {
                         if settings.cleanupProvider == .custom {
                             TextField(

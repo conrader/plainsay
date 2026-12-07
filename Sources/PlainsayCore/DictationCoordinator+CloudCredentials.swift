@@ -17,34 +17,48 @@ extension DictationCoordinator {
     /// that combination after a fresh launch, so an active subscriber's
     /// "Format dictation as an email" toggle silently produced plain text —
     /// see PROJECT_REVIEW.md P1 / T-238.
-    func refreshCloudCredentialsIfNeeded(generation: UInt64? = nil) async {
+    @discardableResult
+    func refreshCloudCredentialsIfNeeded(generation: UInt64? = nil) async -> String? {
         func isCurrent() -> Bool {
             !Task.isCancelled && (generation == nil || generation == modelLoadGeneration)
         }
-        guard isCurrent() else { return }
-        guard needsCloudAccount, cloud.isSignedIn else {
+        guard isCurrent() else { return nil }
+        guard needsCloudAccount else {
             setCloudSessionToken(nil)
-            return
+            return nil
+        }
+        guard cloud.isSignedIn else {
+            setCloudSessionToken(nil)
+            return CloudError.notSignedIn.errorDescription
         }
 
         do {
             let account = try await cloud.refreshAccount()
-            guard isCurrent() else { return }
-            guard needsCloudAccount, cloud.isSignedIn else {
+            guard isCurrent() else { return nil }
+            guard needsCloudAccount else {
                 setCloudSessionToken(nil)
-                return
+                return nil
+            }
+            guard cloud.isSignedIn else {
+                setCloudSessionToken(nil)
+                return CloudError.notSignedIn.errorDescription
             }
             guard account.isActive else {
                 setCloudSessionToken(nil)
                 Log.model.info("Plainsay Cloud subscription is \(account.status, privacy: .public)")
-                return
+                return CloudError.noSubscription(status: account.status).errorDescription
             }
             setCloudSessionToken(cloud.sessionToken)
             Log.model.info("Plainsay Cloud session token loaded into memory")
+            return nil
         } catch {
-            guard isCurrent() else { return }
+            guard isCurrent() else { return nil }
             setCloudSessionToken(nil)
             Log.model.error("Plainsay Cloud unavailable: \(error.localizedDescription, privacy: .public)")
+            if case CloudError.http(let status, _) = error, status == 401 {
+                return CloudError.notSignedIn.errorDescription
+            }
+            return error.localizedDescription
         }
     }
 

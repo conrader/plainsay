@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 @testable import PlainsayCore
 
@@ -104,6 +105,120 @@ struct PlainsayCloudTests {
         try await client.signOut()
 
         #expect(!client.isSignedIn)
+    }
+
+    @Test("An authorized 401 clears the revoked token and any stale active account")
+    func authorized401ClearsSessionAndAccount() async throws {
+        MockURLProtocol.respond(host: cloudHost, json: #"{"email":"a@b.co","status":"active","usage":{"usedSeconds":10,"limitSeconds":54000}}"#)
+        let client = makeClient()
+        _ = try await client.refreshAccount()
+        #expect(client.account?.isActive == true)
+
+        MockURLProtocol.respond(host: cloudHost, status: 401, json: #"{"error":"Unknown or revoked token"}"#)
+        await #expect(throws: CloudError.http(status: 401, message: "Unknown or revoked token")) {
+            try await client.refreshAccount()
+        }
+
+        #expect(!client.isSignedIn)
+        #expect(client.sessionToken == nil)
+        #expect(client.account == nil)
+    }
+
+    @Test("A 402 on account refresh replaces a stale active account with an inactive status")
+    func subscription402ClearsStaleActiveAccount() async throws {
+        MockURLProtocol.respond(host: cloudHost, json: #"{"email":"a@b.co","status":"active","usage":{"usedSeconds":10,"limitSeconds":54000}}"#)
+        let client = makeClient()
+        _ = try await client.refreshAccount()
+        #expect(client.account?.isActive == true)
+
+        MockURLProtocol.respond(host: cloudHost, status: 402, json: #"{"error":"No active subscription","status":"canceled"}"#)
+        await #expect(throws: CloudError.noSubscription(status: "canceled")) {
+            try await client.refreshAccount()
+        }
+
+        #expect(client.isSignedIn)
+        #expect(client.account?.isActive == false)
+        #expect(client.account?.status == "canceled")
+        #expect(client.account?.email == "a@b.co")
+    }
+
+    @Test("isSignedIn notifies Observation subscribers when token state changes")
+    func isSignedInIsObservable() async throws {
+        MockURLProtocol.respond(host: cloudHost, json: #"{"token":"psk_fresh"}"#)
+        let client = makeClient(token: nil)
+        final class Flag: @unchecked Sendable {
+            private let lock = NSLock()
+            private var value = false
+            var isSet: Bool { lock.withLock { value } }
+            func set() { lock.withLock { value = true } }
+        }
+        let observedChange = Flag()
+        withObservationTracking {
+            _ = client.isSignedIn
+        } onChange: {
+            observedChange.set()
+        }
+
+        try await client.verifyEmailCode("a@b.co", code: "123456")
+
+        #expect(client.isSignedIn)
+        #expect(observedChange.isSet)
+    }
+
+    @Test("Cloud reload surfaces subscription and server errors instead of asking signed-in users to sign in")
+    func coordinatorSurfacesSpecificCloudFailures() async {
+        let suite = "plainsay.tests.cloud-errors.\(UUID().uuidString)"
+        let settings = PlainsaySettings(defaults: UserDefaults(suiteName: suite)!)
+        settings.transcriptionSource = .cloud
+
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("plainsay-cloud-err-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let client = makeClient(token: "psk_active")
+        let coordinator = DictationCoordinator(
+            settings: settings,
+            history: TranscriptHistory(directory: tempDir.appending(path: "history")),
+            pendingAudio: PendingAudioStore(directory: tempDir.appending(path: "pending")),
+            cloud: client,
+            recorder: FakeRecorder(),
+            outputMute: FakeOutputMute(),
+            inserter: FakeInserter(),
+            makeCleaner: { _ in NoCleanup() },
+            usesInjectedEngine: false
+        )
+        defer { ProviderFactory.cloudSessionToken = nil }
+
+        // Server 503 while signed in must not tell the user to sign in.
+        MockURLProtocol.respond(host: cloudHost, status: 503, json: #"{"error":"Service temporarily unavailable"}"#)
+        await coordinator.reloadModel()
+        if case .failed(let message) = coordinator.modelState {
+            #expect(message.contains("Service temporarily unavailable"))
+            #expect(!message.contains("Sign in to Plainsay Cloud"))
+        } else {
+            Issue.record("expected .failed for 503, got \(coordinator.modelState)")
+        }
+
+        // 402 while signed in must surface subscription status, not sign-in prompt.
+        MockURLProtocol.respond(host: cloudHost, status: 402, json: #"{"error":"No active subscription","status":"canceled"}"#)
+        await coordinator.reloadModel()
+        if case .failed(let message) = coordinator.modelState {
+            #expect(message.contains("canceled"))
+            #expect(!message.contains("Sign in to Plainsay Cloud"))
+        } else {
+            Issue.record("expected .failed for 402, got \(coordinator.modelState)")
+        }
+
+        // 401 clears token and asks user to sign in.
+        MockURLProtocol.respond(host: cloudHost, status: 401, json: #"{"error":"Unknown or revoked token"}"#)
+        await coordinator.reloadModel()
+        #expect(!client.isSignedIn)
+        if case .failed(let message) = coordinator.modelState {
+            #expect(message.contains("Sign in to Plainsay Cloud"))
+        } else {
+            Issue.record("expected .failed for 401, got \(coordinator.modelState)")
+        }
     }
 }
 
@@ -244,6 +359,32 @@ struct CloudTranscriptionEngineTests {
 
         await #expect(throws: TranscriptionError.self) {
             try await self.makeEngine().transcribe(samples: tone(), prompt: nil)
+        }
+    }
+
+    @Test("A 401 asks the user to sign in rather than dumping raw JSON")
+    func mapsUnauthorizedToSignInPrompt() async {
+        MockURLProtocol.respond(host: cloudTranscribeHost, status: 401, json: #"{"error":"Unknown or revoked token"}"#)
+
+        do {
+            _ = try await makeEngine().transcribe(samples: tone(), prompt: nil)
+            Issue.record("expected 401 to throw")
+        } catch {
+            #expect(error.localizedDescription.contains("Sign in to Plainsay Cloud"))
+            #expect(!error.localizedDescription.contains("{"))
+        }
+    }
+
+    @Test("Other HTTP errors extract the server error string from JSON instead of raw braces")
+    func extractsJSONErrorOnHTTPFailure() async {
+        MockURLProtocol.respond(host: cloudTranscribeHost, status: 503, json: #"{"error":"Upstream overloaded"}"#)
+
+        do {
+            _ = try await makeEngine().transcribe(samples: tone(), prompt: nil)
+            Issue.record("expected 503 to throw")
+        } catch {
+            #expect(error.localizedDescription.contains("Upstream overloaded"))
+            #expect(!error.localizedDescription.contains("{"))
         }
     }
 

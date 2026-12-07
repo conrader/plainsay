@@ -114,7 +114,7 @@ public actor WhisperKitEngine: TranscriptionEngine {
             kit = loadedKit
             activeLoadID = nil
             setState(.ready)
-        } catch is CancellationError {
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
             if activeLoadID == loadID {
                 activeLoadID = nil
                 isDownloading = false
