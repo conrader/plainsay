@@ -92,16 +92,33 @@ public struct TermDictionary: Codable, Sendable, Equatable {
             .compactMap { term -> Candidate? in
                 let key = Self.foldedKey(term)
                 guard !key.isEmpty else { return nil }
-                return Candidate(term: term, key: key, wordCount: term.split(separator: " ").count)
+                let keyLength = key.count
+                let wordCount = term.split(separator: " ").count
+                return Candidate(
+                    term: term,
+                    key: key,
+                    keyLength: keyLength,
+                    maxAllowedDistance: Self.maxAllowedDistance(forKeyLength: keyLength),
+                    sizes: max(1, wordCount - 1)...(wordCount + 1)
+                )
             }
-            .sorted { $0.key.count > $1.key.count }
+            .sorted { $0.keyLength > $1.keyLength }
         guard !candidates.isEmpty else { return text }
 
         let tokens = Self.tokenize(text)
+        guard !tokens.isEmpty else { return text }
+
+        let maxWindowSize = candidates.reduce(0) { max($0, $1.sizes.upperBound) }
+        var windowCache = [WindowKey?](repeating: nil, count: maxWindowSize + 1)
         var result = ""
         var index = 0
 
         while index < tokens.count {
+            let maxSizeAtIndex = min(maxWindowSize, tokens.count - index)
+            for size in 1...maxSizeAtIndex {
+                windowCache[size] = nil
+            }
+
             // Every candidate and window width is scored, then the best one
             // wins. Taking the first acceptable match instead — which is what
             // this did — meant the longest term that merely cleared the
@@ -111,20 +128,36 @@ public struct TermDictionary: Codable, Sendable, Equatable {
             var best: Match?
 
             for candidate in candidates {
-                let sizes = Set([candidate.wordCount - 1, candidate.wordCount, candidate.wordCount + 1])
-                    .filter { $0 > 0 }
-                    .sorted()
-                for size in sizes {
-                    guard index + size <= tokens.count else { continue }
-                    let windowKey = Self.foldedKey(
-                        tokens[index..<(index + size)].map(\.word).joined(separator: " ")
-                    )
-                    guard !windowKey.isEmpty else { continue }
+                for size in candidate.sizes {
+                    guard size <= maxSizeAtIndex else { break }
 
-                    let distance = windowKey == candidate.key ? 0 : Self.levenshteinDistance(windowKey, candidate.key)
-                    guard distance <= Self.maxAllowedDistance(forKeyLength: candidate.key.count) else { continue }
+                    let window: WindowKey
+                    if let cached = windowCache[size] {
+                        window = cached
+                    } else {
+                        let key = Self.foldedKey(
+                            tokens[index..<(index + size)].map(\.word).joined(separator: " ")
+                        )
+                        let computed = WindowKey(key: key, length: key.count)
+                        windowCache[size] = computed
+                        window = computed
+                    }
+                    guard !window.key.isEmpty else { continue }
 
-                    let match = Match(term: candidate.term, size: size, distance: distance, keyLength: candidate.key.count)
+                    let allowableDistance = candidate.maxAllowedDistance
+                    guard abs(window.length - candidate.keyLength) <= allowableDistance else { continue }
+
+                    let distance: Int
+                    if window.key == candidate.key {
+                        distance = 0
+                    } else if allowableDistance == 0 {
+                        continue
+                    } else {
+                        distance = Self.levenshteinDistance(window.key, candidate.key)
+                    }
+                    guard distance <= allowableDistance else { continue }
+
+                    let match = Match(term: candidate.term, size: size, distance: distance, keyLength: candidate.keyLength)
                     if best.map({ match.beats($0) }) ?? true { best = match }
                 }
             }
@@ -165,7 +198,14 @@ public struct TermDictionary: Codable, Sendable, Equatable {
     private struct Candidate {
         let term: String
         let key: String
-        let wordCount: Int
+        let keyLength: Int
+        let maxAllowedDistance: Int
+        let sizes: ClosedRange<Int>
+    }
+
+    private struct WindowKey {
+        let key: String
+        let length: Int
     }
 
     private struct Token {

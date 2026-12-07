@@ -158,6 +158,82 @@ struct TermDictionaryTests {
         #expect(dictionary.applyCorrections(to: "I used OpenRouterr today") == "I used OpenRouter today")
         #expect(dictionary.applyCorrections(to: "I used WisperKit today") == "I used WhisperKit today")
     }
+
+    @Test("Length-difference pruning preserves exact and fuzzy edit-distance boundaries")
+    func correctionsExactVsFuzzyAndLengthPruning() {
+        // 5-char key: 0 edits allowed; 6-char key: 1 edit; 12-char key: 2 edits.
+        let dictionary = TermDictionary(terms: ["Swift", "Quartz", "PlainsayCore"])
+
+        // 5-char exact vs 1-edit
+        #expect(dictionary.applyCorrections(to: "swift") == "Swift")
+        #expect(dictionary.applyCorrections(to: "swiftt") == "swiftt")
+
+        // 6-char: 1 insertion/deletion allowed, 2 rejected
+        #expect(dictionary.applyCorrections(to: "Quart") == "Quartz")
+        #expect(dictionary.applyCorrections(to: "Quartzz") == "Quartz")
+        #expect(dictionary.applyCorrections(to: "Quartzzz") == "Quartzzz")
+
+        // 12-char: 2-char length difference allowed, 3 rejected
+        #expect(dictionary.applyCorrections(to: "PlainsayCo") == "PlainsayCore")
+        #expect(dictionary.applyCorrections(to: "PlainsayCoreXX") == "PlainsayCore")
+        #expect(dictionary.applyCorrections(to: "PlainsayCoreXXX") == "PlainsayCoreXXX")
+    }
+
+    @Test("Overlapping multi-word windows pick fewest edits first, then longest key")
+    func correctionsOverlappingMultiWordWindows() {
+        let dictionary = TermDictionary(terms: [
+            "Plainsay",
+            "Plainsay Cloud",
+            "Plainsay Cloud Pro",
+            "Cloud Sync",
+        ])
+
+        #expect(
+            dictionary.applyCorrections(to: "We upgraded plain say cloud pro and cloud sync today.")
+                == "We upgraded Plainsay Cloud Pro and Cloud Sync today."
+        )
+        #expect(
+            dictionary.applyCorrections(to: "We use plain say cloud with Cloud Sync.")
+                == "We use Plainsay Cloud with Cloud Sync."
+        )
+        #expect(
+            dictionary.applyCorrections(to: "Only Plainsay ran.")
+                == "Only Plainsay ran."
+        )
+    }
+
+    @Test("Unicode diacritics and decomposed forms fold and match identically")
+    func correctionsUnicodeAndDiacritics() {
+        let dictionary = TermDictionary(terms: ["Zürich", "Crème Brûlée", "Café"])
+
+        // Plain ASCII transcript matches diacritic term via foldedKey
+        #expect(dictionary.applyCorrections(to: "Flight to zurich tonight") == "Flight to Zürich tonight")
+        // Decomposed NFD input matches NFC dictionary entry
+        let nfdCreme = "I ordered cre\u{0300}me bru\u{0302}le\u{0301}e for dessert"
+        #expect(dictionary.applyCorrections(to: nfdCreme) == "I ordered Crème Brûlée for dessert")
+        // Short 4-char diacritic term requires exact folded match (no fuzzy)
+        #expect(dictionary.applyCorrections(to: "Meet at cafe") == "Meet at Café")
+        #expect(dictionary.applyCorrections(to: "Meet at cafee") == "Meet at cafee")
+    }
+
+    @Test("Large term lists remain deterministic and preserve equal-length tie order")
+    func correctionsLargeTermListDeterminism() {
+        var terms = (0..<120).map { "ProjectAlpha\($0)" }
+        terms.append(contentsOf: ["BetaOne", "BetaTwo", "OpenRouter Cloud", "OpenRouter"])
+        let dictionary = TermDictionary(terms: terms)
+
+        let input = "Testing project alpha42 with open router cloud, open router, and betatwo."
+        let first = dictionary.applyCorrections(to: input)
+        #expect(first == "Testing ProjectAlpha42 with OpenRouter Cloud, OpenRouter, and BetaTwo.")
+
+        for _ in 0..<5 {
+            #expect(dictionary.applyCorrections(to: input) == first)
+        }
+
+        // Equal-length, equal-distance tie: earliest candidate in normalizedTerms wins.
+        let tieDictionary = TermDictionary(terms: ["AlphaOne", "AlphaAne"])
+        #expect(tieDictionary.applyCorrections(to: "AlphaXne") == "AlphaOne")
+    }
 }
 
 @Suite("Transcript normalization")
