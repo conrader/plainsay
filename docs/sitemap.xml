@@ -16,6 +16,7 @@
   <url><loc>https://plainsay.app/privacy/</loc></url>
   <url><loc>https://plainsay.app/terms/</loc></url>
   <url><loc>https://plainsay.app/compare/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/guides/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/about/</loc></url>
   <url><loc>https://plainsay.app/how-it-works/</loc></url>
   <url><loc>https://plainsay.app/why-on-device/</loc></url>
@@ -26,15 +27,15 @@
   <url><loc>https://plainsay.app/free-mac-dictation/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/whisper-mac-dictation/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/private-mac-dictation/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/vs/macos-dictation/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/superwhisper/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/voiceink/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/macwhisper/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/wispr-flow/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/handy/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/fluidvoice/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/spokenly/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://plainsay.app/vs/aqua-voice/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://plainsay.app/vs/macos-dictation/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/superwhisper/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/voiceink/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/macwhisper/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/wispr-flow/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/handy/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/fluidvoice/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/spokenly/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/vs/aqua-voice/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/changelog/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://plainsay.app/changelog/0.2.38/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://plainsay.app/changelog/0.2.39/</loc><lastmod>2026-11-22</lastmod></url>
