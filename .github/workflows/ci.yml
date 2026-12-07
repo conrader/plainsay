@@ -18,7 +18,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Show Swift version
-        run: swift --version
+        id: swift-version
+        shell: bash
+        run: |
+          set -euo pipefail
+          SWIFT_INFO="$(swift --version; xcodebuild -version)"
+          printf '%s\n' "$SWIFT_INFO"
+          SWIFT_KEY="$(printf '%s\n' "$SWIFT_INFO" | shasum -a 256 | awk '{print $1}')"
+          echo "hash=${SWIFT_KEY}" >> "$GITHUB_OUTPUT"
+      - name: Cache SwiftPM build and checkouts
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift-version.outputs.hash }}-${{ hashFiles('Package.swift', 'Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift-version.outputs.hash }}-${{ hashFiles('Package.swift', 'Package.resolved') }}-
+            swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift-version.outputs.hash }}-
       - name: Build
         run: swift build
       - name: Test
