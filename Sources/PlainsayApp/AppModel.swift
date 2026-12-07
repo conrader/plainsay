@@ -66,6 +66,13 @@ final class AppModel {
             guard let self, !self.coordinator.refuseEditingIfPrivate() else { return }
             self.correctionWindow.show(record: true)
         }
+        permissionStatus.onGrantsChanged = { [weak self] in
+            guard let self, self.startTask != nil else { return }
+            self.coordinator.ensureHotkeysStarted(
+                accessibilityGranted: self.permissionStatus.isGranted(.accessibility),
+                inputMonitoringGranted: self.permissionStatus.isGranted(.inputMonitoring)
+            )
+        }
     }
 
     /// Starts the long-lived services once. Setup and normal launch can race
@@ -100,6 +107,8 @@ final class AppModel {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var sleepObserver: (any NSObjectProtocol)?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Menu bar only: no Dock icon, no app switcher entry.
         NSApp.setActivationPolicy(.accessory)
@@ -111,6 +120,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ProcessInfo.processInfo.environment["WSPR_HUD_PREVIEW"] == "1" {
             MainActor.assumeIsolated { showHUDPreviewWindow() }
             return
+        }
+
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            MainActor.assumeIsolated {
+                AppModel.shared.coordinator.handleSystemWillSleep()
+            }
         }
 
         Task { @MainActor in
@@ -157,6 +176,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let sleepObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
+            self.sleepObserver = nil
+        }
         MainActor.assumeIsolated {
             AppModel.shared.coordinator.stop()
             AppModel.shared.hud.stop()

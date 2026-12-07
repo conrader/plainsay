@@ -10,6 +10,9 @@ import Observation
 public final class DictationCoordinator {
     /// Anything shorter than this was a mis-tap, not a dictation.
     static let minimumDuration: TimeInterval = 0.3
+    /// Holding at least this long with zero captured samples is a microphone
+    /// capture failure, not a stray tap.
+    static let noAudioCaptureThreshold: TimeInterval = 1.0
     /// Shortest gap between live-preview passes, and the delay before the
     /// first one.
     ///
@@ -51,6 +54,10 @@ public final class DictationCoordinator {
     private var correctionGeneration = 0
     /// Survives the short HUD error so the menu remains a recovery surface.
     public private(set) var lastErrorMessage: String?
+    /// Non-nil when the hotkey event tap could not be created even though
+    /// Accessibility and Input Monitoring are both granted (for example, macOS
+    /// requires a process restart for a newly flipped grant to take effect).
+    public private(set) var hotkeyErrorMessage: String?
     /// In hybrid mode this changes after a quick release latches recording.
     public var recordingStyle: HotkeyRecordingStyle? {
         guard phase == .recording else { return nil }
@@ -90,6 +97,11 @@ public final class DictationCoordinator {
     /// Prevents model lifecycle success from dismissing an unrelated,
     /// persistent microphone, hotkey, or transcription error.
     private var lastErrorCameFromModelLoad = false
+    /// Distinguishes a hotkey-tap startup error so starting the tap later
+    /// clears only the error it created.
+    private var lastErrorCameFromHotkey = false
+    /// Injectable hook for unit-testing hotkey startup without touching CoreGraphics.
+    var startHotkeysOverride: (@MainActor () throws -> Void)?
     /// Invalidates progress and completion from superseded model loads.
     private(set) var modelLoadGeneration: UInt64 = 0
     /// Sink for Cloud session token updates; defaults to the shared factory
@@ -231,16 +243,65 @@ public final class DictationCoordinator {
             await Permission.microphone.request()
         }
 
-        do {
-            try hotkeys.start()
-        } catch {
-            phase = .error(error.localizedDescription)
-            lastErrorMessage = error.localizedDescription
-            lastErrorCameFromModelLoad = false
-        }
+        ensureHotkeysStarted()
         await reloadModel()
         await reloadVoiceFilterIfNeeded()
         await recoverInterruptedAudio()
+    }
+
+    /// Attempts to start the global hotkey event tap if it is not already
+    /// running. Safe to call repeatedly — for example after the user grants
+    /// Accessibility or Input Monitoring in System Settings without restarting.
+    ///
+    /// Missing permissions are not surfaced as a stuck HUD error because Setup
+    /// Assistant, Settings, and the menu bar already show them directly. A tap
+    /// failure *after* both permissions are granted is recorded in
+    /// `hotkeyErrorMessage` so the user knows to restart Plainsay.
+    @discardableResult
+    public func ensureHotkeysStarted(
+        accessibilityGranted: Bool = Permission.accessibility.isGranted,
+        inputMonitoringGranted: Bool = Permission.inputMonitoring.isGranted
+    ) -> Bool {
+        if hotkeys.isRunning {
+            clearHotkeyError()
+            return true
+        }
+        do {
+            if let startHotkeysOverride {
+                try startHotkeysOverride()
+            } else {
+                try hotkeys.start()
+            }
+            clearHotkeyError()
+            return true
+        } catch {
+            guard accessibilityGranted && inputMonitoringGranted else {
+                Log.pipeline.info("hotkey monitor deferred until Accessibility and Input Monitoring are granted")
+                clearHotkeyError()
+                return false
+            }
+            Log.pipeline.error("hotkey monitor failed to start: \(error.localizedDescription, privacy: .public)")
+            hotkeyErrorMessage = error.localizedDescription
+            lastErrorMessage = error.localizedDescription
+            lastErrorCameFromModelLoad = false
+            lastErrorCameFromHotkey = true
+            return false
+        }
+    }
+
+    private func clearHotkeyError() {
+        hotkeyErrorMessage = nil
+        guard lastErrorCameFromHotkey else { return }
+        lastErrorMessage = nil
+        lastErrorCameFromHotkey = false
+    }
+
+    /// Cancels any in-progress capture before the Mac sleeps so the recorder
+    /// is never stranded across sleep and system output is unmuted promptly.
+    public func handleSystemWillSleep() {
+        guard phase == .recording else { return }
+        Log.pipeline.info("system going to sleep mid-recording — cancelling dictation")
+        _ = cancelDictation()
     }
 
     /// Transcribes audio that a previous run captured but never processed.
@@ -312,6 +373,8 @@ public final class DictationCoordinator {
         // release it here if the recorder itself is still capturing.
         let stoppedDuringRecording = (phase == .recording && recorder.isRecording) || cancellationPending
         hotkeys.stop()
+        hotkeyErrorMessage = nil
+        lastErrorCameFromHotkey = false
         resetTask?.cancel()
         resetTask = nil
         tailTask?.cancel()
@@ -379,8 +442,14 @@ public final class DictationCoordinator {
         if lastInsertionNeedsManualPaste {
             history.acknowledgeInsertionIssues()
         }
+        if case .error(let message) = phase, message == lastErrorMessage {
+            resetTask?.cancel()
+            resetTask = nil
+            phase = .idle
+        }
         lastErrorMessage = nil
         lastErrorCameFromModelLoad = false
+        lastErrorCameFromHotkey = false
     }
 
     /// Loads or releases the voice filter to match `settings.voiceFilterEnabled`.
@@ -806,6 +875,7 @@ public final class DictationCoordinator {
 
         lastErrorMessage = nil
         lastErrorCameFromModelLoad = false
+        lastErrorCameFromHotkey = false
         // Recording boundary: drop cached key presence so a key added or
         // removed outside Plainsay since the last read counts from here. No
         // Keychain read happens now; the first chip render reads lazily.
@@ -834,6 +904,7 @@ public final class DictationCoordinator {
     func endRecording(reachedMaximumDuration: Bool = false) {
         stopMetering()
         stopLivePreview()
+        let heldFor = recorder.elapsed
         let samples = recorder.stop()
         restoreOutput()
         guard phase == .recording else { return }
@@ -869,6 +940,21 @@ public final class DictationCoordinator {
             )
         }
         guard duration >= Self.minimumDuration else {
+            if samples.isEmpty, heldFor >= Self.noAudioCaptureThreshold {
+                Log.pipeline.error("no audio captured after \(heldFor, format: .fixed(precision: 2), privacy: .public)s hold")
+                record(text: "", raw: "", outcome: .tooShort, duration: duration)
+                flashError(
+                    PrivateDictationState.notice(
+                        Localization.coreString(
+                            "coordinator.noAudioCaptured",
+                            fallback: "No audio was captured from the microphone. Check your input device and try again."
+                        ),
+                        stillArmed: showsStillArmed
+                    )
+                )
+                finishEngineWork()
+                return
+            }
             // A stray tap. Say nothing (but P10 if still armed) — leave a trace, because
             // "I definitely spoke and nothing happened" and "the key barely
             // registered" look identical from the outside.
@@ -1264,6 +1350,7 @@ public final class DictationCoordinator {
         restoreOutput()
         lastErrorMessage = message
         lastErrorCameFromModelLoad = isModelLoadError
+        lastErrorCameFromHotkey = false
         phase = .error(message)
         scheduleReset(after: .seconds(4))
     }
