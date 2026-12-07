@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import os
 import SwiftUI
 import PlainsayCore
 
@@ -12,11 +13,11 @@ final class HUDController {
     private let coordinator: DictationCoordinator
     private var panel: NSPanel?
     private var spaceObserver: NSObjectProtocol?
-    private var observationTask: Task<Void, Never>?
+    private(set) var observationTask: Task<Void, Never>?
     /// Only running while `.recording`: the live preview grows the panel by a
     /// second line without changing `phase`, so it needs its own trigger to
     /// resize the panel.
-    private var previewObservationTask: Task<Void, Never>?
+    private(set) var previewObservationTask: Task<Void, Never>?
 
     init(coordinator: DictationCoordinator) {
         self.coordinator = coordinator
@@ -35,7 +36,9 @@ final class HUDController {
 
     func stop() {
         observationTask?.cancel()
+        observationTask = nil
         previewObservationTask?.cancel()
+        previewObservationTask = nil
         if let spaceObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver)
             self.spaceObserver = nil
@@ -158,30 +161,43 @@ final class HUDController {
 
     // MARK: - Observation
 
-    /// Re-arms itself after every change; `withObservationTracking` fires once.
-    private func observePhase() {
-        observationTask?.cancel()
-        observationTask = Task { @MainActor [weak self] in
+    /// Runs `read` inside `withObservationTracking`, delivers each value to
+    /// `handle`, and waits until either an observed property changes or the
+    /// returned task is cancelled.
+    ///
+    /// Tracking is registered before `handle` runs so transitions that occur
+    /// during `handle` or before suspension are never missed, and cancellation
+    /// resumes the wait immediately through a one-shot guard. Callers must
+    /// capture targets weakly in `read` and `handle` to avoid retaining them
+    /// until cancellation.
+    @MainActor
+    static func observe<Value>(
+        _ read: @escaping @MainActor () -> Value?,
+        onChange handle: @escaping @MainActor (Value) -> Void
+    ) -> Task<Void, Never> {
+        Task { @MainActor in
             while !Task.isCancelled {
-                guard let self else { return }
-                let phase = withObservationTracking {
-                    self.coordinator.phase
+                let signal = ObservationSignal()
+                let value = withObservationTracking {
+                    read()
                 } onChange: {
-                    // Intentionally empty: we re-read on the next loop pass.
+                    signal.fire()
                 }
-                self.apply(phase)
-                await self.waitForPhaseChange()
+                guard let value, !Task.isCancelled else { return }
+                handle(value)
+                guard !Task.isCancelled else { return }
+                await signal.wait()
             }
         }
     }
 
-    private func waitForPhaseChange() async {
-        await withCheckedContinuation { continuation in
-            withObservationTracking {
-                _ = coordinator.phase
-            } onChange: {
-                continuation.resume()
-            }
+    /// Re-arms itself after every change; `withObservationTracking` fires once.
+    private func observePhase() {
+        observationTask?.cancel()
+        observationTask = Self.observe { [weak self] in
+            self?.coordinator.phase
+        } onChange: { [weak self] phase in
+            self?.apply(phase)
         }
     }
 
@@ -194,6 +210,10 @@ final class HUDController {
             show()
         }
 
+        updatePreviewObservation(for: phase)
+    }
+
+    func updatePreviewObservation(for phase: DictationCoordinator.Phase) {
         if phase == .recording {
             observeLivePreview()
         } else {
@@ -206,25 +226,53 @@ final class HUDController {
     /// grows, since none of that changes `phase` itself.
     private func observeLivePreview() {
         guard previewObservationTask == nil else { return }
-        previewObservationTask = Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                guard let self else { return }
-                _ = withObservationTracking {
-                    self.coordinator.livePreviewText
-                } onChange: {
-                    // Intentionally empty: re-read on the next loop pass.
-                }
-                if let panel = self.panel {
-                    self.position(panel, on: panel.screen ?? self.workingScreen())
-                }
-                await withCheckedContinuation { continuation in
-                    withObservationTracking {
-                        _ = self.coordinator.livePreviewText
-                    } onChange: {
-                        continuation.resume()
+        previewObservationTask = Self.observe { [weak self] in
+            self?.coordinator.livePreviewText
+        } onChange: { [weak self] _ in
+            guard let self, let panel = self.panel else { return }
+            self.position(panel, on: panel.screen ?? self.workingScreen())
+        }
+    }
+}
+
+/// One-shot, cancellation-safe waiter bridging `withObservationTracking`'s
+/// `onChange` callback to `async`/`await` without leaking or double-resuming.
+private final class ObservationSignal: Sendable {
+    private struct State: Sendable {
+        var signaled = false
+        var continuation: CheckedContinuation<Void, Never>?
+    }
+
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    func fire() {
+        let continuation: CheckedContinuation<Void, Never>? = state.withLock { state in
+            guard !state.signaled else { return nil }
+            state.signaled = true
+            let pending = state.continuation
+            state.continuation = nil
+            return pending
+        }
+        continuation?.resume()
+    }
+
+    func wait() async {
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                let shouldResumeImmediately = state.withLock { state in
+                    if state.signaled || Task.isCancelled {
+                        state.signaled = true
+                        return true
                     }
+                    state.continuation = continuation
+                    return false
+                }
+                if shouldResumeImmediately {
+                    continuation.resume()
                 }
             }
+        } onCancel: {
+            fire()
         }
     }
 }
