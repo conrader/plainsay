@@ -1291,7 +1291,8 @@ private struct ReadySetupStep: View {
         SetupReadinessState.resolve(
             modelState: coordinator.modelState,
             phase: coordinator.phase,
-            missingPermissions: permissionStatus.missing
+            missingPermissions: permissionStatus.missing,
+            hotkeyErrorMessage: coordinator.hotkeyErrorMessage
         )
     }
 
@@ -1375,6 +1376,20 @@ private struct ReadySetupStep: View {
                     .font(.callout)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if let hotkeyError = coordinator.hotkeyErrorMessage {
+                HStack(alignment: .center, spacing: 12) {
+                    Label(hotkeyError, systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Spacer(minLength: 8)
+
+                    Button(
+                        Localization.appString("menu.restartModel", fallback: "Restart Plainsay to Retry"),
+                        action: restartPlainsay
+                    )
+                }
             } else if !permissionStatus.allGranted {
                 HStack(alignment: .center, spacing: 12) {
                     Label(

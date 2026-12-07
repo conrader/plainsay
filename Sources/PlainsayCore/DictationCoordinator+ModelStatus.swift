@@ -36,7 +36,7 @@ extension DictationCoordinator {
     /// speech choice, the pipeline may already be usable while the assistant is
     /// still open on its final page.
     public var isReadyForDictation: Bool {
-        guard modelState == .ready, Permissions.allGranted else { return false }
+        guard modelState == .ready, Permissions.allGranted, hotkeyErrorMessage == nil else { return false }
         if case .error = phase { return false }
         return true
     }
@@ -54,10 +54,12 @@ public enum SetupReadinessState: Equatable, Sendable {
     public static func resolve(
         modelState: SpeechModelLoadState,
         phase: DictationCoordinator.Phase,
-        missingPermissions: [Permission]
+        missingPermissions: [Permission],
+        hotkeyErrorMessage: String? = nil
     ) -> SetupReadinessState {
         if case .error = phase { return .needsAttention }
         if case .failed = modelState { return .needsAttention }
+        if hotkeyErrorMessage != nil { return .needsAttention }
         if modelState == .ready {
             return missingPermissions.isEmpty ? .ready : .missingPermissions(missingPermissions)
         }

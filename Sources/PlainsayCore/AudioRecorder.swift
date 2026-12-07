@@ -4,7 +4,9 @@
 #if canImport(Accelerate)
 import Accelerate
 #endif
+import AppKit
 @preconcurrency import AVFoundation
+import CoreAudio
 import Foundation
 
 public enum AudioRecorderError: LocalizedError {
@@ -135,21 +137,42 @@ public final class AudioRecorder: AudioRecording {
     private let sink = AudioSampleSink(seconds: AudioRecorder.maximumDuration)
     private var processor: AudioTapProcessor?
     private var startedAt: Date?
+    private let defaultInputDeviceID: @MainActor () -> AudioDeviceID?
+    private var boundInputDeviceID: AudioDeviceID?
+    private var engineWasTouched = false
     // Written once in `init()` and only read in `deinit` after all references are gone.
     nonisolated(unsafe) private var configurationObserver: (any NSObjectProtocol)?
+    nonisolated(unsafe) private var wakeObserver: (any NSObjectProtocol)?
 
     /// Frames requested per tap callback. 4096 at 48kHz is ~85ms — small enough
     /// for a responsive level meter, large enough to keep overhead low.
     private static let tapBufferSize: AVAudioFrameCount = 4096
 
-    public init() {
+    public convenience init() {
+        self.init(defaultInputDeviceID: { Self.systemDefaultInputDeviceID() })
+    }
+
+    init(defaultInputDeviceID: @escaping @MainActor () -> AudioDeviceID?) {
+        self.defaultInputDeviceID = defaultInputDeviceID
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
             object: nil,
             queue: .main
+        ) { [weak self] notification in
+            let senderID = (notification.object as AnyObject?).map(ObjectIdentifier.init)
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if let senderID, senderID != ObjectIdentifier(self.engine) { return }
+                self.handleConfigurationChange()
+            }
+        }
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.handleConfigurationChange()
+                self?.handleSystemWake()
             }
         }
     }
@@ -158,10 +181,13 @@ public final class AudioRecorder: AudioRecording {
         if let configurationObserver {
             NotificationCenter.default.removeObserver(configurationObserver)
         }
+        if let wakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        }
     }
 
     /// Throws away the engine so the next recording binds to the current device.
-    private func handleConfigurationChange() {
+    func handleConfigurationChange() {
         guard !isRecording else {
             // Not merely "the next recording needs a fresh engine". The engine
             // stops its own graph on a configuration change and drops the
@@ -179,17 +205,53 @@ public final class AudioRecorder: AudioRecording {
         rebuildEngine()
     }
 
-    private var needsEngineRebuild = false
+    /// Marks the engine for rebuild after sleep/wake, when CoreAudio HAL
+    /// units and Bluetooth audio routes frequently reset without notifying a
+    /// stopped `AVAudioEngine`.
+    func handleSystemWake() {
+        if isRecording {
+            Log.audio.error("system woke mid-recording — capture was interrupted; scheduling engine rebuild")
+            captureWasInterrupted = true
+            needsEngineRebuild = true
+        } else if engineWasTouched {
+            Log.audio.info("system woke — scheduling audio engine rebuild")
+            needsEngineRebuild = true
+        }
+    }
+
+    private(set) var needsEngineRebuild = false
 
     /// True when capture was cut short by the audio hardware changing under
     /// the recording rather than by the speaker stopping it.
     public private(set) var captureWasInterrupted = false
 
+    func shouldRebuildEngineBeforeStart(currentInputDeviceID: AudioDeviceID?) -> Bool {
+        Self.shouldRebuildEngine(
+            needsRebuild: needsEngineRebuild,
+            boundInputDeviceID: boundInputDeviceID,
+            currentInputDeviceID: currentInputDeviceID
+        )
+    }
+
+    nonisolated static func shouldRebuildEngine(
+        needsRebuild: Bool,
+        boundInputDeviceID: AudioDeviceID?,
+        currentInputDeviceID: AudioDeviceID?
+    ) -> Bool {
+        if needsRebuild { return true }
+        guard let boundInputDeviceID else { return false }
+        return currentInputDeviceID != boundInputDeviceID
+    }
+
     private func rebuildEngine() {
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        if engineWasTouched {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+        }
         engine = AVAudioEngine()
         processor = nil
+        boundInputDeviceID = nil
+        engineWasTouched = false
         needsEngineRebuild = false
     }
 
@@ -254,14 +316,19 @@ public final class AudioRecorder: AudioRecording {
         guard !isRecording else { return }
         guard Self.microphoneAuthorized() else { throw AudioRecorderError.microphoneDenied }
 
-        if needsEngineRebuild { rebuildEngine() }
+        let currentDeviceID = defaultInputDeviceID()
+        if shouldRebuildEngineBeforeStart(currentInputDeviceID: currentDeviceID) {
+            rebuildEngine()
+        }
 
         captureWasInterrupted = false
         sink.reset()
 
+        engineWasTouched = true
         let input = engine.inputNode
         let inputFormat = input.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
+            needsEngineRebuild = true
             throw AudioRecorderError.noInputDevice
         }
 
@@ -271,6 +338,7 @@ public final class AudioRecorder: AudioRecording {
             channels: 1,
             interleaved: false
         ) else {
+            needsEngineRebuild = true
             throw AudioRecorderError.converterUnavailable(sampleRate: inputFormat.sampleRate)
         }
 
@@ -280,6 +348,7 @@ public final class AudioRecorder: AudioRecording {
             sink: sink,
             maxInputFrames: Self.tapBufferSize
         ) else {
+            needsEngineRebuild = true
             throw AudioRecorderError.converterUnavailable(sampleRate: inputFormat.sampleRate)
         }
         self.processor = processor
@@ -298,9 +367,11 @@ public final class AudioRecorder: AudioRecording {
         } catch {
             input.removeTap(onBus: 0)
             self.processor = nil
+            needsEngineRebuild = true
             throw AudioRecorderError.engineFailed(error.localizedDescription)
         }
 
+        boundInputDeviceID = currentDeviceID
         startedAt = Date()
         isRecording = true
     }
@@ -336,8 +407,9 @@ public final class AudioRecorder: AudioRecording {
             peak=\(peak, format: .fixed(precision: 4), privacy: .public), \
             device=\(self.currentInputDeviceName, privacy: .public)
             """)
-        if peak < 0.001 {
-            Log.audio.error("microphone captured silence — input device may have changed since launch")
+        if samples.isEmpty || peak < 0.001 {
+            Log.audio.error("microphone captured silence — scheduling audio engine rebuild for next recording")
+            needsEngineRebuild = true
         }
         if captureWasInterrupted {
             Log.audio.error("""
@@ -422,6 +494,20 @@ public final class AudioRecorder: AudioRecording {
     /// Name of the current default input, for the log line above.
     private var currentInputDeviceName: String {
         AVCaptureDevice.default(for: .audio)?.localizedName ?? "unknown"
+    }
+
+    private static func systemDefaultInputDeviceID() -> AudioDeviceID? {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var device = AudioDeviceID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        let status = AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device
+        )
+        return status == noErr && device != kAudioObjectUnknown ? device : nil
     }
 
     /// Stops and discards — used when a dictation is cancelled.

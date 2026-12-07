@@ -199,6 +199,10 @@ public final class PermissionStatus {
     private var promptable: [Permission: Bool]
     @ObservationIgnored private let readGranted: @MainActor (Permission) -> Bool
     @ObservationIgnored private let readCanStillPrompt: @MainActor (Permission) -> Bool
+    /// Called after `refresh()` observes a change in any grant state, so
+    /// services that depend on TCC (like the global hotkey monitor) can retry
+    /// startup as soon as the user flips a switch in System Settings.
+    @ObservationIgnored public var onGrantsChanged: (@MainActor () -> Void)?
 
     public init(
         isGranted: @escaping @MainActor (Permission) -> Bool = { $0.isGranted },
@@ -238,7 +242,8 @@ public final class PermissionStatus {
         let currentGrants = Dictionary(
             uniqueKeysWithValues: Permission.allCases.map { ($0, readGranted($0)) }
         )
-        if currentGrants != grants { grants = currentGrants }
+        let grantsChanged = currentGrants != grants
+        if grantsChanged { grants = currentGrants }
 
         let currentPromptable = Dictionary(
             uniqueKeysWithValues: Permission.allCases.map {
@@ -246,5 +251,7 @@ public final class PermissionStatus {
             }
         )
         if currentPromptable != promptable { promptable = currentPromptable }
+
+        if grantsChanged { onGrantsChanged?() }
     }
 }
