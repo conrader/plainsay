@@ -39,6 +39,46 @@ struct ModelLoadStateTests {
         ) == nil)
     }
 
+    #if arch(arm64)
+    @Test("Parakeet transitions to .loading before integrity verification and Core ML compilation")
+    func parakeetTransitionsToLoadingBeforeVerification() async throws {
+        let cacheRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("plainsay-parakeet-state-\(UUID().uuidString)")
+        let modelDir = cacheRoot.appendingPathComponent("parakeet-tdt-0.6b-v3")
+        try FileManager.default.createDirectory(at: modelDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: cacheRoot) }
+
+        // Write a tampered pinned file so `verifyOrDiscard` fails deterministically
+        // without touching the network or Core ML.
+        let vocab = modelDir.appendingPathComponent("parakeet_vocab.json")
+        try Data("tampered".utf8).write(to: vocab)
+
+        let lock = NSLock()
+        nonisolated(unsafe) var transitions: [SpeechModelLoadState] = []
+        let engine = ParakeetEngine(modelCache: cacheRoot) { state in
+            lock.withLock { transitions.append(state) }
+        }
+
+        do {
+            try await engine.prepare()
+            Issue.record("expected integrity failure on tampered cached Parakeet model")
+        } catch {
+            // Expected failure
+        }
+
+        let recorded = lock.withLock { transitions }
+        #expect(recorded.first == .downloading(progress: 0))
+        #expect(recorded.contains(.loading(progress: nil)))
+        if let loadingIndex = recorded.firstIndex(of: .loading(progress: nil)),
+           let failedIndex = recorded.firstIndex(where: { if case .failed = $0 { return true }; return false })
+        {
+            #expect(loadingIndex < failedIndex)
+        } else {
+            Issue.record("expected .loading(nil) before .failed, got \(recorded)")
+        }
+    }
+    #endif
+
     @Test("Download watchdog fires at 90 seconds without forward progress")
     func downloadWatchdogBoundary() {
         let now = Date(timeIntervalSince1970: 1_000)

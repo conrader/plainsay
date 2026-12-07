@@ -146,6 +146,14 @@ public actor ParakeetEngine: TranscriptionEngine {
             try Task.checkCancellation()
             guard activeLoadID == loadID else { throw CancellationError() }
 
+            // Download is complete; ignore any delayed FluidAudio download
+            // callbacks and transition to `.loading` before integrity hashing
+            // and Core ML compilation (`AsrModels.load`). Otherwise the UI
+            // stays in `.downloading` throughout compilation and the download
+            // watchdog can falsely report a stalled download.
+            acceptsFluidProgress = false
+            setState(.loading(progress: nil))
+
             // `AsrModels.download` does not return the directory it wrote to.
             // It writes into a *sibling* of the path it hands back — the repo
             // folder beside it — so verifying the returned URL checks an empty
@@ -166,10 +174,6 @@ public actor ParakeetEngine: TranscriptionEngine {
             try Task.checkCancellation()
             guard activeLoadID == loadID else { throw CancellationError() }
 
-            // Progress from the download is no longer relevant. In particular,
-            // a delayed callback must not replace `.ready` later.
-            acceptsFluidProgress = false
-            setState(.loading(progress: nil))
             // FluidAudio recommends disabling mel-context carry-over for v3
             // multilingual recordings longer than a single model window. It
             // prevents later Polish chunks drifting toward English.
@@ -180,7 +184,7 @@ public actor ParakeetEngine: TranscriptionEngine {
 
             // Model selection may have changed while FluidAudio was compiling
             // on the Neural Engine. Do not resurrect a superseded engine.
-            guard !Task.isCancelled, !shutdownRequested else {
+            guard !Task.isCancelled, !shutdownRequested, activeLoadID == loadID else {
                 await manager.cleanup()
                 if activeLoadID == loadID {
                     activeLoadID = nil
@@ -191,7 +195,7 @@ public actor ParakeetEngine: TranscriptionEngine {
             self.manager = manager
             activeLoadID = nil
             setState(.ready)
-        } catch is CancellationError {
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
             if activeLoadID == loadID {
                 activeLoadID = nil
                 acceptsFluidProgress = false

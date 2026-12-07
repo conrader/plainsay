@@ -54,13 +54,18 @@ struct CloudSettingsView: View {
 
     @ViewBuilder
     private var signIn: some View {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
         if awaitingCode {
             HStack {
                 TextField("Six-digit code", text: $code)
                     .textFieldStyle(.roundedBorder)
-                    .onSubmit { Task { await verify() } }
+                    .onSubmit {
+                        guard trimmedCode.count >= 6, !busy else { return }
+                        Task { await verify() }
+                    }
                 Button("Sign in") { Task { await verify() } }
-                    .disabled(code.count < 6 || busy)
+                    .disabled(trimmedCode.count < 6 || busy)
             }
             Button("Use a different address") {
                 awaitingCode = false
@@ -73,9 +78,12 @@ struct CloudSettingsView: View {
             HStack {
                 TextField("Email", text: $email, prompt: Text("you@example.com"))
                     .textFieldStyle(.roundedBorder)
-                    .onSubmit { Task { await requestCode() } }
+                    .onSubmit {
+                        guard trimmedEmail.contains("@"), !busy else { return }
+                        Task { await requestCode() }
+                    }
                 Button("Send code") { Task { await requestCode() } }
-                    .disabled(!email.contains("@") || busy)
+                    .disabled(!trimmedEmail.contains("@") || busy)
             }
             Text("We email a six-digit code. No password to remember.")
                 .font(.callout)
@@ -110,7 +118,7 @@ struct CloudSettingsView: View {
             if showsUsage, account.isActive, account.limitSeconds > 0 {
                 VStack(alignment: .leading, spacing: 4) {
                     ProgressView(
-                        value: Double(account.usedSeconds),
+                        value: min(max(Double(account.usedSeconds), 0), Double(account.limitSeconds)),
                         total: Double(account.limitSeconds)
                     )
                     Text(
@@ -183,17 +191,28 @@ struct CloudSettingsView: View {
     // MARK: - Actions
 
     private func requestCode() async {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         await run(Localization.appString("cloud.codeSent", fallback: "Code sent. Check your email.")) {
-            try await cloud.requestEmailCode(email)
+            try await cloud.requestEmailCode(trimmedEmail)
             awaitingCode = true
         }
     }
 
     private func verify() async {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        var verified = false
         await run(nil) {
-            try await cloud.verifyEmailCode(email, code: code)
+            try await cloud.verifyEmailCode(trimmedEmail, code: trimmedCode)
             awaitingCode = false
             code = ""
+            verified = true
+        }
+        // Run `refresh()` after the outer `run` finishes so a refresh failure
+        // is not overwritten with `message = nil`, which would leave the
+        // signed-in view stuck on an indefinite "Checking your subscription…"
+        // spinner.
+        if verified {
             await refresh()
         }
     }
@@ -229,17 +248,30 @@ struct CloudSettingsView: View {
         defer { refreshing = false }
 
         await run(nil) {
-            let account = try await cloud.refreshAccount()
-            guard account.isActive else {
-                if ProviderFactory.cloudSessionToken != nil {
+            do {
+                let account = try await cloud.refreshAccount()
+                guard account.isActive else {
+                    if ProviderFactory.cloudSessionToken != nil {
+                        clearCloudState()
+                        onCredentialsChanged()
+                    }
+                    return
+                }
+                if ProviderFactory.cloudSessionToken != cloud.sessionToken {
+                    ProviderFactory.cloudSessionToken = cloud.sessionToken
+                    onCredentialsChanged()
+                }
+            } catch let error as CloudError {
+                let shouldClear: Bool = switch error {
+                case .noSubscription, .notSignedIn: true
+                case .http(let status, _) where status == 401: true
+                default: false
+                }
+                if shouldClear, ProviderFactory.cloudSessionToken != nil {
                     clearCloudState()
                     onCredentialsChanged()
                 }
-                return
-            }
-            if ProviderFactory.cloudSessionToken != cloud.sessionToken {
-                ProviderFactory.cloudSessionToken = cloud.sessionToken
-                onCredentialsChanged()
+                throw error
             }
         }
     }

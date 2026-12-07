@@ -103,7 +103,13 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
             )
         }
         guard (200..<300).contains(http.statusCode) else {
-            let body = String(data: data, encoding: .utf8) ?? ""
+            if http.statusCode == 401 {
+                throw TranscriptionError.failed(
+                    Localization.coreString(
+                        "cloud.signInRequired", fallback: "Sign in to Plainsay Cloud in Settings › Speech."
+                    )
+                )
+            }
             if http.statusCode == 402 {
                 throw TranscriptionError.failed(
                     Localization.coreString(
@@ -119,10 +125,19 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
                     )
                 )
             }
+            let detail: String
+            if let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let serverError = root["error"] as? String,
+               !serverError.isEmpty
+            {
+                detail = String(serverError.prefix(200))
+            } else {
+                detail = String((String(data: data, encoding: .utf8) ?? "").prefix(200))
+            }
             throw TranscriptionError.failed(
                 Localization.coreFormat(
                     "engine.cloud.httpError", fallback: "Plainsay Cloud HTTP %d: %@", http.statusCode,
-                    String(body.prefix(200))
+                    detail
                 )
             )
         }
