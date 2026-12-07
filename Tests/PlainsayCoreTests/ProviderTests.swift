@@ -46,6 +46,16 @@ struct WAVEncoderTests {
         let data = WAVEncoder.encode(samples: [])
         #expect(data.count == 44)
     }
+
+    @Test("Non-finite samples encode as silence instead of full-scale clicks")
+    func nonFiniteSamplesEncodeAsSilence() {
+        let data = WAVEncoder.encode(samples: [.nan, .infinity, -.infinity])
+        for i in 0..<3 {
+            let offset = 44 + i * 2
+            let sample = data[offset..<(offset + 2)].withUnsafeBytes { $0.loadUnaligned(as: Int16.self) }
+            #expect(Int16(littleEndian: sample) == 0)
+        }
+    }
 }
 
 @Suite("Multipart upload")
@@ -64,6 +74,97 @@ struct MultipartTests {
         #expect(text.contains("filename=\"audio.wav\""))
         #expect(text.contains("Content-Type: audio/wav"))
         #expect(text.hasSuffix("--BOUND--\r\n"))
+    }
+
+    @Test("Header parameters strip CR/LF and escape quotes")
+    func sanitizesHeaderParameters() {
+        let body = RemoteWhisperEngine.multipartBody(
+            boundary: "BOUND",
+            fields: [("bad\"\r\nname", "val")],
+            audio: Data([1]),
+            filename: "clip\"\r\n.wav",
+            contentType: "audio/wav\r\nX-Injected: 1"
+        )
+        let text = String(decoding: body, as: UTF8.self)
+
+        #expect(text.contains("name=\"bad\\\"name\"\r\n\r\nval"))
+        #expect(text.contains("filename=\"clip\\\".wav\""))
+        #expect(!text.contains("\r\nX-Injected:"))
+    }
+}
+
+let remoteASRHost = "asr.example.com"
+
+@Suite("RemoteWhisperEngine reliability", .serialized)
+struct RemoteWhisperEngineTests {
+    @Test("Rejects blank API keys, blank models, and invalid/schemeless base URLs in both prepare and transcribe")
+    func rejectsInvalidConfiguration() async {
+        let session = MockURLProtocol.session()
+        let samples: [Float] = [0.1, -0.1, 0.2]
+
+        for badKey in ["", "   \n "] {
+            let engine = RemoteWhisperEngine(baseURL: "https://\(remoteASRHost)/v1", apiKey: badKey, model: "whisper-1", session: session)
+            await #expect(throws: TranscriptionError.self) { try await engine.prepare() }
+            await #expect(throws: TranscriptionError.self) { _ = try await engine.transcribe(samples: samples, prompt: nil) }
+        }
+
+        for badModel in ["", "   \t "] {
+            let engine = RemoteWhisperEngine(baseURL: "https://\(remoteASRHost)/v1", apiKey: "sk-test", model: badModel, session: session)
+            await #expect(throws: TranscriptionError.self) { try await engine.prepare() }
+            await #expect(throws: TranscriptionError.self) { _ = try await engine.transcribe(samples: samples, prompt: nil) }
+        }
+
+        for badURL in ["", "   ", "localhost:8080/v1", "ftp://\(remoteASRHost)/v1", "https://"] {
+            let engine = RemoteWhisperEngine(baseURL: badURL, apiKey: "sk-test", model: "whisper-1", session: session)
+            await #expect(throws: TranscriptionError.self) { try await engine.prepare() }
+            await #expect(throws: TranscriptionError.self) { _ = try await engine.transcribe(samples: samples, prompt: nil) }
+        }
+    }
+
+    @Test("Trims whitespace and trailing slashes from baseURL, apiKey, model, and language")
+    func trimsConfigurationAndSendsCleanRequest() async throws {
+        MockURLProtocol.respond(host: remoteASRHost, json: #"{"text":"hello world"}"#)
+        MockURLProtocol.reset(host: remoteASRHost)
+
+        let engine = RemoteWhisperEngine(
+            baseURL: "  https://\(remoteASRHost)/v1///  ",
+            apiKey: "  sk-test-key\n",
+            model: "  whisper-1  ",
+            language: "  en  ",
+            session: MockURLProtocol.session()
+        )
+
+        try await engine.prepare()
+        let text = try await engine.transcribe(samples: [0.1, -0.1], prompt: nil)
+        #expect(text == "hello world")
+
+        let request = try #require(MockURLProtocol.lastRequest(for: remoteASRHost))
+        #expect(request.url?.absoluteString == "https://\(remoteASRHost)/v1/audio/transcriptions")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer sk-test-key")
+
+        let body = String(decoding: try #require(MockURLProtocol.lastBody(for: remoteASRHost)), as: UTF8.self)
+        #expect(body.contains("name=\"model\"\r\n\r\nwhisper-1\r\n"))
+        #expect(body.contains("name=\"language\"\r\n\r\nen\r\n"))
+    }
+
+    @Test("Maps URLError.cancelled to CancellationError and URLError.timedOut to TranscriptionError")
+    func mapsCancellationAndTimeout() async {
+        let engine = RemoteWhisperEngine(
+            baseURL: "https://\(remoteASRHost)/v1",
+            apiKey: "sk-test",
+            model: "whisper-1",
+            session: MockURLProtocol.session()
+        )
+
+        MockURLProtocol.fail(host: remoteASRHost, error: URLError(.cancelled))
+        await #expect(throws: CancellationError.self) {
+            _ = try await engine.transcribe(samples: [0.1, -0.1], prompt: nil)
+        }
+
+        MockURLProtocol.fail(host: remoteASRHost, error: URLError(.timedOut))
+        await #expect(throws: TranscriptionError.self) {
+            _ = try await engine.transcribe(samples: [0.1, -0.1], prompt: nil)
+        }
     }
 }
 

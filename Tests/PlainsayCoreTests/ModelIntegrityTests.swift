@@ -243,6 +243,17 @@ struct ModelIntegrityTests {
             #expect(ModelIntegrity.verify(model: "multi", pins: allValidPins, in: dir) == .verified(fileCount: 12))
         }
     }
+
+    @Test("Pinned paths that traverse outside the model directory are rejected")
+    func pathTraversalPinsAreRejected() {
+        let dir = makeDirectory()
+        let dummyPin = ModelIntegrity.Pin(algorithm: .sha256, digest: "0000", size: 1)
+
+        for badPath in ["../escape.bin", "sub/../../escape.bin", "/etc/hosts", ""] {
+            let result = ModelIntegrity.verify(model: "traversal", pins: [badPath: dummyPin], in: dir)
+            #expect(result == .failed(model: "traversal", problems: ["invalid-path: \(badPath)"]))
+        }
+    }
 }
 
 /// Verification against a real, fully downloaded model.

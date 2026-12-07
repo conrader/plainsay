@@ -102,6 +102,17 @@ public struct HotkeyStateMachine: Sendable {
         case (.holding, .up):
             state = .idle
             return .stop
+        case (.latched, .down):
+            // Mode switched from hybrid/toggle while latched: next press ends it.
+            state = .endingAwaitingUp
+            return .stop
+        case (.endingAwaitingUp, .up):
+            state = .idle
+            return .none
+        case (.endingAwaitingUp, .down(let t)):
+            // Missed key-up from the ending press; start a fresh hold.
+            state = .holding(since: t)
+            return .start
         default:
             return .none
         }
@@ -115,6 +126,19 @@ public struct HotkeyStateMachine: Sendable {
         case (.latched, .down):
             state = .idle
             return .stop
+        case (.holding, .up):
+            // Mode switched from hold/hybrid while held: release latches into toggle state.
+            state = .latched
+            return .none
+        case (.holding, .down):
+            state = .idle
+            return .stop
+        case (.endingAwaitingUp, .up):
+            state = .idle
+            return .none
+        case (.endingAwaitingUp, .down):
+            state = .latched
+            return .start
         default:
             return .none
         }
@@ -143,6 +167,11 @@ public struct HotkeyStateMachine: Sendable {
         case (.endingAwaitingUp, .up):
             state = .idle
             return .none
+
+        case (.endingAwaitingUp, .down(let t)):
+            // Missed key-up from the press that ended the latch; start a fresh press.
+            state = .holding(since: t)
+            return .start
 
         default:
             return .none

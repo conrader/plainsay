@@ -84,6 +84,62 @@ struct HotkeyStateMachineTests {
         // The stranded release must not be read as the end of a recording.
         #expect(machine.handle(.up(at: 1)) == .none)
     }
+
+    @Test("Switching modes mid-session never strands the state machine")
+    func modeSwitchMidSessionNeverStrands() {
+        // Hybrid latched -> holdOnly: next press stops, release returns to idle, subsequent press starts.
+        var fromLatched = HotkeyStateMachine(mode: .hybrid, tapThreshold: 0.25)
+        #expect(fromLatched.handle(.down(at: 0)) == .start)
+        #expect(fromLatched.handle(.up(at: 0.1)) == .none)
+        fromLatched.mode = .holdOnly
+        #expect(fromLatched.handle(.down(at: 1.0)) == .stop)
+        #expect(!fromLatched.isRecording)
+        #expect(fromLatched.handle(.up(at: 1.1)) == .none)
+        #expect(fromLatched.handle(.down(at: 2.0)) == .start)
+        #expect(fromLatched.isRecording)
+
+        // Hold-only holding -> toggleOnly: release latches, next press stops.
+        var fromHolding = HotkeyStateMachine(mode: .holdOnly)
+        #expect(fromHolding.handle(.down(at: 0)) == .start)
+        fromHolding.mode = .toggleOnly
+        #expect(fromHolding.handle(.up(at: 0.5)) == .none)
+        #expect(fromHolding.isRecording)
+        #expect(fromHolding.handle(.down(at: 1.5)) == .stop)
+        #expect(!fromHolding.isRecording)
+
+        // Hybrid endingAwaitingUp -> holdOnly / toggleOnly: release clears to idle, press starts.
+        var fromEndingHold = HotkeyStateMachine(mode: .hybrid, tapThreshold: 0.25)
+        _ = fromEndingHold.handle(.down(at: 0))
+        _ = fromEndingHold.handle(.up(at: 0.1))
+        #expect(fromEndingHold.handle(.down(at: 1.0)) == .stop)
+        fromEndingHold.mode = .holdOnly
+        #expect(fromEndingHold.handle(.up(at: 1.05)) == .none)
+        #expect(fromEndingHold.handle(.down(at: 2.0)) == .start)
+
+        var fromEndingToggle = HotkeyStateMachine(mode: .hybrid, tapThreshold: 0.25)
+        _ = fromEndingToggle.handle(.down(at: 0))
+        _ = fromEndingToggle.handle(.up(at: 0.1))
+        #expect(fromEndingToggle.handle(.down(at: 1.0)) == .stop)
+        fromEndingToggle.mode = .toggleOnly
+        #expect(fromEndingToggle.handle(.down(at: 2.0)) == .start)
+        #expect(fromEndingToggle.isRecording)
+    }
+
+    @Test("A missed key-up while ending a latched recording does not swallow the next press")
+    func missedUpWhileEndingRecoversOnNextDown() {
+        var machine = HotkeyStateMachine(mode: .hybrid, tapThreshold: 0.25)
+
+        #expect(machine.handle(.down(at: 0)) == .start)
+        #expect(machine.handle(.up(at: 0.1)) == .none)
+        #expect(machine.handle(.down(at: 2.0)) == .stop)
+        #expect(!machine.isRecording)
+
+        // Suppose the .up for t=2.0 was dropped; the next .down must start recording.
+        #expect(machine.handle(.down(at: 5.0)) == .start)
+        #expect(machine.isRecording)
+        #expect(machine.handle(.up(at: 6.0)) == .stop)
+        #expect(!machine.isRecording)
+    }
 }
 
 @Suite("Hotkey monitor")
@@ -205,5 +261,66 @@ struct HotkeyMonitorTests {
         #expect(edges.count == 4)
         if case .down = edges[2] { } else { Issue.record("Expected .down for new binding") }
         if case .up = edges[3] { } else { Issue.record("Expected .up for new binding") }
+    }
+
+    @Test("reenable() releases a stuck key-down so the next press is not swallowed")
+    func reenableReleasesStuckKeyDown() {
+        let monitor = HotkeyMonitor(binding: .f13Key)
+        var edges: [HotkeyEdge] = []
+        monitor.onEdge = { edges.append($0) }
+
+        _ = monitor.handle(type: .keyDown, keyCode: HotkeyBinding.f13Key.keyCode, flags: 0, isAutorepeat: false)
+        #expect(edges.count == 1)
+
+        // Tap was disabled while the key was held and the physical key-up was missed.
+        monitor.reenable()
+        #expect(edges.count == 2)
+        if case .up = edges[1] { } else { Issue.record("Expected synthetic .up on tap reenable") }
+
+        // Next press must register immediately instead of being dropped.
+        _ = monitor.handle(type: .keyDown, keyCode: HotkeyBinding.f13Key.keyCode, flags: 0, isAutorepeat: false)
+        #expect(edges.count == 3)
+        if case .down = edges[2] { } else { Issue.record("Expected .down after tap reenable") }
+    }
+
+    @Test("A flagsChanged for another modifier recovers a missed release of the bound modifier")
+    func otherModifierFlagsChangedRecoversMissedRelease() {
+        let monitor = HotkeyMonitor(binding: .rightCommandKey)
+        var edges: [HotkeyEdge] = []
+        monitor.onEdge = { edges.append($0) }
+
+        let rightCmd = HotkeyBinding.rightCommandKey.modifierMask ?? 0
+        let leftCmd = HotkeyBinding.leftCommandKey.modifierMask ?? 0
+
+        _ = monitor.handle(type: .flagsChanged, keyCode: HotkeyBinding.rightCommandKey.keyCode, flags: rightCmd, isAutorepeat: false)
+        #expect(edges.count == 1)
+
+        // Right Command's own flagsChanged release was missed; Left Command flagsChanged arrives with Right Command bit clear.
+        _ = monitor.handle(type: .flagsChanged, keyCode: HotkeyBinding.leftCommandKey.keyCode, flags: leftCmd, isAutorepeat: false)
+        #expect(edges.count == 2)
+        if case .up = edges[1] { } else { Issue.record("Expected recovery .up when bound modifier bit cleared") }
+
+        // Subsequent Right Command press works normally.
+        _ = monitor.handle(type: .flagsChanged, keyCode: HotkeyBinding.rightCommandKey.keyCode, flags: rightCmd, isAutorepeat: false)
+        #expect(edges.count == 3)
+        if case .down = edges[2] { } else { Issue.record("Expected .down after recovery") }
+    }
+
+    @Test("resetTransientState() clears pressed and consumed flags without emitting synthetic edges")
+    func resetTransientStateClearsWithoutEmitting() {
+        let monitor = HotkeyMonitor(binding: .f13Key)
+        var edges: [HotkeyEdge] = []
+        monitor.onEdge = { edges.append($0) }
+        let chord = TranslationHotkey.controlOptionCommandT
+
+        _ = monitor.handle(type: .keyDown, keyCode: HotkeyBinding.f13Key.keyCode, flags: 0, isAutorepeat: false)
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: chord.requiredFlags.rawValue, isAutorepeat: false))
+        #expect(edges.count == 1)
+
+        monitor.resetTransientState()
+        #expect(edges.count == 1)
+        #expect(!monitor.handle(type: .keyUp, keyCode: chord.keyCode, flags: 0, isAutorepeat: false))
+        _ = monitor.handle(type: .keyDown, keyCode: HotkeyBinding.f13Key.keyCode, flags: 0, isAutorepeat: false)
+        #expect(edges.count == 2)
     }
 }
