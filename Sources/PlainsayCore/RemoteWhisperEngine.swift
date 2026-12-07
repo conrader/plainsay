@@ -154,17 +154,19 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
         timeout: TimeInterval = 30,
         session: URLSession = .shared
     ) {
-        self.baseURL = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
-        self.apiKey = apiKey
-        self.model = model
-        self.language = language
+        var trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        while trimmedBase.hasSuffix("/") { trimmedBase.removeLast() }
+        self.baseURL = trimmedBase
+        self.apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLanguage = language?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.language = trimmedLanguage?.isEmpty == true ? nil : trimmedLanguage
         self.uploadFormat = uploadFormat
         self.timeout = timeout
         self.session = session
     }
 
-    /// Nothing to load — the point of this engine is that there is no model.
-    public func prepare() async throws {
+    private func validatedEndpointURL() throws -> URL {
         guard !apiKey.isEmpty else {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.noApiKey", fallback: "No API key for the transcription service")
@@ -175,24 +177,29 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
                 Localization.coreString("engine.noModelSelected", fallback: "No transcription model selected")
             )
         }
-        guard URL(string: "\(baseURL)/audio/transcriptions") != nil else {
+        guard let url = URL(string: "\(baseURL)/audio/transcriptions"),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty
+        else {
             throw TranscriptionError.failed(
                 Localization.coreFormat(
                     "engine.invalidEndpoint", fallback: "Invalid transcription endpoint: %@", baseURL
                 )
             )
         }
+        return url
+    }
+
+    /// Nothing to load — the point of this engine is that there is no model.
+    public func prepare() async throws {
+        _ = try validatedEndpointURL()
     }
 
     public func transcribe(samples: [Float], prompt: String?) async throws -> String {
         guard !samples.isEmpty else { return "" }
-        guard let url = URL(string: "\(baseURL)/audio/transcriptions") else {
-            throw TranscriptionError.failed(
-                Localization.coreFormat(
-                    "engine.invalidEndpoint", fallback: "Invalid transcription endpoint: %@", baseURL
-                )
-            )
-        }
+        let url = try validatedEndpointURL()
+        try Task.checkCancellation()
 
         let boundary = "plainsay-\(UUID().uuidString)"
         var request = URLRequest(url: url)
@@ -230,6 +237,8 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            throw CancellationError()
         } catch let error as URLError where error.code == .timedOut {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.timedOut", fallback: "Transcription service timed out")
@@ -276,15 +285,27 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
         var body = Data()
         func append(_ string: String) { body.append(Data(string.utf8)) }
 
+        func sanitizeParam(_ value: String) -> String {
+            value
+                .replacingOccurrences(of: "\r", with: "")
+                .replacingOccurrences(of: "\n", with: "")
+                .replacingOccurrences(of: "\"", with: "\\\"")
+        }
+        func sanitizeHeaderValue(_ value: String) -> String {
+            value
+                .replacingOccurrences(of: "\r", with: "")
+                .replacingOccurrences(of: "\n", with: "")
+        }
+
         for (name, value) in fields {
             append("--\(boundary)\r\n")
-            append("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n")
+            append("Content-Disposition: form-data; name=\"\(sanitizeParam(name))\"\r\n\r\n")
             append("\(value)\r\n")
         }
 
         append("--\(boundary)\r\n")
-        append("Content-Disposition: form-data; name=\"file\"; filename=\"\(filename)\"\r\n")
-        append("Content-Type: \(contentType)\r\n\r\n")
+        append("Content-Disposition: form-data; name=\"file\"; filename=\"\(sanitizeParam(filename))\"\r\n")
+        append("Content-Type: \(sanitizeHeaderValue(contentType))\r\n\r\n")
         body.append(audio)
         append("\r\n--\(boundary)--\r\n")
 
@@ -326,8 +347,10 @@ public enum WAVEncoder {
 
         for sample in samples {
             // Clamp before scaling: values slightly outside -1...1 would wrap
-            // around and turn a loud passage into noise.
-            let clamped = max(-1, min(1, sample))
+            // around and turn a loud passage into noise. Treat non-finite
+            // samples (NaN/±Inf) as silence rather than full-scale clicks.
+            let finite = sample.isFinite ? sample : 0
+            let clamped = max(-1, min(1, finite))
             u16(UInt16(bitPattern: Int16(clamped * 32767)))
         }
 

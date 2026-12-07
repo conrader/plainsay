@@ -43,6 +43,7 @@ extension DictationCoordinator {
     /// Cancels any in-progress capture before the Mac sleeps so the recorder
     /// is never stranded across sleep and system output is unmuted promptly.
     public func handleSystemWillSleep() {
+        hotkeys.resetTransientState()
         guard phase == .recording else { return }
         Log.pipeline.info("system going to sleep mid-recording — cancelling dictation")
         _ = cancelDictation()

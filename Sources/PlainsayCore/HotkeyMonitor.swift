@@ -27,8 +27,10 @@ public final class HotkeyMonitor {
         didSet {
             guard binding != oldValue else { return }
             // A binding swap mid-press would otherwise strand us mid-recording.
-            if isDown { emit(.up(at: ProcessInfo.processInfo.systemUptime)) }
-            isDown = false
+            if isDown {
+                isDown = false
+                emit(.up(at: ProcessInfo.processInfo.systemUptime))
+            }
         }
     }
 
@@ -110,7 +112,10 @@ public final class HotkeyMonitor {
             throw HotkeyMonitorError.tapCreationFailed
         }
 
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+        guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
+            CFMachPortInvalidate(tap)
+            throw HotkeyMonitorError.tapCreationFailed
+        }
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
 
@@ -123,14 +128,22 @@ public final class HotkeyMonitor {
         if isRunning {
             if let tap {
                 CGEvent.tapEnable(tap: tap, enable: false)
+                CFMachPortInvalidate(tap)
             }
             if let runLoopSource {
                 CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+                CFRunLoopSourceInvalidate(runLoopSource)
             }
             tap = nil
             runLoopSource = nil
             isRunning = false
         }
+        resetTransientState()
+    }
+
+    /// Clears in-flight pressed/consumed key state without stopping the tap or
+    /// emitting synthetic edges (used before system sleep).
+    public func resetTransientState() {
         isDown = false
         consumesEscapeSequence = false
         consumesTranslationSequence = false
@@ -140,13 +153,17 @@ public final class HotkeyMonitor {
 
     /// Re-arms the tap after the system disables it (which it does if our main
     /// thread ever blocks long enough to time out).
-    fileprivate func reenable() {
+    func reenable() {
         // Clear any in-flight chord consumption flags in case the matching key-up
         // arrived while the tap was disabled, so a later plain press is never swallowed.
         consumesEscapeSequence = false
         consumesTranslationSequence = false
         consumesVoiceEditSequence = false
         consumesCorrectionSequence = false
+        if isDown {
+            isDown = false
+            emit(.up(at: ProcessInfo.processInfo.systemUptime))
+        }
         guard let tap else { return }
         CGEvent.tapEnable(tap: tap, enable: true)
     }
@@ -215,6 +232,16 @@ public final class HotkeyMonitor {
                 Task { @MainActor [weak self] in self?.onTranslationToggle?() }
                 return true
             }
+        }
+
+        // If the bound modifier was released without its own flagsChanged
+        // arriving (e.g. coalesced with another modifier or dropped across
+        // focus/secure-input transitions), recover as soon as any flagsChanged
+        // shows the modifier bit is no longer held.
+        if type == .flagsChanged, binding.isModifier, isDown, !binding.isPressed(flags: flags) {
+            isDown = false
+            emit(.up(at: ProcessInfo.processInfo.systemUptime))
+            return false
         }
 
         guard keyCode == binding.keyCode else { return false }

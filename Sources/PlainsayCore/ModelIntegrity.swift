@@ -151,8 +151,13 @@ public enum ModelIntegrity {
         }
 
         var existing: [(relativePath: String, file: URL, pin: Pin)] = []
+        var problems: [String] = []
         var absent = 0
         for (relativePath, pin) in pins.sorted(by: { $0.key < $1.key }) {
+            guard isSafeRelativePath(relativePath) else {
+                problems.append("invalid-path: \(relativePath)")
+                continue
+            }
             let file = directory.appending(path: relativePath)
             guard FileManager.default.fileExists(atPath: file.path) else {
                 // Not a failure. A library that downloads a subset of a
@@ -190,7 +195,6 @@ public enum ModelIntegrity {
             outcomes = existing.map { verifyFile($0.file, pin: $0.pin) }
         }
 
-        var problems: [String] = []
         var checked = 0
         for (item, outcome) in zip(existing, outcomes) {
             switch outcome {
@@ -227,6 +231,11 @@ public enum ModelIntegrity {
         return .verified(fileCount: checked)
     }
 
+    private static func isSafeRelativePath(_ relativePath: String) -> Bool {
+        guard !relativePath.isEmpty, !relativePath.hasPrefix("/") else { return false }
+        return !relativePath.split(separator: "/").contains("..")
+    }
+
     private static func verifyFile(_ file: URL, pin: Pin) -> FileOutcome {
         if let expectedSize = pin.size,
            let actualSize = try? file.resolvingSymlinksInPath()
@@ -253,7 +262,11 @@ public enum ModelIntegrity {
     public static func verifyOrDiscard(model: String, in directory: URL) throws -> Result {
         let result = verify(model: model, in: directory)
         guard case let .failed(_, problems) = result else { return result }
-        try? FileManager.default.removeItem(at: directory)
+        do {
+            try FileManager.default.removeItem(at: directory)
+        } catch {
+            logger.error("failed to discard unverified model \(model, privacy: .public): \(error.localizedDescription, privacy: .public)")
+        }
         throw ModelIntegrityError.verificationFailed(model: model, problems: problems)
     }
 

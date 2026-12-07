@@ -97,6 +97,12 @@ final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             }
         }
     }
+
+    static func fail(host: String, error: Error) {
+        lock.withLock {
+            handlers[host] = { _ in throw error }
+        }
+    }
 }
 
 let geminiHost = "generativelanguage.googleapis.com"
