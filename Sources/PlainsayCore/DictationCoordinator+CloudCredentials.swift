@@ -17,23 +17,33 @@ extension DictationCoordinator {
     /// that combination after a fresh launch, so an active subscriber's
     /// "Format dictation as an email" toggle silently produced plain text —
     /// see PROJECT_REVIEW.md P1 / T-238.
-    func refreshCloudCredentialsIfNeeded() async {
+    func refreshCloudCredentialsIfNeeded(generation: UInt64? = nil) async {
+        func isCurrent() -> Bool {
+            !Task.isCancelled && (generation == nil || generation == modelLoadGeneration)
+        }
+        guard isCurrent() else { return }
         guard needsCloudAccount, cloud.isSignedIn else {
-            ProviderFactory.cloudSessionToken = nil
+            setCloudSessionToken(nil)
             return
         }
 
         do {
             let account = try await cloud.refreshAccount()
+            guard isCurrent() else { return }
+            guard needsCloudAccount, cloud.isSignedIn else {
+                setCloudSessionToken(nil)
+                return
+            }
             guard account.isActive else {
-                ProviderFactory.cloudSessionToken = nil
+                setCloudSessionToken(nil)
                 Log.model.info("Plainsay Cloud subscription is \(account.status, privacy: .public)")
                 return
             }
-            ProviderFactory.cloudSessionToken = cloud.sessionToken
+            setCloudSessionToken(cloud.sessionToken)
             Log.model.info("Plainsay Cloud session token loaded into memory")
         } catch {
-            ProviderFactory.cloudSessionToken = nil
+            guard isCurrent() else { return }
+            setCloudSessionToken(nil)
             Log.model.error("Plainsay Cloud unavailable: \(error.localizedDescription, privacy: .public)")
         }
     }
