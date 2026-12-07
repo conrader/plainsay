@@ -260,7 +260,7 @@ struct HostedEditSlotTests {
         let editor = ScriptedEditor(.reply)
         editor.hold.release()
         let task = Task<Void, Error> {
-            try await Task.sleep(for: .milliseconds(50))
+            #expect(Task.isCancelled)
             _ = try await gate.send(sampleSlotRequest, to: editor)
         }
         task.cancel()
