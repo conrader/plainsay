@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Mac Dictation App Without a Subscription or Word Limit — Plainsay</title>
+<meta name="description" content="Plainsay Local mode is a free, MIT-licensed Mac dictation app with no account, no word limit, and no trial expiration. Signed notarized DMG, Homebrew cask, compiled-in model verification, and an honest look at when Apple Dictation or optional Cloud fits better.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Free Mac Dictation App Without a Subscription or Word Limit — Plainsay">
+<meta property="og:description" content="Free, MIT-licensed local dictation for Apple Silicon Macs with no account, no weekly word cap, and compiled-in SHA-256 model integrity verification.">
+<meta property="og:url" content="https://plainsay.app/free-mac-dictation/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/free-mac-dictation/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 118px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Free Mac Dictation App Without a Subscription or Word Limit", "description": "Plainsay Local mode is a free, MIT-licensed Mac dictation app with no account, no word limit, and no trial expiration. Signed notarized DMG, Homebrew cask, compiled-in model verification, and an honest look at when Apple Dictation or optional Cloud fits better.", "url": "https://plainsay.app/free-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Free Mac dictation</div>
+      <h1>Free Mac dictation without a subscription, account, or word limit.</h1>
+      <p class="sub">Plainsay v0.2.39 is a free, MIT-licensed native Swift dictation app for Apple Silicon Macs. In Local mode, Whisper and NVIDIA Parakeet run directly on your Mac with no login wall, no weekly word cap, and no expiring trial.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <code>brew install --cask conrader/plainsay/plainsay</code>
+      </div>
+    </header>
+
+    <section>
+      <h2 class="big">What is included for free in Plainsay Local mode</h2>
+      <p>Many Mac dictation apps offer a free tier that slows down after a few thousand words a week, locks the signed binary behind a 7-day trial, or requires an account before you can dictate. Plainsay Local mode has none of those restrictions:</p>
+      <ul class="plain">
+        <li><b>No account, no word limit, no trial expiration.</b> Download the signed, notarized 12 MB DMG or install via Homebrew and dictate immediately. Each single recording can run up to 10 minutes, with no daily, weekly, or monthly cap.</li>
+        <li><b>Two local Core ML engines.</b> Choose between <strong>NVIDIA Parakeet TDT 0.6B v3</strong> (~475 MB int8, 25 European languages) and <strong>Whisper</strong> via WhisperKit (Large v3 Turbo ~632 MB, Distil Large v3 Turbo ~600 MB, or smaller English-only models starting at ~150 MB).</li>
+        <li><b>Daily workflow features included.</b> Per-app profiles (v0.2.39), custom vocabulary with local matching, remembered corrections, local change/replace and undo commands (<code>⌃⌥⌘R</code>), local History (configurable 7–365 days or off), Private next dictation, and optional audio muting while dictating all work in free Local mode.</li>
+        <li><b>MIT-licensed Swift source.</b> The entire Mac client, benchmark harness, and release scripts are open source under the MIT license — auditable and buildable from source with <code>swift build</code>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Signed DMG, Homebrew install, and verified models</h2>
+      <p>Free open-source software should still be easy and safe to install. Every Plainsay release is Apple-signed and notarized, available as a direct 12 MB DMG or through Homebrew:</p>
+      <pre>brew install --cask conrader/plainsay/plainsay</pre>
+      <div class="callout win">
+        <div class="t">Compiled-in model integrity verification</div>
+        Downloading a multi-hundred-megabyte speech model and running it through Core ML is a supply-chain boundary that neither WhisperKit nor FluidAudio checks on its own. Plainsay compiles expected digests — SHA-256 for large weight files and git-blob SHA-1 for smaller files — directly into the signed app binary. Before loading a model, Plainsay hashes every present pinned file (including all 23 files in FluidAudio’s Parakeet int8 subset) and fails closed by refusing and deleting any tampered copy. Read the full write-up: <a href="/verifying-models/">Nobody was checking the speech models</a>.
+      </div>
+      <p>In Local mode with Polishing off (or pointed at a compatible local endpoint), recorded audio and transcript text stay on your Mac. The network is only used for the one-time model download and default signed-update checks (which can be set to ask first or disabled in Settings → General). Optional anonymous usage statistics are off by default. See the <a href="/privacy/">Privacy Policy</a> for the full details.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Apple Dictation vs. Plainsay Local vs. optional Plainsay Cloud</h2>
+      <p>You do not always need to install a third-party app — and if you install Plainsay, you do not need to pay for Cloud. Here is an honest look at when each option fits best:</p>
+      <div class="table-wrap" role="region" aria-label="Comparing Apple Dictation, Plainsay Local, and Plainsay Cloud" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Option</th>
+              <th scope="col">Cost &amp; account</th>
+              <th scope="col">Where speech runs</th>
+              <th scope="col">Best fit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="/vs/macos-dictation/">Apple Dictation</a></th>
+              <td>Included with macOS; no extra install</td>
+              <td>macOS Keyboard settings show whether general-text dictation runs on-device or on Apple’s servers (excludes search boxes)</td>
+              <td>Occasional short notes when you want zero setup and do not need custom vocabulary, per-app profiles, or model choice</td>
+            </tr>
+            <tr>
+              <th scope="row">Plainsay Local (free)</th>
+              <td>Free, MIT-licensed; no account, no word or minute quota</td>
+              <td>On your Apple Silicon Mac via Core ML (Whisper or Parakeet)</td>
+              <td>Everyday Mac dictation up to 10 min/recording with verified local models, reliable paste insertion, per-app profiles, and optional BYOK or local Polishing</td>
+            </tr>
+            <tr>
+              <th scope="row">Plainsay Cloud (optional)</th>
+              <td>US$4/month or US$40/year (VAT included); account required</td>
+              <td>Hosted transcription &amp; Polishing via <code>api.plainsay.app</code> (900 minutes per rolling 30 days)</td>
+              <td>People who want hosted transcription and Polishing without managing a local model download or API key, plus Auto-translate (<code>⌃⌥⌘T</code>) and automatic email layout</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Optional Plainsay Cloud does not gate local dictation. Note also that Voice Edit selected text (<code>⌃⌥⌘E</code>) uses your configured Polishing provider (Gemini, Anthropic, OpenAI, OpenRouter, or a compatible local endpoint); a Plainsay Cloud subscription alone does not enable Voice Edit.</p>
+    </section>
+
+    <section>
+      <h2 class="big">How Plainsay compares with other free Mac dictation tiers</h2>
+      <div class="flow">
+        <div class="step"><span class="where cloud">WISPR FLOW</span><span class="what">Cloud transcription; free desktop tier slows at 2,000 words and stops at 5,000 until the weekly reset. Better if you specifically want a cloud-synced cross-device workflow. <a href="/vs/wispr-flow/">Plainsay vs Wispr Flow</a>.</span></div>
+        <div class="step"><span class="where local">SUPERWHISPER</span><span class="what">Lists Fast, Nano, and Standard models as free; Pro adds cloud transcription through Superwhisper’s proxy and more configurable modes. <a href="/vs/superwhisper/">Plainsay vs Superwhisper</a>.</span></div>
+        <div class="step"><span class="where local">WHEN TO PICK OTHERS</span><span class="what">Plainsay requires Apple silicon (macOS 14+) and focuses strictly on live dictation — no audio file import. If you need Intel Mac support or file transcription, our <a href="/compare/">full comparison hub</a> notes where Handy, Spokenly, or MacWhisper fit better.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/offline-mac-dictation/">Offline Mac dictation</a> — Whisper vs. Parakeet models, benchmarks, and zero-account setup. <a href="/multilingual-mac-dictation/">Multilingual Mac dictation</a> — bilingual PL+EN benchmarks, wrong-language guard, and Auto-translate. <a href="/verifying-models/">Verifying the speech models</a> — compiled-in SHA-256 and git-blob digest checks. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside nine alternatives.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Try free local dictation on your Mac.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <code>brew install --cask conrader/plainsay/plainsay</code>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/multilingual-mac-dictation/">Multilingual guide</a>
+      <a href="/verifying-models/">Model verification</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
