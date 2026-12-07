@@ -309,14 +309,24 @@ public final class DictationCoordinator {
         // release it here if the recorder itself is still capturing.
         let stoppedDuringRecording = (phase == .recording && recorder.isRecording) || cancellationPending
         hotkeys.stop()
-        meterTask?.cancel()
+        resetTask?.cancel()
+        resetTask = nil
+        tailTask?.cancel()
+        tailTask = nil
+        stopMetering()
         stopLivePreview()
         recorder.cancel()
         restoreOutput()
         cancellationPending = false
         machine.reset()
         phase = .idle
-        if stoppedDuringRecording { finishEngineWork() }
+        if stoppedDuringRecording {
+            finishEngineWork()
+        } else if activeEngineWork == 0 {
+            targetApp = nil
+            targetBundleIdentifier = nil
+            pasteTarget = nil
+        }
     }
 
     /// Applies changed settings without a relaunch.
@@ -704,15 +714,16 @@ public final class DictationCoordinator {
     }
 
     private func beginRecording() {
-        resetTask?.cancel()
-        tailTask?.cancel()
-
         // One dictation at a time. In particular, do not start recording while
-        // the previous sentence is still transcribing or being cleaned.
+        // the previous sentence is still transcribing or being cleaned — and do
+        // not cancel an active tail-grace or HUD-reset task for a rejected press.
         guard !phase.isBusy, activeEngineWork == 0, !isApplyingCorrection else {
             machine.reset()
             return
         }
+
+        resetTask?.cancel()
+        tailTask?.cancel()
 
         usage.begin(isPrivate: privateDictation.isArmed, isCorrection: isCapturingCorrection, language: settings.primaryLanguage)
         switch modelState {
@@ -971,7 +982,9 @@ public final class DictationCoordinator {
         activeEngineWork -= 1
         guard activeEngineWork == 0 else { return }
         sessionPolicy = .standard
+        targetApp = nil
         targetBundleIdentifier = nil
+        pasteTarget = nil
 
         let waiters = engineIdleWaiters
         engineIdleWaiters.removeAll()

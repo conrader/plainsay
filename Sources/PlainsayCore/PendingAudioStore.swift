@@ -68,10 +68,16 @@ public struct PendingAudioStore: Sendable {
     }
 
     public func load(_ url: URL) -> [Float]? {
-        guard let data = try? Data(contentsOf: url), !data.isEmpty else { return nil }
-        return data.withUnsafeBytes { raw in
-            Array(raw.bindMemory(to: Float.self))
+        guard let data = try? Data(contentsOf: url),
+              !data.isEmpty,
+              data.count.isMultiple(of: MemoryLayout<Float>.stride)
+        else { return nil }
+        let sampleCount = data.count / MemoryLayout<Float>.stride
+        var samples = [Float](repeating: 0, count: sampleCount)
+        _ = samples.withUnsafeMutableBytes { destination in
+            data.copyBytes(to: destination)
         }
+        return samples
     }
 
     /// Discards staged audio older than `maxAge`, and the oldest beyond

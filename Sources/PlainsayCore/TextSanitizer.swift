@@ -1,5 +1,7 @@
 import Foundation
 
+private let insertionControlCharacters = CharacterSet.controlCharacters
+
 /// Strips control characters that a terminal or other focused app could
 /// interpret specially, right before text is pasted or copied.
 ///
@@ -18,7 +20,7 @@ public func sanitizeForInsertion(_ text: String) -> String {
     String(
         String.UnicodeScalarView(
             text.unicodeScalars.filter { scalar in
-                scalar == "\n" || scalar == "\t" || !CharacterSet.controlCharacters.contains(scalar)
+                scalar == "\n" || scalar == "\t" || !insertionControlCharacters.contains(scalar)
             }
         )
     )
