@@ -19,7 +19,6 @@ public actor VoiceFilterEngine {
     private var activeLoadID: UUID?
     private var acceptsProgress = false
     private var hasBegunLoading = false
-    private var shutdownRequested = false
     private var prepareTask: Task<Void, any Error>?
     private let testDownload: (@Sendable (@escaping @Sendable (DownloadPhase, Double) -> Void) async throws -> Void)?
 
@@ -50,7 +49,6 @@ public actor VoiceFilterEngine {
 
     public func prepare() async throws {
         if loaded { return }
-        guard !shutdownRequested else { throw CancellationError() }
         try Task.checkCancellation()
         if let inFlight = prepareTask {
             return try await inFlight.value
@@ -92,7 +90,7 @@ public actor VoiceFilterEngine {
                         )
                     }
                 }
-                guard !shutdownRequested, activeLoadID == loadID else { throw CancellationError() }
+                guard activeLoadID == loadID else { throw CancellationError() }
                 try Task.checkCancellation()
                 acceptsProgress = false
                 hasBegunLoading = true
@@ -113,14 +111,14 @@ public actor VoiceFilterEngine {
                     }
                 }
             )
-            guard !shutdownRequested, activeLoadID == loadID else { throw CancellationError() }
+            guard activeLoadID == loadID else { throw CancellationError() }
             try Task.checkCancellation()
             acceptsProgress = false
             hasBegunLoading = true
             setState(.loading(progress: nil))
             let manager = DiarizerManager()
             manager.initialize(models: models)
-            guard !shutdownRequested, activeLoadID == loadID else {
+            guard activeLoadID == loadID else {
                 manager.cleanup()
                 throw CancellationError()
             }
@@ -128,12 +126,12 @@ public actor VoiceFilterEngine {
             loaded = true
             setState(.ready)
         } catch is CancellationError {
-            if !shutdownRequested, activeLoadID == loadID {
+            if activeLoadID == loadID {
                 setState(.idle)
             }
             throw CancellationError()
         } catch {
-            if !shutdownRequested, activeLoadID == loadID {
+            if activeLoadID == loadID {
                 setState(.failed(error.localizedDescription))
             }
             throw error
@@ -145,7 +143,7 @@ public actor VoiceFilterEngine {
         fractionCompleted: Double,
         loadID: UUID
     ) {
-        guard !shutdownRequested, activeLoadID == loadID, acceptsProgress else { return }
+        guard activeLoadID == loadID, acceptsProgress else { return }
         switch phase {
         case .downloading, .listing:
             guard !hasBegunLoading else { return }
@@ -317,9 +315,9 @@ public actor VoiceFilterEngine {
     }
 
     public func shutdown() {
-        shutdownRequested = true
         activeLoadID = nil
         acceptsProgress = false
+        hasBegunLoading = false
         prepareTask?.cancel()
         prepareTask = nil
         diarizer?.cleanup()

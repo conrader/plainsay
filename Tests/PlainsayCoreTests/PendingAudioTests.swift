@@ -212,7 +212,6 @@ struct PendingAudioStoreTests {
         let history = TranscriptHistory(directory: root.appendingPathComponent("history"))
         let settings = PlainsaySettings(defaults: UserDefaults(suiteName: "plainsay.recovery.cancel.\(UUID().uuidString)")!)
         _ = try #require(pending.save([Float](repeating: 0.1, count: 8_000)))
-        try await Task.sleep(for: .milliseconds(20))
         _ = try #require(pending.save([Float](repeating: 0.2, count: 8_000)))
 
         let engine = BlockingRecoveryEngine()

@@ -318,8 +318,8 @@ struct VoiceFilterEngineLifecycleTests {
             try await withCheckedThrowingContinuation { finishContinuation = $0 }
         }
 
-        func waitUntilStarted() async {
-            if calls > 0 { return }
+        func waitUntilStarted(callCount: Int = 1) async {
+            if calls >= callCount { return }
             await withCheckedContinuation { startWaiter = $0 }
         }
 
@@ -365,7 +365,7 @@ struct VoiceFilterEngineLifecycleTests {
         #expect(await engine.loadState == .ready)
     }
 
-    @Test("shutdown() during in-flight prepare() never resurrects ready")
+    @Test("shutdown() during in-flight prepare() stays idle and allows a subsequent prepare()")
     func shutdownDuringPrepareStaysIdle() async throws {
         let gate = DownloadGate()
         let engine = VoiceFilterEngine(testDownload: { onProgress in
@@ -373,7 +373,7 @@ struct VoiceFilterEngineLifecycleTests {
         })
 
         let task = Task { try await engine.prepare() }
-        await gate.waitUntilStarted()
+        await gate.waitUntilStarted(callCount: 1)
 
         await engine.shutdown()
         await gate.complete()
@@ -383,5 +383,13 @@ struct VoiceFilterEngineLifecycleTests {
         }
         #expect(await !engine.isReady)
         #expect(await engine.loadState == .idle)
+
+        // A fresh prepare() after shutdown() must succeed cleanly.
+        let retry = Task { try await engine.prepare() }
+        await gate.waitUntilStarted(callCount: 2)
+        await gate.complete()
+        try await retry.value
+        #expect(await engine.isReady)
+        #expect(await engine.loadState == .ready)
     }
 }
