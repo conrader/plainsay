@@ -81,11 +81,14 @@ final class VoiceEditModel {
         work = Task { [weak self] in
             do {
                 try await selection.replace(with: review.replacement)
+                guard !Task.isCancelled else { return }
+                self?.work = nil
                 self?.applied = true
                 self?.message = "Replacement sent. Check the text in your app. Your original remains available here."
                 self?.busy = false
             } catch {
                 guard !Task.isCancelled else { return }
+                self?.work = nil
                 self?.message = error.localizedDescription
                 self?.busy = false
                 NSApp.activate(ignoringOtherApps: true)
@@ -101,6 +104,7 @@ final class VoiceEditModel {
 
     func cancel() {
         work?.cancel()
+        work = nil
         previewRequest.cancel()
         busy = false
     }

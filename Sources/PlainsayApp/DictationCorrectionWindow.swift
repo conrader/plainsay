@@ -22,20 +22,34 @@ final class DictationCorrectionModel {
     /// matched, read before apply changes `dictation.text`.
     private var pendingReplace: (command: DictationCorrectionCommand, matched: String?)?
     private var work: Task<Void, Never>?
+    var activeWork: Task<Void, Never>? { work }
     /// The running hosted Preview, on the live gate (the window may predate arming).
     private let previewRequest: HostedEditSlot
+    private let applyAction: @MainActor (DictationCorrectionProposal, LastDictation) async throws -> Void
+    private let isCurrentDictation: @MainActor () -> Bool
+    private let activateApp: @MainActor () -> Void
 
-    init(dictation: LastDictation, coordinator: DictationCoordinator, settings: PlainsaySettings) {
+    init(
+        dictation: LastDictation,
+        coordinator: DictationCoordinator,
+        settings: PlainsaySettings,
+        applyAction: (@MainActor (DictationCorrectionProposal, LastDictation) async throws -> Void)? = nil,
+        isCurrentDictation: (@MainActor () -> Bool)? = nil,
+        activateApp: @escaping @MainActor () -> Void = { NSApp.activate(ignoringOtherApps: true) }
+    ) {
         self.dictation = dictation
         self.coordinator = coordinator
         self.settings = settings
         self.previewRequest = HostedEditSlot(gate: coordinator.privateDictation.hostedEdits)
+        self.applyAction = applyAction ?? { try await coordinator.applyCorrection($0, to: $1) }
+        self.isCurrentDictation = isCurrentDictation ?? { coordinator.lastDictation === dictation }
+        self.activateApp = activateApp
         remember = RememberCorrectionModel(settings: settings)
     }
 
     var recording: Bool { ownsCapture && coordinator.phase == .recording }
     var canApply: Bool {
-        !busy && !ownsCapture && coordinator.lastDictation === dictation && dictation.canReplace
+        !busy && !ownsCapture && isCurrentDictation() && dictation.canReplace
             && proposal?.revision == dictation.revision
             && (proposal?.isUndo == true || review?.needsAttention != true || detailsReviewed)
     }
@@ -90,7 +104,7 @@ final class DictationCorrectionModel {
     }
 
     func preview() {
-        guard !ownsCapture, coordinator.lastDictation === dictation else {
+        guard !ownsCapture, isCurrentDictation() else {
             message = DictationCorrectionError.stale.localizedDescription
             return
         }
@@ -143,7 +157,9 @@ final class DictationCorrectionModel {
         work = Task { [weak self] in
             guard let self else { return }
             do {
-                try await self.coordinator.applyCorrection(proposal, to: self.dictation)
+                try await self.applyAction(proposal, self.dictation)
+                guard !Task.isCancelled else { return }
+                self.work = nil
                 self.message = proposal.isUndo ? "Undone in the original app." : "Corrected in the original app."
                 // Only here, after a verified apply: Copy correction and every
                 // thrown error never reach this line (SPEC §2.1, Q4).
@@ -157,9 +173,11 @@ final class DictationCorrectionModel {
                 self.review = nil
                 self.busy = false
             } catch {
+                guard !Task.isCancelled else { return }
+                self.work = nil
                 self.message = error.localizedDescription
                 self.busy = false
-                NSApp.activate(ignoringOtherApps: true)
+                self.activateApp()
             }
         }
     }
@@ -178,6 +196,7 @@ final class DictationCorrectionModel {
 
     func cancel() {
         work?.cancel()
+        work = nil
         previewRequest.cancel()
         if ownsCapture { coordinator.cancelCorrectionCapture() }
         ownsCapture = false

@@ -144,6 +144,9 @@ struct SetupAssistantView: View {
         .frame(minWidth: 700, minHeight: 660)
         .onChange(of: settings.binding) { coordinator.settingsChanged() }
         .onChange(of: settings.hotkeyMode) { coordinator.settingsChanged() }
+        .onChange(of: settings.voiceFilterEnabled) {
+            Task { await coordinator.reloadVoiceFilterIfNeeded() }
+        }
         .onChange(of: step) { _, newStep in
             // Written before the guard below returns: this has to record every
             // step, not just the one that triggers the model recommendation.
@@ -315,6 +318,18 @@ struct SetupAssistantView: View {
         case .onDevice: Localization.appString("wizard.continueTitle.local", fallback: "Continue with Local")
         case .remote: Localization.appString("wizard.continueTitle.byok", fallback: "Continue with my API")
         }
+    }
+
+    /// Credential changes on the Configure step should only reload the engine
+    /// when the persisted source already matches the draft — on first run,
+    /// `settings.transcriptionSource` is still `.onDevice` until Continue
+    /// commits the choice, so reloading early would download the default local
+    /// model while the user is setting up Cloud or their own API.
+    nonisolated static func shouldReloadModelOnCredentialChange(
+        draftSource: TranscriptionSource,
+        persistedSource: TranscriptionSource
+    ) -> Bool {
+        draftSource == persistedSource
     }
 }
 
@@ -516,7 +531,10 @@ private struct ConfigureSpeechSetupStep: View {
                 // Signing in should wake an already-selected Cloud setup. On
                 // first run Cloud is still only a draft, so leave the current
                 // local engine untouched until Continue commits the choice.
-                guard settings.transcriptionSource == .cloud else { return }
+                guard SetupAssistantView.shouldReloadModelOnCredentialChange(
+                    draftSource: .cloud,
+                    persistedSource: settings.transcriptionSource
+                ) else { return }
                 Task { await coordinator.reloadModel() }
             }
 
@@ -704,6 +722,14 @@ private struct ConfigureSpeechSetupStep: View {
                 onSave: { key in
                     settings.setAPIKey(key, for: settings.asrProvider)
                     asrKeyRevision += 1
+                    // Same draft-isolation rule as Cloud: on first run
+                    // `settings.transcriptionSource` is still `.onDevice` until
+                    // Continue commits `.remote`, so reloading early would
+                    // download the default local model.
+                    guard SetupAssistantView.shouldReloadModelOnCredentialChange(
+                        draftSource: .remote,
+                        persistedSource: settings.transcriptionSource
+                    ) else { return }
                     Task { await coordinator.reloadModel() }
                 }
             )

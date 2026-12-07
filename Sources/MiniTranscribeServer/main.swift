@@ -37,7 +37,10 @@ func localIPv4Addresses() -> [String] {
             address, socklen_t(address.pointee.sa_len),
             &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST
         )
-        if ok == 0 { addresses.append(String(cString: host)) }
+        if ok == 0 {
+            let bytes = host.prefix(while: { $0 != 0 }).map(UInt8.init(bitPattern:))
+            addresses.append(String(decoding: bytes, as: UTF8.self))
+        }
     }
     return addresses
 }
