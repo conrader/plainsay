@@ -1,5 +1,8 @@
 import AppKit
 import CoreGraphics
+import Foundation
+import Observation
+import PlainsayCore
 import Testing
 @testable import PlainsayApp
 
@@ -50,4 +53,184 @@ struct HUDControllerTests {
             mouseLocation: CGPoint(x: 1500, y: 100)
         ) == 1)
     }
+
+    @Test
+    @MainActor
+    func observeWakesOnPropertyChangeAndTerminatesPromptlyOnCancel() async {
+        let box = ObservedBox()
+        let recorder = ValueRecorder<Int>()
+        let task = HUDController.observe({
+            box.value
+        }, onChange: { value in
+            recorder.values.append(value)
+        })
+
+        #expect(await waitUntil { recorder.values == [0] })
+
+        box.value = 1
+        #expect(await waitUntil { recorder.values == [0, 1] })
+
+        box.value = 2
+        #expect(await waitUntil { recorder.values == [0, 1, 2] })
+
+        // Exercise racing cancellation with a simultaneous property mutation to
+        // verify one-shot resumption (no leak and no double-resume crash).
+        task.cancel()
+        box.value = 3
+        await task.value
+
+        let countAfterCancel = recorder.values.count
+        box.value = 4
+        await Task.yield()
+        #expect(recorder.values.count == countAfterCancel)
+    }
+
+    @Test
+    @MainActor
+    func observeDoesNotMissTransitionDuringChangeHandler() async {
+        let box = ObservedBox()
+        let recorder = ValueRecorder<Int>()
+        let task = HUDController.observe({
+            box.value
+        }, onChange: { value in
+            recorder.values.append(value)
+            if value == 0 {
+                box.value = 1
+            }
+        })
+
+        #expect(await waitUntil { recorder.values == [0, 1] })
+
+        task.cancel()
+        await task.value
+        #expect(recorder.values == [0, 1])
+    }
+
+    @Test
+    @MainActor
+    func observeDoesNotRetainTargetStrongly() async {
+        var box: ObservedBox? = ObservedBox()
+        weak var weakBox = box
+        let recorder = ValueRecorder<Int>()
+        let task = HUDController.observe({ [weak box] in
+            box?.value
+        }, onChange: { value in
+            recorder.values.append(value)
+        })
+
+        #expect(await waitUntil { recorder.values == [0] })
+
+        box = nil
+        #expect(weakBox == nil)
+
+        task.cancel()
+        await task.value
+    }
+
+    @Test
+    @MainActor
+    func repeatedStartStopLeavesNoDanglingObservationTasks() async throws {
+        let coordinator = makeCoordinator()
+        let controller = HUDController(coordinator: coordinator)
+
+        for _ in 0..<5 {
+            controller.start()
+            let task = try #require(controller.observationTask)
+            await Task.yield()
+
+            controller.stop()
+            #expect(controller.observationTask == nil)
+            #expect(controller.previewObservationTask == nil)
+            await task.value
+        }
+
+        // Calling start() twice cancels and replaces the prior task cleanly.
+        controller.start()
+        let first = try #require(controller.observationTask)
+        await Task.yield()
+
+        controller.start()
+        let second = try #require(controller.observationTask)
+        await first.value
+
+        controller.stop()
+        #expect(controller.observationTask == nil)
+        await second.value
+    }
+
+    @Test
+    @MainActor
+    func previewObservationStartsOnRecordingAndCleansUpOnPhaseExit() async throws {
+        let coordinator = makeCoordinator()
+        let controller = HUDController(coordinator: coordinator)
+
+        for exitPhase in [DictationCoordinator.Phase.transcribing, .idle, .cancelled] {
+            controller.updatePreviewObservation(for: .recording)
+            let previewTask = try #require(controller.previewObservationTask)
+            await Task.yield()
+
+            // Re-applying `.recording` reuses the existing observation task.
+            controller.updatePreviewObservation(for: .recording)
+            #expect(controller.previewObservationTask == previewTask)
+
+            controller.updatePreviewObservation(for: exitPhase)
+            #expect(controller.previewObservationTask == nil)
+            await previewTask.value
+        }
+
+        controller.updatePreviewObservation(for: .recording)
+        let finalPreviewTask = try #require(controller.previewObservationTask)
+        await Task.yield()
+
+        controller.stop()
+        #expect(controller.previewObservationTask == nil)
+        await finalPreviewTask.value
+    }
+}
+
+@MainActor
+@Observable
+private final class ObservedBox {
+    var value = 0
+}
+
+@MainActor
+private final class ValueRecorder<Value> {
+    var values: [Value] = []
+}
+
+private struct InMemoryTokenStore: CloudTokenStoring {
+    var token: String? {
+        get { nil }
+        nonmutating set {}
+    }
+}
+
+@MainActor
+private func makeCoordinator() -> DictationCoordinator {
+    let suite = "plainsay.hud-tests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite) ?? .standard
+    defaults.removePersistentDomain(forName: suite)
+    let tmp = FileManager.default.temporaryDirectory
+        .appendingPathComponent("plainsay-hud-tests-\(UUID().uuidString)", isDirectory: true)
+    return DictationCoordinator(
+        settings: PlainsaySettings(defaults: defaults),
+        history: TranscriptHistory(directory: tmp.appendingPathComponent("history", isDirectory: true)),
+        pendingAudio: PendingAudioStore(directory: tmp.appendingPathComponent("pending", isDirectory: true)),
+        cloud: PlainsayCloudClient(tokenStore: InMemoryTokenStore())
+    )
+}
+
+@MainActor
+private func waitUntil(
+    timeout: Duration = .seconds(2),
+    _ condition: () -> Bool
+) async -> Bool {
+    let deadline = ContinuousClock.now + timeout
+    while !condition() && ContinuousClock.now < deadline {
+        await Task.yield()
+        if condition() { return true }
+        try? await Task.sleep(for: .milliseconds(5))
+    }
+    return condition()
 }

@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import PlainsayCore
 import Sparkle
@@ -12,6 +13,7 @@ import SwiftUI
 @Observable
 final class UpdateController {
     private let updater: SPUStandardUpdaterController
+    @ObservationIgnored private var canCheckObservation: NSKeyValueObservation?
 
     /// Mirrors Sparkle's own gate so the menu item can disable itself while a
     /// check is already running.
@@ -65,17 +67,16 @@ final class UpdateController {
     }
 
     private func observeCanCheck() {
-        // Sparkle exposes this as KVO rather than a publisher.
-        withObservationTracking {
-            _ = canCheck
-        } onChange: { }
-
-        Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                guard let self else { return }
-                let value = updater.updater.canCheckForUpdates
-                if value != canCheck { canCheck = value }
-                try? await Task.sleep(for: .seconds(1))
+        // Sparkle exposes this via KVO; storing the token keeps observation
+        // alive for UpdateController's lifetime and invalidates on deinit.
+        canCheckObservation = updater.updater.observe(
+            \.canCheckForUpdates,
+            options: [.initial, .new]
+        ) { @Sendable [weak self] updater, change in
+            let newValue = change.newValue ?? updater.canCheckForUpdates
+            Task { @MainActor [weak self] in
+                guard let self, self.canCheck != newValue else { return }
+                self.canCheck = newValue
             }
         }
     }
