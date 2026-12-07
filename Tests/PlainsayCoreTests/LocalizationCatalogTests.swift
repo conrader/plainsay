@@ -37,12 +37,13 @@ struct LocalizationCatalogTests {
         let strings = try strings()
         let keys = [
             "history.disabledDescription", "history.explainerOff", "history.explainerOn", "history.retention.days",
-            "history.retention.year", "modelStatus.percentageOfSize", "permission.action.grant",
-            "permission.action.openSettings", "settings.about.copied", "settings.about.copy", "settings.about.version",
-            "settings.emailMode.explanation", "settings.emailMode.needsSubscription",
-            "settings.modelDownloadNoteWithPreparation", "spokenLanguages.makePrimary",
-            "settings.vocabulary.dictationCount",
+            "history.retention.year", "modelStatus.percentageOfSize", "modelStatus.preparationEstimate",
+            "permission.action.grant", "permission.action.openSettings", "settings.about.copied",
+            "settings.about.copy", "settings.about.version", "settings.emailMode.explanation",
+            "settings.emailMode.needsSubscription", "settings.modelDownloadNoteWithPreparation",
+            "spokenLanguages.makePrimary", "settings.vocabulary.dictationCount",
             "usageStatistics.detail", "usageStatistics.privacyLink", "usageStatistics.toggle",
+            "wizard.ready.reviewPermissions", "wizard.ready.tryItPlaceholder", "wizard.ready.tryItWorked",
         ]
         for key in keys {
             let english = try #require(forms(strings, key, "en").values.first, "\(key) en")
@@ -64,7 +65,11 @@ struct LocalizationCatalogTests {
         let strings = try strings()
         #expect(forms(strings, "settings.about.version", "en") == ["": "Version %@"])
         #expect(forms(strings, "modelStatus.percentageOfSize", "en") == ["": "%d%% of %@"])
+        #expect(forms(strings, "modelStatus.preparationEstimate", "en") == ["": "One-time preparation — %@."])
         #expect(forms(strings, "permission.action.openSettings", "en") == ["": "Open Settings…"])
+        #expect(forms(strings, "wizard.ready.reviewPermissions", "en") == ["": "Review Permissions"])
+        #expect(forms(strings, "wizard.ready.tryItPlaceholder", "en") == ["": "Click here and try your shortcut…"])
+        #expect(forms(strings, "wizard.ready.tryItWorked", "en") == ["": "It works"])
         #expect(forms(strings, "spokenLanguages.makePrimary", "en") == ["": "Make %@ the main language"])
         #expect(forms(strings, "history.retention.days", "en")["other"] == "%d days")
         #expect(forms(strings, "settings.vocabulary.dictationCount", "en") == ["one": "in %d dictation", "other": "in %d dictations"])

@@ -55,7 +55,7 @@ struct SetupAssistantView: View {
         )
     }
 
-    private enum Step: Int, CaseIterable, Identifiable {
+    enum Step: Int, CaseIterable, Identifiable {
         case speech
         case language
         case configure
@@ -124,7 +124,8 @@ struct SetupAssistantView: View {
                         ReadySetupStep(
                             settings: settings,
                             coordinator: coordinator,
-                            permissionStatus: permissionStatus
+                            permissionStatus: permissionStatus,
+                            onReviewPermissions: { step = .permissions }
                         )
                     }
                 }
@@ -259,6 +260,9 @@ struct SetupAssistantView: View {
                         // there must not resurrect the assistant next launch.
                         if next == .ready {
                             settings.onboardingVersion = PlainsaySettings.currentOnboardingVersion
+                            if coordinator.modelState == .idle {
+                                onSpeechConfirmed(false)
+                            }
                         }
 
                         if leavingConfigure {
@@ -1218,6 +1222,7 @@ private struct PermissionsSetupStep: View {
                     PermissionRow(
                         permission: permission,
                         isGranted: permissionStatus.isGranted(permission),
+                        canStillPrompt: permissionStatus.canStillPrompt(permission),
                         onChange: permissionStatus.refresh
                     )
 
@@ -1253,15 +1258,23 @@ private struct ReadySetupStep: View {
     @Bindable var settings: PlainsaySettings
     let coordinator: DictationCoordinator
     let permissionStatus: PermissionStatus
+    let onReviewPermissions: () -> Void
+    @State private var testDictationText = ""
+
+    private var readiness: SetupReadinessState {
+        SetupReadinessState.resolve(
+            modelState: coordinator.modelState,
+            phase: coordinator.phase,
+            missingPermissions: permissionStatus.missing
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             SetupHeading(
-                icon: canDictate ? "checkmark.circle.fill" : readinessIcon,
-                colors: canDictate ? [.green, .mint] : [.orange, .yellow],
-                title: canDictate
-                    ? Localization.appString("wizard.ready.titleReady", fallback: "Plainsay is ready")
-                    : readinessTitle,
+                icon: readinessIcon,
+                colors: readiness == .ready ? [.green, .mint] : [.orange, .yellow],
+                title: readinessTitle,
                 detail: readyDetail
             )
 
@@ -1284,7 +1297,9 @@ private struct ReadySetupStep: View {
                 ModelLoadStatusView(
                     state: coordinator.modelState,
                     timing: coordinator.modelLoadTiming,
-                    totalSize: settings.model.approximateSize,
+                    totalSize: settings.transcriptionSource == .onDevice ? settings.model.approximateSize : nil,
+                    preparationTime: settings.transcriptionSource == .onDevice
+                        ? settings.model.approximatePreparationTime : nil,
                     onRetry: { Task { await coordinator.retryModel() } },
                     onRestart: restartPlainsay
                 )
@@ -1299,6 +1314,32 @@ private struct ReadySetupStep: View {
                 Text("The menu bar icon shows whether Plainsay is ready. If you try the shortcut while a local model is still preparing, its progress appears on screen.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+
+                if readiness == .ready {
+                    HStack(spacing: 8) {
+                        TextField(
+                            "",
+                            text: $testDictationText,
+                            prompt: Text(
+                                Localization.appString(
+                                    "wizard.ready.tryItPlaceholder",
+                                    fallback: "Click here and try your shortcut…"
+                                )
+                            )
+                        )
+                        .textFieldStyle(.roundedBorder)
+
+                        if !testDictationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Label(
+                                Localization.appString("wizard.ready.tryItWorked", fallback: "It works"),
+                                systemImage: "checkmark.circle.fill"
+                            )
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(.green)
+                        }
+                    }
+                    .padding(.top, 4)
+                }
             }
 
             UsageStatisticsPreference(isOn: $settings.shareAnonymousUsageStatistics)
@@ -1309,46 +1350,76 @@ private struct ReadySetupStep: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             } else if !permissionStatus.allGranted {
-                Label("Some permissions still need attention before dictation can work.", systemImage: "exclamationmark.triangle")
+                HStack(alignment: .center, spacing: 12) {
+                    Label(
+                        Localization.appFormat(
+                            "menu.missingPermissions",
+                            fallback: "Missing permissions: %@",
+                            permissionStatus.missing.map(\.title).joined(separator: ", ")
+                        ),
+                        systemImage: "exclamationmark.triangle"
+                    )
                     .font(.callout)
                     .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    Spacer(minLength: 8)
+
+                    Button(
+                        Localization.appString(
+                            "wizard.ready.reviewPermissions",
+                            fallback: "Review Permissions"
+                        ),
+                        action: onReviewPermissions
+                    )
+                }
+            }
+        }
+        .task {
+            while !Task.isCancelled && !permissionStatus.allGranted {
+                permissionStatus.refresh()
+                try? await Task.sleep(for: .seconds(1))
             }
         }
     }
 
-    private var canDictate: Bool {
-        coordinator.isReadyForDictation && permissionStatus.allGranted
-    }
-
     private var readinessIcon: String {
-        if case .error = coordinator.phase { return "exclamationmark.triangle.fill" }
-        return "hourglass.circle.fill"
+        switch readiness {
+        case .ready: "checkmark.circle.fill"
+        case .preparing: "hourglass.circle.fill"
+        case .missingPermissions, .needsAttention: "exclamationmark.triangle.fill"
+        }
     }
 
     private var readinessTitle: String {
-        if case .error = coordinator.phase {
-            return Localization.appString("wizard.ready.title.needsAttention", fallback: "Plainsay needs attention")
+        switch readiness {
+        case .ready:
+            Localization.appString("wizard.ready.titleReady", fallback: "Plainsay is ready")
+        case .preparing:
+            Localization.appString("wizard.ready.title.gettingReady", fallback: "Plainsay is getting ready")
+        case .missingPermissions, .needsAttention:
+            Localization.appString("wizard.ready.title.needsAttention", fallback: "Plainsay needs attention")
         }
-        return Localization.appString("wizard.ready.title.gettingReady", fallback: "Plainsay is getting ready")
     }
 
     private var readyDetail: String {
-        if canDictate {
-            return Localization.appString(
+        switch readiness {
+        case .ready:
+            Localization.appString(
                 "wizard.ready.detail.ready",
                 fallback: "You can dictate in many Mac apps. If safe insertion is unavailable, the text stays on the clipboard. Settings are always available from the menu bar."
             )
-        }
-        if case .error = coordinator.phase {
-            return Localization.appString(
+        case .preparing:
+            Localization.appString(
+                "wizard.ready.detail.finishInBackground",
+                fallback: "You can finish setup now. Preparation continues in the background, and the menu bar shows when dictation is available."
+            )
+        case .missingPermissions, .needsAttention:
+            Localization.appString(
                 "wizard.ready.detail.needsAttention",
                 fallback: "Finish the item below before dictation can start. Your setup choice has been saved."
             )
         }
-        return Localization.appString(
-            "wizard.ready.detail.finishInBackground",
-            fallback: "You can finish setup now. Preparation continues in the background, and the menu bar shows when dictation is available."
-        )
     }
 
     private var dictationInstruction: String {

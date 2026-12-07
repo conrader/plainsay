@@ -281,8 +281,25 @@ public final class PlainsaySettings {
             && !resolvedCleanupBaseURL.isEmpty
     }
 
+    /// The first onboarding step after the Configure step has committed a
+    /// speech choice (`.voice` = 3). Relaunching on or after this step — for
+    /// example after macOS quits Plainsay for Accessibility or Input
+    /// Monitoring — must resume starting the engine and preparing the model
+    /// immediately rather than waiting for a Configure step the user already
+    /// passed.
+    public static let speechConfirmedOnboardingStep = 3
+
     public var needsOnboarding: Bool {
         onboardingVersion < Self.currentOnboardingVersion
+    }
+
+    /// Whether launch should start the dictation coordinator while onboarding
+    /// is still open. False before the user confirms a speech source (steps
+    /// 0–2) so first-run setup never downloads the default model while the
+    /// user is still deciding; true once setup resumes past Configure (steps
+    /// 3+).
+    public var shouldStartEngineDuringOnboarding: Bool {
+        needsOnboarding && onboardingStep >= Self.speechConfirmedOnboardingStep
     }
 
     /// Commits the Setup Assistant's speech draft after every required field

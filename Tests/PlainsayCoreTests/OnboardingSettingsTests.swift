@@ -209,4 +209,119 @@ struct OnboardingStepTests {
     func freshInstallStartsAtZero() {
         #expect(freshSettings().onboardingStep == 0)
     }
+
+    @Test("Engine startup resumes on relaunch only after Configure has been passed")
+    func engineStartupResumesAfterConfigure() {
+        let settings = freshSettings()
+
+        for step in 0..<PlainsaySettings.speechConfirmedOnboardingStep {
+            settings.onboardingStep = step
+            #expect(!settings.shouldStartEngineDuringOnboarding, "step \(step) must not start before Configure")
+        }
+
+        for step in PlainsaySettings.speechConfirmedOnboardingStep...6 {
+            settings.onboardingStep = step
+            #expect(settings.shouldStartEngineDuringOnboarding, "step \(step) must resume engine startup")
+        }
+
+        // Once onboarding is completed, normal launch owns startup instead.
+        settings.onboardingVersion = PlainsaySettings.currentOnboardingVersion
+        #expect(!settings.shouldStartEngineDuringOnboarding)
+    }
+}
+
+@Suite("Onboarding readiness and permission status")
+@MainActor
+struct OnboardingReadinessTests {
+    @Test("PermissionStatus updates canStillPrompt even when grant state is unchanged")
+    func permissionStatusTracksPromptConsumption() {
+        @MainActor
+        final class PermissionStateBox {
+            var granted: [Permission: Bool] = [
+                .microphone: false,
+                .accessibility: false,
+                .inputMonitoring: false,
+            ]
+            var promptable: [Permission: Bool] = [
+                .microphone: true,
+                .accessibility: true,
+                .inputMonitoring: true,
+            ]
+        }
+
+        let box = PermissionStateBox()
+        let status = PermissionStatus(
+            isGranted: { box.granted[$0] == true },
+            canStillPrompt: { box.promptable[$0] == true }
+        )
+
+        #expect(status.canStillPrompt(.accessibility))
+        #expect(!status.isGranted(.accessibility))
+
+        // Consuming the one-time Accessibility prompt leaves isGranted false,
+        // but must immediately flip canStillPrompt so the button becomes "Open Settings…".
+        box.promptable[.accessibility] = false
+        status.refresh()
+        #expect(!status.canStillPrompt(.accessibility))
+        #expect(!status.isGranted(.accessibility))
+
+        // Granting all permissions updates allGranted and empties missing.
+        for permission in Permission.allCases {
+            box.granted[permission] = true
+        }
+        status.refresh()
+        #expect(status.allGranted)
+        #expect(status.missing.isEmpty)
+    }
+
+    @Test("Ready screen distinguishes missing permissions, model failures, and active preparation")
+    func setupReadinessResolution() {
+        #expect(
+            SetupReadinessState.resolve(
+                modelState: .ready,
+                phase: .idle,
+                missingPermissions: []
+            ) == .ready
+        )
+
+        #expect(
+            SetupReadinessState.resolve(
+                modelState: .ready,
+                phase: .idle,
+                missingPermissions: [.accessibility, .inputMonitoring]
+            ) == .missingPermissions([.accessibility, .inputMonitoring])
+        )
+
+        #expect(
+            SetupReadinessState.resolve(
+                modelState: .downloading(progress: 0.4),
+                phase: .idle,
+                missingPermissions: [.accessibility]
+            ) == .preparing
+        )
+
+        #expect(
+            SetupReadinessState.resolve(
+                modelState: .loading(progress: nil),
+                phase: .idle,
+                missingPermissions: []
+            ) == .preparing
+        )
+
+        #expect(
+            SetupReadinessState.resolve(
+                modelState: .failed("network offline"),
+                phase: .idle,
+                missingPermissions: []
+            ) == .needsAttention
+        )
+
+        #expect(
+            SetupReadinessState.resolve(
+                modelState: .ready,
+                phase: .error("hotkey monitor failed"),
+                missingPermissions: []
+            ) == .needsAttention
+        )
+    }
 }

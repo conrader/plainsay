@@ -4,7 +4,12 @@ import PlainsayCore
 struct PermissionRow: View {
     let permission: Permission
     let isGranted: Bool
+    var canStillPrompt: Bool?
     let onChange: () -> Void
+
+    private var showsGrantPromptAction: Bool {
+        canStillPrompt ?? permission.canStillPrompt
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
@@ -32,7 +37,7 @@ struct PermissionRow: View {
                 // can only open System Settings, and calling it "Grant" makes
                 // a button that visibly does nothing look broken.
                 Button(
-                    permission.canStillPrompt
+                    showsGrantPromptAction
                         ? Localization.appString("permission.action.grant", fallback: "Grant")
                         : Localization.appString("permission.action.openSettings", fallback: "Open Settings…")
                 ) {

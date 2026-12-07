@@ -710,6 +710,7 @@ struct PermissionsSettings: View {
                     PermissionRow(
                         permission: permission,
                         isGranted: granted[permission] ?? false,
+                        canStillPrompt: permissionStatus.canStillPrompt(permission),
                         onChange: refresh
                     )
                 }

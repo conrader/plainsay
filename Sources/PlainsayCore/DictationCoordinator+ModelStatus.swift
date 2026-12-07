@@ -41,3 +41,26 @@ extension DictationCoordinator {
         return true
     }
 }
+
+/// Truthful summary of the final onboarding step so the Ready screen never
+/// claims "Plainsay is getting ready" while waiting on missing permissions or
+/// a failed model load.
+public enum SetupReadinessState: Equatable, Sendable {
+    case ready
+    case preparing
+    case missingPermissions([Permission])
+    case needsAttention
+
+    public static func resolve(
+        modelState: SpeechModelLoadState,
+        phase: DictationCoordinator.Phase,
+        missingPermissions: [Permission]
+    ) -> SetupReadinessState {
+        if case .error = phase { return .needsAttention }
+        if case .failed = modelState { return .needsAttention }
+        if modelState == .ready {
+            return missingPermissions.isEmpty ? .ready : .missingPermissions(missingPermissions)
+        }
+        return .preparing
+    }
+}
