@@ -16,17 +16,45 @@ public protocol SystemOutputMuting: AnyObject {
 /// none playing, and it does nothing for a browser tab or a call.
 @MainActor
 public final class SystemOutputMute: SystemOutputMuting {
+    struct Backend: Sendable {
+        let defaultOutputDevice: @Sendable () -> AudioDeviceID?
+        let isMuted: @Sendable (AudioDeviceID) -> Bool?
+        let setMuted: @Sendable (Bool, AudioDeviceID) -> Bool
+
+        static let coreAudio = Backend(
+            defaultOutputDevice: { SystemOutputMute.defaultOutputDevice() },
+            isMuted: { SystemOutputMute.isMuted($0) },
+            setMuted: { SystemOutputMute.setMuted($0, $1) }
+        )
+    }
+
     /// The device we muted, so the same one is unmuted even if the default
     /// output changes mid-dictation (headphones plugged in, AirPods connect).
-    private var mutedDevice: AudioDeviceID?
+    /// `nonisolated(unsafe)` because mutations happen only on `@MainActor`,
+    /// while `deinit` reads it exclusively when no other references remain.
+    private nonisolated(unsafe) var mutedDevice: AudioDeviceID?
+    private let backend: Backend
 
-    public init() {}
+    public init() {
+        self.backend = .coreAudio
+    }
+
+    init(backend: Backend) {
+        self.backend = backend
+    }
+
+    deinit {
+        if let device = mutedDevice {
+            mutedDevice = nil
+            _ = backend.setMuted(false, device)
+        }
+    }
 
     public func mute() {
-        guard mutedDevice == nil, let device = Self.defaultOutputDevice() else { return }
+        guard mutedDevice == nil, let device = backend.defaultOutputDevice() else { return }
         // Already muted by the user: leave it, and leave it muted afterwards.
-        guard Self.isMuted(device) == false else { return }
-        guard Self.setMuted(true, device) else {
+        guard backend.isMuted(device) == false else { return }
+        guard backend.setMuted(true, device) else {
             // shortcut: devices without a settable mute (some HDMI/USB outputs) are left playing, add a volume fallback if anyone asks.
             Log.audio.info("default output has no settable mute; leaving it playing")
             return
@@ -37,18 +65,20 @@ public final class SystemOutputMute: SystemOutputMuting {
     public func restore() {
         guard let device = mutedDevice else { return }
         mutedDevice = nil
-        if !Self.setMuted(false, device) {
+        if !backend.setMuted(false, device) {
             Log.audio.error("could not unmute the output muted for dictation")
         }
     }
 
-    private static var muteAddress = AudioObjectPropertyAddress(
-        mSelector: kAudioDevicePropertyMute,
-        mScope: kAudioDevicePropertyScopeOutput,
-        mElement: kAudioObjectPropertyElementMain
-    )
+    private nonisolated static func makeMuteAddress() -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyMute,
+            mScope: kAudioDevicePropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+    }
 
-    private static func defaultOutputDevice() -> AudioDeviceID? {
+    private nonisolated static func defaultOutputDevice() -> AudioDeviceID? {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDefaultOutputDevice,
             mScope: kAudioObjectPropertyScopeGlobal,
@@ -62,23 +92,25 @@ public final class SystemOutputMute: SystemOutputMuting {
         return status == noErr && device != kAudioObjectUnknown ? device : nil
     }
 
-    private static func isMuted(_ device: AudioDeviceID) -> Bool? {
-        guard AudioObjectHasProperty(device, &muteAddress) else { return nil }
+    private nonisolated static func isMuted(_ device: AudioDeviceID) -> Bool? {
+        var address = makeMuteAddress()
+        guard AudioObjectHasProperty(device, &address) else { return nil }
         var value: UInt32 = 0
         var size = UInt32(MemoryLayout<UInt32>.size)
-        guard AudioObjectGetPropertyData(device, &muteAddress, 0, nil, &size, &value) == noErr else { return nil }
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &value) == noErr else { return nil }
         return value != 0
     }
 
-    private static func setMuted(_ muted: Bool, _ device: AudioDeviceID) -> Bool {
+    private nonisolated static func setMuted(_ muted: Bool, _ device: AudioDeviceID) -> Bool {
+        var address = makeMuteAddress()
         var settable = DarwinBoolean(false)
-        guard AudioObjectHasProperty(device, &muteAddress),
-              AudioObjectIsPropertySettable(device, &muteAddress, &settable) == noErr,
+        guard AudioObjectHasProperty(device, &address),
+              AudioObjectIsPropertySettable(device, &address, &settable) == noErr,
               settable.boolValue
         else { return false }
         var value: UInt32 = muted ? 1 : 0
         return AudioObjectSetPropertyData(
-            device, &muteAddress, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value
+            device, &address, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value
         ) == noErr
     }
 }

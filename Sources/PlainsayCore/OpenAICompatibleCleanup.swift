@@ -25,9 +25,10 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
         titleHeader: String? = "Plainsay",
         session: URLSession = .shared
     ) {
-        let trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.baseURL = trimmedBase.hasSuffix("/") ? String(trimmedBase.dropLast()) : trimmedBase
-        self.apiKey = apiKey
+        var trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        while trimmedBase.hasSuffix("/") { trimmedBase.removeLast() }
+        self.baseURL = trimmedBase
+        self.apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         self.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
         self.timeout = timeout
         self.refererHeader = refererHeader
@@ -83,10 +84,14 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        try Task.checkCancellation()
+
         let data: Data
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            throw CancellationError()
         } catch let error as URLError where error.code == .timedOut {
             throw CleanupError.timedOut
         }

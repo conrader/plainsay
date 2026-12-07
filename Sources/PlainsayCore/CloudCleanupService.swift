@@ -19,9 +19,10 @@ public struct CloudCleanupService: TextCleaning {
         timeout: TimeInterval = 15,
         session: URLSession = .shared
     ) {
-        let trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.baseURL = trimmedBase.hasSuffix("/") ? String(trimmedBase.dropLast()) : trimmedBase
-        self.sessionToken = sessionToken
+        var trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        while trimmedBase.hasSuffix("/") { trimmedBase.removeLast() }
+        self.baseURL = trimmedBase
+        self.sessionToken = sessionToken.trimmingCharacters(in: .whitespacesAndNewlines)
         self.timeout = timeout
         self.session = session
     }
@@ -60,10 +61,14 @@ public struct CloudCleanupService: TextCleaning {
         if let target = style.translateTo { body["translateTo"] = target }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        try Task.checkCancellation()
+
         let data: Data
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            throw CancellationError()
         } catch let error as URLError where error.code == .timedOut {
             throw CleanupError.timedOut
         }
