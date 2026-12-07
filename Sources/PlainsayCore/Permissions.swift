@@ -196,10 +196,21 @@ public enum Permissions {
 @Observable
 public final class PermissionStatus {
     private var grants: [Permission: Bool]
+    private var promptable: [Permission: Bool]
+    @ObservationIgnored private let readGranted: @MainActor (Permission) -> Bool
+    @ObservationIgnored private let readCanStillPrompt: @MainActor (Permission) -> Bool
 
-    public init() {
+    public init(
+        isGranted: @escaping @MainActor (Permission) -> Bool = { $0.isGranted },
+        canStillPrompt: @escaping @MainActor (Permission) -> Bool = { $0.canStillPrompt }
+    ) {
+        self.readGranted = isGranted
+        self.readCanStillPrompt = canStillPrompt
         grants = Dictionary(
-            uniqueKeysWithValues: Permission.allCases.map { ($0, $0.isGranted) }
+            uniqueKeysWithValues: Permission.allCases.map { ($0, isGranted($0)) }
+        )
+        promptable = Dictionary(
+            uniqueKeysWithValues: Permission.allCases.map { ($0, canStillPrompt($0)) }
         )
     }
 
@@ -215,10 +226,25 @@ public final class PermissionStatus {
         grants[permission] == true
     }
 
+    /// Observable counterpart to `Permission.canStillPrompt` so permission
+    /// rows immediately flip from "Grant" to "Open Settings…" once the
+    /// one-time macOS prompt has been consumed, even while `isGranted`
+    /// remains `false`.
+    public func canStillPrompt(_ permission: Permission) -> Bool {
+        promptable[permission] ?? permission.canStillPrompt
+    }
+
     public func refresh() {
-        let current = Dictionary(
-            uniqueKeysWithValues: Permission.allCases.map { ($0, $0.isGranted) }
+        let currentGrants = Dictionary(
+            uniqueKeysWithValues: Permission.allCases.map { ($0, readGranted($0)) }
         )
-        if current != grants { grants = current }
+        if currentGrants != grants { grants = currentGrants }
+
+        let currentPromptable = Dictionary(
+            uniqueKeysWithValues: Permission.allCases.map {
+                ($0, currentGrants[$0] == true ? false : readCanStillPrompt($0))
+            }
+        )
+        if currentPromptable != promptable { promptable = currentPromptable }
     }
 }

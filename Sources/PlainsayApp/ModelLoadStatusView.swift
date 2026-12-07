@@ -16,6 +16,10 @@ struct ModelLoadPresentation {
     /// anyone sees this, and it is the moment they decide whether the app is
     /// working (conrader/plainsay#46).
     var totalSize: String?
+    /// Measured one-time compilation duration, where known (e.g. Parakeet on
+    /// Apple Silicon). Shown during `.loading` before the watchdog escalates so
+    /// a first-run user does not stare at an unexplained indeterminate bar.
+    var preparationTime: String?
 
     private var watchdog: SpeechModelLoadWatchdog {
         SpeechModelLoadWatchdog(state: state, timing: timing, now: now)
@@ -110,6 +114,17 @@ struct ModelLoadPresentation {
     var recoveryAction: RecoveryAction? {
         watchdog.recoveryAction
     }
+
+    /// Truthful expectation while Core ML compiles a timed model, shown until
+    /// the watchdog's own escalation message takes over.
+    var preparationExpectation: String? {
+        guard case .loading = state, attention == nil, let preparationTime else { return nil }
+        return Localization.appFormat(
+            "modelStatus.preparationEstimate",
+            fallback: "One-time preparation — %@.",
+            preparationTime
+        )
+    }
 }
 
 /// One presentation of model readiness used wherever someone can reasonably
@@ -127,6 +142,7 @@ struct ModelLoadStatusView: View {
     let timing: SpeechModelLoadTiming?
     let subject: Subject
     let totalSize: String?
+    let preparationTime: String?
     let onRetry: (() -> Void)?
     let onRestart: (() -> Void)?
 
@@ -135,6 +151,7 @@ struct ModelLoadStatusView: View {
         timing: SpeechModelLoadTiming? = nil,
         subject: Subject = .speech,
         totalSize: String? = nil,
+        preparationTime: String? = nil,
         onRetry: (() -> Void)? = nil,
         onRestart: (() -> Void)? = nil
     ) {
@@ -142,6 +159,7 @@ struct ModelLoadStatusView: View {
         self.timing = timing
         self.subject = subject
         self.totalSize = totalSize
+        self.preparationTime = preparationTime
         self.onRetry = onRetry
         self.onRestart = onRestart
     }
@@ -150,10 +168,26 @@ struct ModelLoadStatusView: View {
         Group {
             if timing != nil {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    content(presentation: ModelLoadPresentation(state: state, timing: timing, now: context.date, totalSize: totalSize))
+                    content(
+                        presentation: ModelLoadPresentation(
+                            state: state,
+                            timing: timing,
+                            now: context.date,
+                            totalSize: totalSize,
+                            preparationTime: preparationTime
+                        )
+                    )
                 }
             } else {
-                content(presentation: ModelLoadPresentation(state: state, timing: nil, now: Date(), totalSize: totalSize))
+                content(
+                    presentation: ModelLoadPresentation(
+                        state: state,
+                        timing: nil,
+                        now: Date(),
+                        totalSize: totalSize,
+                        preparationTime: preparationTime
+                    )
+                )
             }
         }
     }
@@ -182,6 +216,11 @@ struct ModelLoadStatusView: View {
                 Text(message)
                     .font(.caption)
                     .foregroundStyle(presentation.attention == .firstPreparation ? Color.secondary : Color.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let expectation = presentation.preparationExpectation {
+                Text(expectation)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 

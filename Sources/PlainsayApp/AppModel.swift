@@ -125,6 +125,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // companion first-run window forward.
                 try? await Task.sleep(for: .milliseconds(250))
                 openSetupAssistant()
+                // If macOS quit Plainsay mid-setup (for Accessibility or Input
+                // Monitoring) after the user already confirmed their speech
+                // choice, resume starting the engine immediately — they will
+                // not cross Configure again.
+                if model.settings.shouldStartEngineDuringOnboarding {
+                    await model.start(requestMicrophonePermission: false)
+                }
                 return
             }
 
