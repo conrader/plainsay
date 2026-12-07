@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multilingual &amp; Bilingual Mac Dictation on Apple Silicon — Plainsay</title>
+<meta name="description" content="Dictate across English, Polish, German, Spanish, French, Japanese, and more on Apple Silicon Macs with Plainsay. Local Parakeet and Whisper models, wrong-language retry, FLEURS PL+EN benchmarks, 13 UI languages, and optional Auto-translate.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Multilingual &amp; Bilingual Mac Dictation on Apple Silicon — Plainsay">
+<meta property="og:description" content="Local multilingual Mac dictation on Apple Silicon with NVIDIA Parakeet TDT 0.6B v3 and Whisper, wrong-language guard, published FLEURS PL+EN benchmarks, and optional Auto-translate.">
+<meta property="og:url" content="https://plainsay.app/multilingual-mac-dictation/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/multilingual-mac-dictation/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 118px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Multilingual & Bilingual Mac Dictation on Apple Silicon", "description": "Dictate across English, Polish, German, Spanish, French, Japanese, and more on Apple Silicon Macs with Plainsay. Local Parakeet and Whisper models, wrong-language retry, FLEURS PL+EN benchmarks, 13 UI languages, and optional Auto-translate.", "url": "https://plainsay.app/multilingual-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Multilingual Mac dictation</div>
+      <h1>Bilingual &amp; multilingual dictation on Apple Silicon Macs.</h1>
+      <p class="sub">Switch naturally between English and Polish, German, Spanish, French, Japanese, and other languages without switching keyboard dictation profiles. Plainsay pairs local Parakeet and Whisper models with a wrong-language guard, 13 interface languages, and optional Auto-translate.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <code>brew install --cask conrader/plainsay/plainsay</code>
+      </div>
+    </header>
+
+    <section>
+      <h2 class="big">Primary language + additional spoken languages</h2>
+      <p>During setup (and anytime in Settings), you choose a <strong>main spoken language</strong> and add any other languages you dictate in. That ordered list drives two behaviors across the pipeline:</p>
+      <ul class="plain">
+        <li><b>Single-hint providers and fallback.</b> Your first configured language is the main language sent to speech providers and models that accept only one language hint, and it serves as Whisper’s fallback target when a retry is needed.</li>
+        <li><b>Automatic model recommendation.</b> <code>OnDeviceModel.recommended(for:)</code> checks every language you configure against FluidAudio’s live <code>Language.allCases</code> list. If all of your spoken languages are covered by NVIDIA Parakeet TDT 0.6B v3 (25 European languages), Plainsay recommends Parakeet on Apple silicon. If you include a language outside Parakeet’s coverage — such as Japanese, Korean, Chinese, Arabic, or Hindi — Plainsay recommends Whisper Large v3 Turbo automatically.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Parakeet TDT 0.6B v3 vs. Whisper for multilingual speech</h2>
+      <p>Both local engines run through Core ML on Apple silicon after a one-time verified model download. Each makes a clear trade-off between latency and language breadth:</p>
+      <div class="table-wrap" role="region" aria-label="Multilingual local models in Plainsay" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Language coverage</th>
+              <th scope="col">Wrong-language handling</th>
+              <th scope="col" class="num">Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">NVIDIA Parakeet TDT 0.6B v3 (int8)</th>
+              <td>25 European languages via FluidAudio (Apple silicon only; default for new Polish-primary, English-secondary setups)</td>
+              <td>Disables mel-context carry-over (<code>melChunkContext: false</code>) to reduce chunk-boundary drift; cannot force a retry, so high-confidence mismatches are logged in diagnostics</td>
+              <td class="num">~475 MB</td>
+            </tr>
+            <tr>
+              <th scope="row">Whisper Large v3 Turbo</th>
+              <td>Broad 99-language multilingual coverage via WhisperKit (including Japanese, Korean, Chinese, and non-European languages)</td>
+              <td>Automatically retries in your primary language when Whisper detects an unlisted language or narrow character evidence of one</td>
+              <td class="num">~632 MB</td>
+            </tr>
+            <tr>
+              <th scope="row">Whisper Distil Large v3 Turbo</th>
+              <td>Multilingual, faster Whisper option via WhisperKit</td>
+              <td>Same automatic retry to your primary language when output falls outside your configured spoken languages</td>
+              <td class="num">~600 MB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout win">
+        <div class="t">Honest wrong-language guard</div>
+        When Whisper outputs a language outside your configured list, Plainsay automatically retries the recording in your primary language. Because Parakeet exposes neither a detected language nor a forced-language retry, Plainsay does not claim to have fixed a mismatch — it isolates each utterance with a fresh <code>TdtDecoderState</code>, disables mel-context carry-over across chunks, and records high-confidence mismatches in diagnostics.
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Published bilingual (PL+EN) &amp; English benchmarks</h2>
+      <p>Plainsay publishes two reproducible on-device evaluations rather than unverified accuracy claims. On bilingual Polish and US English read speech, the tuned Parakeet v3 INT8 preset matches Whisper Large v3 Turbo’s word error rate within noise while cutting p90 latency by about 5×:</p>
+      <div class="table-wrap" role="region" aria-label="Published FLEURS PL+EN and LibriSpeech benchmarks" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Dataset &amp; hardware</th>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">WER overall</th>
+              <th scope="col" class="num">PL / EN</th>
+              <th scope="col" class="num">Latency</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" rowspan="2">Google FLEURS held-out<br><span class="note">40 PL + 40 EN clips (1,614 words), Mac mini M4, 2026-11-19</span></th>
+              <td>Parakeet v3 INT8 (tuned)</td>
+              <td class="num">5.68%</td>
+              <td class="num">5.20% / 6.15%</td>
+              <td class="num">0.21 s p90</td>
+            </tr>
+            <tr>
+              <td>Whisper Large v3 Turbo</td>
+              <td class="num">5.88%</td>
+              <td class="num">5.72% / 6.04%</td>
+              <td class="num">1.08 s p90</td>
+            </tr>
+            <tr>
+              <th scope="row" rowspan="2">LibriSpeech <code>test-clean</code><br><span class="note">50 English clips (1,002 words), MacBook Air M4 (16 GB), 2026-08-22</span></th>
+              <td>Parakeet TDT 0.6B v3</td>
+              <td class="num">2.50%</td>
+              <td class="num">— / 2.50%</td>
+              <td class="num">0.10 s avg (0.014 RTF)</td>
+            </tr>
+            <tr>
+              <td>Whisper Large v3 Turbo</td>
+              <td class="num">2.89%</td>
+              <td class="num">— / 2.89%</td>
+              <td class="num">0.68 s avg (0.095 RTF)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">The tuned Parakeet preset uses 320 ms pre-roll, 40 ms post-roll, and up to 4× gain on quiet clips (92 vs. 95 word errors on the FLEURS set — within noise). Both datasets are clean read speech already in memory with the model loaded; live microphone audio, background noise, and clips longer than 30 seconds remain untested. Full harness and methodology: <a href="https://github.com/conrader/plainsay/blob/main/BENCHMARK.md">BENCHMARK.md</a> and <a href="https://github.com/conrader/plainsay/blob/main/DATA.md">DATA.md</a>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">13 app interface languages &amp; bilingual commands</h2>
+      <p>The Plainsay Mac client and marketing site are localized into <strong>13 languages</strong>: English, Polish, German, French, Spanish, Italian, Portuguese, Dutch, Japanese, Korean, Simplified Chinese, Russian, and Ukrainian.</p>
+      <ul class="plain">
+        <li><b>Local voice corrections in English and Polish.</b> Press <code>⌃⌥⌘R</code> after dictating and say “change Tuesday to Thursday” / “undo that” — or in Polish, “zamień wtorek na czwartek” / “cofnij to”. Simple change/replace and undo commands run locally without sending your text to an LLM.</li>
+        <li><b>Custom vocabulary across languages.</b> Add product names, mixed-language technical terms, or colleague names in Settings (or per-app profiles in <a href="/changelog/0.2.39/">v0.2.39</a>). Local vocabulary matching runs after transcription with conservative edit thresholds, including with Parakeet and when Polishing is off.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Optional Auto-translate with ⌃⌥⌘T</h2>
+      <p>By default, dictation and optional Polishing preserve the language you spoke. If you often think in one language and write in another — for example, dictating in Polish or German and pasting English into Slack or email — an active <strong>Plainsay Cloud</strong> subscription unlocks <strong>Auto-translate</strong> for new dictations from any speech source (Local, Cloud, or your own API).</p>
+      <div class="flow">
+        <div class="step"><span class="where local">SHORTCUT</span><span class="what">Pick a target from your configured spoken languages or English in the menu-bar menu, then press <strong>Control–Option–Command–T</strong> (<code>⌃⌥⌘T</code>) anywhere to toggle that last translation target on or off.</span></div>
+        <div class="step"><span class="where cloud">POLISHING</span><span class="what">Auto-translate is off by default and requires Polishing to be enabled. It works on built-in Plainsay Cloud Polishing (structured fields since v0.2.33) as well as style-aware BYOK or compatible local Polishing providers.</span></div>
+        <div class="step"><span class="where local">PER-APP</span><span class="what">With <a href="/changelog/0.2.39/">App profiles (v0.2.39)</a>, you can override translation targets and automatic email layout per app — and combine them independently to dictate an email in one language and format it in another.</span></div>
+      </div>
+      <p class="note">Input Monitoring is used only to detect your dictation shortcut, <code>⌃⌥⌘T</code>, and Escape while recording; Plainsay never stores typed text or includes keystrokes in a transcript. See the <a href="/privacy/">Privacy Policy</a> for the full data-flow breakdown.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Transparent pricing: free Local mode, optional Cloud</h2>
+      <p><strong>Local mode is free and MIT-licensed</strong> with no account, no subscription, and no word or minute quota (each recording can run up to 10 minutes). You get both Whisper and NVIDIA Parakeet on your Mac after a one-time verified model download.</p>
+      <p>If you want hosted transcription and Polishing without managing a local model or API key — or want Auto-translate and automatic email layout — optional <strong>Plainsay Cloud</strong> is <strong>US$4/month</strong> or <strong>US$40/year</strong> (VAT included), with up to 900 transcription minutes per rolling 30 days.</p>
+      <pre>brew install --cask conrader/plainsay/plainsay</pre>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/offline-mac-dictation/">Offline Mac dictation</a> — Whisper vs. Parakeet download sizes, digest verification, and local setup. <a href="/free-mac-dictation/">Free Mac dictation</a> — zero-account local dictation compared with Apple Dictation and paid apps. <a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/changelog/0.2.39/">Plainsay 0.2.39 changelog</a> — app profiles, private next dictation, and remembered corrections. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside nine alternatives.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Dictate in the languages you actually use.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <code>brew install --cask conrader/plainsay/plainsay</code>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/free-mac-dictation/">Free dictation</a>
+      <a href="/dictation-for-developers/">For developers</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
