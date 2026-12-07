@@ -32,7 +32,10 @@ public enum AACEncoder {
     /// Returns nil if encoding fails; callers fall back to WAV rather than
     /// losing the dictation.
     public static func encode(samples: [Float], sampleRate: Double = whisperSampleRate) -> Data? {
-        guard !samples.isEmpty else { return nil }
+        guard !samples.isEmpty,
+              sampleRate.isFinite, sampleRate > 0,
+              let frameCount = AVAudioFrameCount(exactly: samples.count)
+        else { return nil }
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("plainsay-\(UUID().uuidString).m4a")
@@ -58,14 +61,17 @@ public enum AACEncoder {
                 channels: 1,
                 interleaved: false
             ),
-            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
             let channel = buffer.floatChannelData?[0]
         else { return nil }
 
-        buffer.frameLength = AVAudioFrameCount(samples.count)
-        samples.withUnsafeBufferPointer { source in
-            guard let base = source.baseAddress else { return }
-            channel.update(from: base, count: samples.count)
+        buffer.frameLength = frameCount
+        for i in samples.indices {
+            // Treat non-finite samples (NaN/±Inf) as silence and clamp out-of-range
+            // peaks before handing PCM to CoreAudio's AAC encoder.
+            let sample = samples[i]
+            let finite = sample.isFinite ? sample : 0
+            channel[i] = max(-1, min(1, finite))
         }
 
         do {
@@ -80,6 +86,7 @@ public enum AACEncoder {
             return nil
         }
 
-        return try? Data(contentsOf: url)
+        guard let data = try? Data(contentsOf: url), !data.isEmpty else { return nil }
+        return data
     }
 }

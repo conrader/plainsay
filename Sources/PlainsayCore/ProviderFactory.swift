@@ -13,10 +13,17 @@ public enum ProviderFactory {
     /// proxied call to our own server for as long as it's in memory.
     public static var cloudSessionToken: String?
 
+    private static var trimmedCloudSessionToken: String? {
+        guard let token = cloudSessionToken?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty else {
+            return nil
+        }
+        return token
+    }
+
     public static func makeEditor(_ settings: PlainsaySettings) throws -> any TextEditing {
         let provider = settings.cleanupProvider
         guard provider != .plainsay else { throw VoiceEditError.cloudUnsupported }
-        let key = settings.apiKey(for: provider)
+        let key = settings.apiKey(for: provider).trimmingCharacters(in: .whitespacesAndNewlines)
         // OpenAI-compatible local servers commonly have no authentication.
         guard !key.isEmpty || provider == .custom else { throw CleanupError.missingAPIKey }
         if provider.usesOpenAIDialect {
@@ -36,12 +43,15 @@ public enum ProviderFactory {
         // source is active — someone dictating entirely on-device can still
         // pick this as their editing provider.
         let provider = settings.cleanupProvider
-        let key = settings.cleanupEnabled && provider != .plainsay ? settings.apiKey(for: provider) : ""
+        let key = settings.cleanupEnabled && provider != .plainsay
+            ? settings.apiKey(for: provider).trimmingCharacters(in: .whitespacesAndNewlines)
+            : ""
+        let token = trimmedCloudSessionToken
         let readiness = polishingReadiness(cleanupEnabled: settings.cleanupEnabled, provider: provider,
-                                           hasKey: !key.isEmpty, cloudSessionToken: cloudSessionToken)
+                                           hasKey: !key.isEmpty, cloudSessionToken: token)
         guard readiness.runs else { return NoCleanup() }
 
-        if provider == .plainsay, let token = cloudSessionToken {
+        if provider == .plainsay, let token {
             return CloudCleanupService(baseURL: PlainsayCloudClient.defaultBaseURL, sessionToken: token)
         }
 
@@ -76,7 +86,7 @@ public enum ProviderFactory {
             return makeOnDeviceEngine(settings, onState: onState)
 
         case .cloud:
-            guard let token = cloudSessionToken else {
+            guard let token = trimmedCloudSessionToken else {
                 // Signed out, unsubscribed, or the key fetch failed. Say so
                 // rather than silently transcribing on-device: the user picked
                 // Cloud, and quietly doing something else hides a billing
@@ -98,7 +108,7 @@ public enum ProviderFactory {
 
         case .remote:
             let provider = settings.asrProvider
-            let key = settings.apiKey(for: provider)
+            let key = settings.apiKey(for: provider).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !key.isEmpty else {
                 // Falling back silently would be worse: dictation would keep
                 // working while quietly ignoring the setting you chose.

@@ -39,7 +39,10 @@ extension ProviderFactory {
         cleanupEnabled: Bool, provider: CleanupProvider, hasKey: Bool, cloudSessionToken: String?
     ) -> PolishingReadiness {
         guard cleanupEnabled else { return .off }
-        if provider == .plainsay { return cloudSessionToken == nil ? .needsSubscription : .ready }
+        if provider == .plainsay {
+            let hasToken = cloudSessionToken?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            return hasToken ? .ready : .needsSubscription
+        }
         // No key means no cleanup, rather than a failing call on every
         // dictation: the raw transcript is a fine outcome, an error is not.
         return hasKey ? .ready : .missingKey(provider)

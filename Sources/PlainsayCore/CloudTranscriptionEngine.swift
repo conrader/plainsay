@@ -33,18 +33,47 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
         timeout: TimeInterval = 30,
         session: URLSession = .shared
     ) {
-        self.baseURL = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
-        self.sessionToken = sessionToken
-        self.language = language
+        var trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        while trimmedBase.hasSuffix("/") { trimmedBase.removeLast() }
+        self.baseURL = trimmedBase
+        self.sessionToken = sessionToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLanguage = language?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.language = trimmedLanguage?.isEmpty == true ? nil : trimmedLanguage
         self.timeout = timeout
         self.session = session
     }
 
+    private func validatedEndpointURL() throws -> URL {
+        guard !sessionToken.isEmpty else {
+            throw TranscriptionError.failed(
+                Localization.coreString(
+                    "cloud.signInRequired", fallback: "Sign in to Plainsay Cloud in Settings › Speech."
+                )
+            )
+        }
+        guard let url = URL(string: "\(baseURL)/v1/transcribe"),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty
+        else {
+            throw TranscriptionError.failed(
+                Localization.coreFormat(
+                    "engine.invalidEndpoint", fallback: "Invalid transcription endpoint: %@", baseURL
+                )
+            )
+        }
+        return url
+    }
+
     /// Nothing to load — the point of this engine is that there is no model.
-    public func prepare() async throws {}
+    public func prepare() async throws {
+        _ = try validatedEndpointURL()
+    }
 
     public func transcribe(samples: [Float], prompt: String?) async throws -> String {
         guard !samples.isEmpty else { return "" }
+        let url = try validatedEndpointURL()
+        try Task.checkCancellation()
 
         // The server records this as the dictation's cost, so it has to
         // match what was actually recorded, not be derived after re-encoding.
@@ -53,14 +82,6 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
         guard let audio = AACEncoder.encode(samples: samples) else {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.cloud.encodeFailed", fallback: "Could not encode audio for upload")
-            )
-        }
-
-        guard let url = URL(string: "\(baseURL)/v1/transcribe") else {
-            throw TranscriptionError.failed(
-                Localization.coreFormat(
-                    "engine.invalidEndpoint", fallback: "Invalid transcription endpoint: %@", baseURL
-                )
             )
         }
 
@@ -91,6 +112,8 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            throw CancellationError()
         } catch let error as URLError where error.code == .timedOut {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.cloud.timedOut", fallback: "Plainsay Cloud timed out")

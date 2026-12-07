@@ -20,7 +20,7 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
         timeout: TimeInterval = 8.0,
         session: URLSession = .shared
     ) {
-        self.apiKey = apiKey
+        self.apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
         self.model = trimmedModel.isEmpty ? Self.defaultModel : trimmedModel
         self.timeout = timeout
@@ -63,10 +63,14 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        try Task.checkCancellation()
+
         let data: Data
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
+        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            throw CancellationError()
         } catch let error as URLError where error.code == .timedOut {
             throw CleanupError.timedOut
         }
