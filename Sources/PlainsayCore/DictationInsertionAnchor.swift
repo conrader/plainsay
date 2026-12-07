@@ -46,6 +46,62 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
         return true
     }
 
+    /// Waits briefly for the target app to process a synthetic ⌘V before
+    /// declaring the anchor unverified.
+    ///
+    /// When `keepOnClipboard` is enabled (or paste certainty is unconfirmed),
+    /// `PasteboardTextInserter` skips its clipboard-restore sleep and returns
+    /// immediately after posting ⌘V. Checking `kAXValueAttribute` synchronously
+    /// then races the target app's event loop and breaks in-place correction
+    /// even in native editors. When the clipboard-restore sleep already ran,
+    /// the first check succeeds with zero added delay.
+    public func confirmInsertionAfterPaste(
+        _ text: String,
+        maxAttempts: Int = 5,
+        retryDelay: Duration = .milliseconds(50)
+    ) async -> Bool {
+        guard !confirmed, usable,
+              let expected = Self.replacing(document, range: range, with: text) else {
+            usable = false
+            return false
+        }
+        let matched = await Self.awaitInsertionMatch(
+            expected: expected,
+            maxAttempts: maxAttempts,
+            retryDelay: retryDelay,
+            focusMatches: { self.focusMatches() },
+            readValue: { Self.value(self.element, kAXValueAttribute) as? String },
+            sleep: { try? await Task.sleep(for: $0) }
+        )
+        guard matched else {
+            usable = false
+            return false
+        }
+        document = expected
+        range.length = text.utf16.count
+        confirmed = true
+        return true
+    }
+
+    static func awaitInsertionMatch(
+        expected: String,
+        maxAttempts: Int,
+        retryDelay: Duration,
+        focusMatches: @MainActor () -> Bool,
+        readValue: @MainActor () -> String?,
+        sleep: @MainActor (Duration) async -> Void
+    ) async -> Bool {
+        let attempts = max(1, maxAttempts)
+        for attempt in 0..<attempts {
+            guard focusMatches() else { return false }
+            if readValue() == expected { return true }
+            if attempt + 1 < attempts {
+                await sleep(retryDelay)
+            }
+        }
+        return false
+    }
+
     public func replace(with text: String) async throws {
         guard usable, confirmed, Date().timeIntervalSince(updatedAt) <= 300, !app.isTerminated,
               app.activate(options: []) else { throw DictationCorrectionError.stale }

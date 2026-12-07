@@ -93,7 +93,7 @@ public struct TermDictionary: Codable, Sendable, Equatable {
                 let key = Self.foldedKey(term)
                 guard !key.isEmpty else { return nil }
                 let keyLength = key.count
-                let wordCount = term.split(separator: " ").count
+                let wordCount = max(1, Self.tokenize(term).filter { !$0.word.isEmpty }.count)
                 return Candidate(
                     term: term,
                     key: key,
@@ -114,7 +114,28 @@ public struct TermDictionary: Codable, Sendable, Equatable {
         var index = 0
 
         while index < tokens.count {
-            let maxSizeAtIndex = min(maxWindowSize, tokens.count - index)
+            // Leading punctuation or whitespace produces an empty-word token.
+            // Never start a candidate window on it — otherwise a 2-token window
+            // spanning ("", "\"") + ("Plainsay", "\"") matches "Plainsay" and
+            // silently drops the opening quote or parenthesis.
+            guard !tokens[index].word.isEmpty else {
+                result += tokens[index].trailing
+                index += 1
+                continue
+            }
+
+            // A multi-word window may only bridge horizontal whitespace or a
+            // word-internal joiner (hyphen, dot, slash, apostrophe with no
+            // surrounding space). Never merge words across sentence or clause
+            // punctuation (". ", ", ", "\n", " (", etc.).
+            let upperLimit = min(maxWindowSize, tokens.count - index)
+            var maxSizeAtIndex = 1
+            while maxSizeAtIndex < upperLimit,
+                  Self.isBridgeableSeparator(tokens[index + maxSizeAtIndex - 1].trailing),
+                  !tokens[index + maxSizeAtIndex].word.isEmpty {
+                maxSizeAtIndex += 1
+            }
+
             for size in 1...maxSizeAtIndex {
                 windowCache[size] = nil
             }
@@ -241,6 +262,24 @@ public struct TermDictionary: Codable, Sendable, Equatable {
         }
         return tokens
     }
+
+    /// Whether the punctuation/whitespace between two adjacent words may be
+    /// bridged by a multi-word vocabulary match.
+    ///
+    /// Horizontal whitespace (`" "`, `"\t"`) bridges split words (`"plain say"`
+    /// → `"Plainsay"`). Word-internal joiners (`"-"`, `"."`, `"/"`, `"'"`, `"’"`)
+    /// with no whitespace bridge compound spellings (`"plain-say"`, `"node.js"`,
+    /// `"o'brien"`). Sentence/clause punctuation (`". "`, `", "`, `"; "`, `" ("`,
+    /// `"\""`) and line breaks (`"\n"`, `"\r"`) never bridge.
+    private static func isBridgeableSeparator(_ separator: String) -> Bool {
+        guard !separator.isEmpty else { return false }
+        if separator.unicodeScalars.allSatisfy({ CharacterSet.whitespaces.contains($0) }) {
+            return true
+        }
+        return separator.count == 1 && wordInternalJoiners.contains(separator)
+    }
+
+    private static let wordInternalJoiners: Set<String> = ["-", "–", ".", "/", "'", "’"]
 
     /// Lowercased, diacritic-folded, punctuation-stripped — so "Plainsay",
     /// "plain say", and "PlainSay" all fold to the same comparison key.

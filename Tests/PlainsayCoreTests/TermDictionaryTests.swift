@@ -234,6 +234,33 @@ struct TermDictionaryTests {
         let tieDictionary = TermDictionary(terms: ["AlphaOne", "AlphaAne"])
         #expect(tieDictionary.applyCorrections(to: "AlphaXne") == "AlphaOne")
     }
+
+    @Test("Leading punctuation and quotes are preserved when a term opens the transcript")
+    func correctionsPreserveLeadingPunctuation() {
+        let dictionary = TermDictionary(terms: ["Plainsay", "Plainsay Cloud", "Anthropic", "WhisperKit"])
+
+        #expect(dictionary.applyCorrections(to: "\"Plainsay\" is fast.") == "\"Plainsay\" is fast.")
+        #expect(dictionary.applyCorrections(to: "\"plain say\" is fast.") == "\"Plainsay\" is fast.")
+        #expect(dictionary.applyCorrections(to: "\"Plainsay Cloud\" works.") == "\"Plainsay Cloud\" works.")
+        #expect(dictionary.applyCorrections(to: "(Anthropic) announced it.") == "(Anthropic) announced it.")
+        #expect(dictionary.applyCorrections(to: "- WhisperKit") == "- WhisperKit")
+    }
+
+    @Test("Multi-word matching never bridges sentence, clause, or line boundaries")
+    func correctionsRespectPunctuationBoundaries() {
+        let dictionary = TermDictionary(terms: ["Plainsay", "Node.js", "O'Brien", "a.b.c"])
+
+        // Must not merge across sentence/clause/line boundaries.
+        #expect(dictionary.applyCorrections(to: "The text is plain. Say it again.") == "The text is plain. Say it again.")
+        #expect(dictionary.applyCorrections(to: "It is plain, say, five minutes.") == "It is plain, say, five minutes.")
+        #expect(dictionary.applyCorrections(to: "plain\nSay") == "plain\nSay")
+        #expect(dictionary.applyCorrections(to: "plain (say)") == "plain (say)")
+
+        // Still bridges horizontal whitespace and word-internal joiners.
+        #expect(dictionary.applyCorrections(to: "Use plain-say daily.") == "Use Plainsay daily.")
+        #expect(dictionary.applyCorrections(to: "Built with node.js and o'brien.") == "Built with Node.js and O'Brien.")
+        #expect(dictionary.applyCorrections(to: "Check A.B.C now.") == "Check a.b.c now.")
+    }
 }
 
 @Suite("Transcript normalization")
