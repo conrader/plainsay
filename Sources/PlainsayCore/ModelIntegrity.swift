@@ -176,9 +176,14 @@ public enum ModelIntegrity {
         if existing.count > 1 {
             let items = existing
             let slots = DisjointSlots<FileOutcome>(repeating: .verified, count: items.count)
-            DispatchQueue.concurrentPerform(iterations: items.count) { index in
-                let item = items[index]
-                slots[index] = verifyFile(item.file, pin: item.pin)
+            let workerCount = min(items.count, min(max(ProcessInfo.processInfo.activeProcessorCount, 1), 4))
+            DispatchQueue.concurrentPerform(iterations: workerCount) { worker in
+                var index = worker
+                while index < items.count {
+                    let item = items[index]
+                    slots[index] = verifyFile(item.file, pin: item.pin)
+                    index += workerCount
+                }
             }
             outcomes = (0..<items.count).map { slots[$0] }
         } else {
@@ -252,20 +257,48 @@ public enum ModelIntegrity {
         throw ModelIntegrityError.verificationFailed(model: model, problems: problems)
     }
 
+    private static let hashChunkBytes = 1_048_576
+
     static func digest(of file: URL, using algorithm: Pin.Algorithm) -> String? {
-        guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return nil }
-        switch algorithm {
-        case .sha256:
-            return hex(SHA256.hash(data: data))
-        case .gitBlobSHA1:
-            // Git hashes "blob <byte count>\0" followed by the contents. This
-            // is the only digest Hugging Face publishes for files stored
-            // outside LFS, so matching it means reproducing that framing
-            // exactly rather than hashing the bytes alone.
-            var hasher = Insecure.SHA1()
-            hasher.update(data: Data("blob \(data.count)\0".utf8))
-            hasher.update(data: data)
-            return hex(hasher.finalize())
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        defer { try? handle.close() }
+
+        do {
+            switch algorithm {
+            case .sha256:
+                var hasher = SHA256()
+                while true {
+                    let chunk = try autoreleasepool {
+                        try handle.read(upToCount: hashChunkBytes)
+                    }
+                    guard let chunk, !chunk.isEmpty else { break }
+                    hasher.update(data: chunk)
+                }
+                return hex(hasher.finalize())
+            case .gitBlobSHA1:
+                // Git hashes "blob <byte count>\0" followed by the contents. This
+                // is the only digest Hugging Face publishes for files stored
+                // outside LFS, so matching it means reproducing that framing
+                // exactly rather than hashing the bytes alone.
+                guard let expectedSize = try? file.resolvingSymlinksInPath()
+                    .resourceValues(forKeys: [.fileSizeKey]).fileSize
+                else { return nil }
+                var hasher = Insecure.SHA1()
+                hasher.update(data: Data("blob \(expectedSize)\0".utf8))
+                var totalRead = 0
+                while true {
+                    let chunk = try autoreleasepool {
+                        try handle.read(upToCount: hashChunkBytes)
+                    }
+                    guard let chunk, !chunk.isEmpty else { break }
+                    totalRead += chunk.count
+                    hasher.update(data: chunk)
+                }
+                guard totalRead == expectedSize else { return nil }
+                return hex(hasher.finalize())
+            }
+        } catch {
+            return nil
         }
     }
 

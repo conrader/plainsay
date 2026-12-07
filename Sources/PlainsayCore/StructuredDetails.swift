@@ -24,9 +24,8 @@ public enum StructuredDetails {
 
     // Same alternatives as the original single pattern in VoiceEdit.swift;
     // the capture groups only label which alternative matched.
-    // Compiled once: Foundation documents NSRegularExpression as immutable and
-    // thread-safe for concurrent matching, so `nonisolated(unsafe)` is sound
-    // under Swift 6 strict concurrency.
+    // Compiled once: Foundation documents NSRegularExpression as immutable,
+    // Sendable, and thread-safe for concurrent matching on macOS 14+ / Swift 6.
     private static let pattern =
         #"(https?://[^\s<>]+)|([\w.+-]+@[\w.-]+\.[\p{L}]{2,})|([\p{Sc}]?\d+(?:[.,:/-]\d+)*(?:\s?%|[\p{Sc}])?)"#
 

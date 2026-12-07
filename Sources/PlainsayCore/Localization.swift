@@ -77,6 +77,7 @@ public enum Localization {
     }
 
     private static let bundleCache = OSAllocatedUnfairLock(initialState: [BundleCacheKey: CachedBundle]())
+    private static let maxBundleCacheEntries = 128
 
     static func candidates(for language: String) -> [String] {
         language == "en" ? ["en"] : [language, "en"]
@@ -93,7 +94,12 @@ public enum Localization {
         }
         let resolved = root.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))
         let wrapped = CachedBundle(bundle: resolved)
-        bundleCache.withLock { $0[key] = wrapped }
+        bundleCache.withLock { cache in
+            if cache.count >= maxBundleCacheEntries {
+                cache.removeAll(keepingCapacity: true)
+            }
+            cache[key] = wrapped
+        }
         return resolved
     }
 
