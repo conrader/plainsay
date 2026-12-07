@@ -107,6 +107,66 @@ struct DictationCorrectionCommandTests {
         #expect(DictationInsertionAnchor.replacing("e\u{301}", range: NSRange(location: 0, length: 1), with: "x") == nil)
         #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: 3, length: 0), with: "def") == "abcdef")
     }
+
+    @Test("Insertion confirmation succeeds immediately or after a brief paste settle, and stops if focus moves")
+    @MainActor func awaitInsertionMatchBehavior() async {
+        // Immediate match (e.g. restoreDelay already ran): 0 sleeps.
+        var immediateSleeps = 0
+        let immediate = await DictationInsertionAnchor.awaitInsertionMatch(
+            expected: "hello world",
+            maxAttempts: 5,
+            retryDelay: .milliseconds(50),
+            focusMatches: { true },
+            readValue: { "hello world" },
+            sleep: { _ in immediateSleeps += 1 }
+        )
+        #expect(immediate)
+        #expect(immediateSleeps == 0)
+
+        // Delayed paste (e.g. keepOnClipboard skipped restoreDelay): succeeds on attempt 3.
+        var reads = 0
+        var delayedSleeps = 0
+        let delayed = await DictationInsertionAnchor.awaitInsertionMatch(
+            expected: "hello world",
+            maxAttempts: 5,
+            retryDelay: .milliseconds(50),
+            focusMatches: { true },
+            readValue: {
+                reads += 1
+                return reads >= 3 ? "hello world" : "hello "
+            },
+            sleep: { _ in delayedSleeps += 1 }
+        )
+        #expect(delayed)
+        #expect(reads == 3)
+        #expect(delayedSleeps == 2)
+
+        // Focus lost: bails immediately without sleeping.
+        var focusLossSleeps = 0
+        let focusLost = await DictationInsertionAnchor.awaitInsertionMatch(
+            expected: "hello world",
+            maxAttempts: 5,
+            retryDelay: .milliseconds(50),
+            focusMatches: { false },
+            readValue: { "hello world" },
+            sleep: { _ in focusLossSleeps += 1 }
+        )
+        #expect(!focusLost)
+        #expect(focusLossSleeps == 0)
+
+        // Value never updates: fails after maxAttempts.
+        var timeoutSleeps = 0
+        let timedOut = await DictationInsertionAnchor.awaitInsertionMatch(
+            expected: "hello world",
+            maxAttempts: 3,
+            retryDelay: .milliseconds(50),
+            focusMatches: { true },
+            readValue: { "hello " },
+            sleep: { _ in timeoutSleeps += 1 }
+        )
+        #expect(!timedOut)
+        #expect(timeoutSleeps == 2)
+    }
 }
 
 @MainActor

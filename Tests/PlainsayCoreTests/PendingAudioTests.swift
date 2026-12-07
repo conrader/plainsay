@@ -81,4 +81,51 @@ struct PendingAudioStoreTests {
     func discardNilIsSafe() {
         makeStore().discard(nil)
     }
+
+    @Test("Crash recovery applies vocabulary corrections and strips control characters")
+    @MainActor func recoveryAppliesVocabularyAndSanitization() async throws {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-recovery-\(UUID().uuidString)")
+        let pending = PendingAudioStore(directory: root.appendingPathComponent("audio"))
+        let history = TranscriptHistory(directory: root.appendingPathComponent("history"))
+        let settings = PlainsaySettings(defaults: UserDefaults(suiteName: "plainsay.recovery.\(UUID().uuidString)")!)
+        settings.dictionary = TermDictionary(terms: ["Plainsay"])
+        settings.replacementRules = ReplacementRuleSet(rules: [
+            ReplacementRule(from: "Kowalsky", to: "Kowalski"),
+        ])
+
+        // Stage 0.5s of audio (>= minimumDuration).
+        _ = try #require(pending.save([Float](repeating: 0.1, count: 8_000)))
+
+        let engine = FakeEngine()
+        engine.transcript = "I use plain say with Kowalsky."
+        let cleaner = StubCleaner(output: "I use Plainsay with Kowalsky.\u{001B}[31m")
+        let coordinator = DictationCoordinator(
+            settings: settings,
+            history: history,
+            pendingAudio: pending,
+            recorder: FakeRecorder(),
+            inserter: FakeInserter(),
+            makeEngine: { _, _, _ in engine },
+            makeCleaner: { _ in cleaner },
+            microphoneAuthorized: { true },
+            usesInjectedEngine: true
+        )
+
+        await coordinator.reloadModel()
+        await coordinator.recoverInterruptedAudio()
+
+        #expect(pending.recoverable().isEmpty)
+        let record = try #require(history.records.first)
+        #expect(record.outcome == .recovered)
+        #expect(record.rawText == "I use Plainsay with Kowalsky.")
+        #expect(record.text == "I use Plainsay with Kowalski.[31m")
+    }
+}
+
+private struct StubCleaner: TextCleaning {
+    let output: String
+    func clean(_ transcript: String, dictionary: TermDictionary, style: CleanupStyle) async throws -> String {
+        output
+    }
 }

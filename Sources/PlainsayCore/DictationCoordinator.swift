@@ -289,11 +289,12 @@ public final class DictationCoordinator {
 
             // Recovered audio has no target app — the window it was aimed at is
             // long gone — so there is nothing to detect email shape from.
+            let corrected = settings.dictionary.applyCorrections(to: raw)
             let polished = (try? await makeCleaner(settings)
-                .clean(raw, dictionary: settings.dictionary, style: .plain)) ?? raw
-            let cleaned = applyDictationReplacementRules(settings.replacementRules, to: polished)
+                .clean(corrected, dictionary: settings.dictionary, style: .plain)) ?? corrected
+            let cleaned = finalizeDictationText(polished, rules: settings.replacementRules)
             history.add(TranscriptRecord(
-                text: cleaned, rawText: raw, outcome: .recovered,
+                text: cleaned, rawText: corrected, outcome: .recovered,
                 durationSeconds: duration, targetApp: nil
             ))
             pendingAudio.discard(url)
@@ -1057,7 +1058,12 @@ public final class DictationCoordinator {
         let anchor = usesInjectedEngine ? nil : DictationInsertionAnchor.capture()
         let outcome = await insert(finalText)
         usageAttempt.insertion(outcome)
-        let verifiedAnchor = outcome.sentPaste && anchor?.confirmInsertion(finalText) == true ? anchor : nil
+        let verifiedAnchor: DictationInsertionAnchor?
+        if outcome.sentPaste, let anchor, await anchor.confirmInsertionAfterPaste(finalText) {
+            verifiedAnchor = anchor
+        } else {
+            verifiedAnchor = nil
+        }
         // Commands have a separate pipeline and can never overwrite this target.
         if policy.keepsLastDictation {
             lastDictation = finalText.isEmpty ? nil : LastDictation(text: finalText, target: verifiedAnchor, historyID: historyID)
