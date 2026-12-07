@@ -13,11 +13,27 @@ public actor VoiceFilterEngine {
     public typealias LoadState = SpeechModelLoadState
 
     private var diarizer: DiarizerManager?
+    private var loaded = false
     private var state: LoadState = .idle
     private let onStateChange: @Sendable (LoadState) -> Void
+    private var activeLoadID: UUID?
+    private var acceptsProgress = false
+    private var hasBegunLoading = false
+    private var shutdownRequested = false
+    private var prepareTask: Task<Void, any Error>?
+    private let testDownload: (@Sendable (@escaping @Sendable (DownloadPhase, Double) -> Void) async throws -> Void)?
 
     public init(onStateChange: @escaping @Sendable (LoadState) -> Void = { _ in }) {
         self.onStateChange = onStateChange
+        self.testDownload = nil
+    }
+
+    init(
+        onStateChange: @escaping @Sendable (LoadState) -> Void = { _ in },
+        testDownload: @escaping @Sendable (@escaping @Sendable (DownloadPhase, Double) -> Void) async throws -> Void
+    ) {
+        self.onStateChange = onStateChange
+        self.testDownload = testDownload
     }
 
     public var loadState: LoadState { state }
@@ -33,32 +49,109 @@ public actor VoiceFilterEngine {
     }
 
     public func prepare() async throws {
-        if diarizer != nil { return }
+        if loaded { return }
+        guard !shutdownRequested else { throw CancellationError() }
+        try Task.checkCancellation()
+        if let inFlight = prepareTask {
+            return try await inFlight.value
+        }
+
+        let loadID = UUID()
+        activeLoadID = loadID
+        acceptsProgress = true
+        hasBegunLoading = false
         setState(.downloading(progress: 0))
+
+        let task = Task { [weak self] in
+            guard let self else { throw CancellationError() }
+            try await self.runPrepare(loadID: loadID)
+        }
+        prepareTask = task
+        defer {
+            if activeLoadID == loadID {
+                prepareTask = nil
+            }
+        }
+        return try await task.value
+    }
+
+    private func runPrepare(loadID: UUID) async throws {
+        defer {
+            if activeLoadID == loadID {
+                acceptsProgress = false
+            }
+        }
         do {
+            if let testDownload {
+                try await testDownload { [weak self] phase, fraction in
+                    Task { [weak self] in
+                        await self?.reportDownloadProgress(
+                            phase: phase,
+                            fractionCompleted: fraction,
+                            loadID: loadID
+                        )
+                    }
+                }
+                guard !shutdownRequested, activeLoadID == loadID else { throw CancellationError() }
+                try Task.checkCancellation()
+                acceptsProgress = false
+                hasBegunLoading = true
+                setState(.loading(progress: nil))
+                loaded = true
+                setState(.ready)
+                return
+            }
+
             let models = try await DiarizerModels.downloadIfNeeded(
                 progressHandler: { [weak self] progress in
                     Task { [weak self] in
-                        await self?.reportDownloadProgress(progress)
+                        await self?.reportDownloadProgress(
+                            phase: progress.phase,
+                            fractionCompleted: progress.fractionCompleted,
+                            loadID: loadID
+                        )
                     }
                 }
             )
+            guard !shutdownRequested, activeLoadID == loadID else { throw CancellationError() }
+            try Task.checkCancellation()
+            acceptsProgress = false
+            hasBegunLoading = true
             setState(.loading(progress: nil))
             let manager = DiarizerManager()
             manager.initialize(models: models)
+            guard !shutdownRequested, activeLoadID == loadID else {
+                manager.cleanup()
+                throw CancellationError()
+            }
             diarizer = manager
+            loaded = true
             setState(.ready)
+        } catch is CancellationError {
+            if !shutdownRequested, activeLoadID == loadID {
+                setState(.idle)
+            }
+            throw CancellationError()
         } catch {
-            setState(.failed(error.localizedDescription))
+            if !shutdownRequested, activeLoadID == loadID {
+                setState(.failed(error.localizedDescription))
+            }
             throw error
         }
     }
 
-    private func reportDownloadProgress(_ progress: DownloadProgress) {
-        switch progress.phase {
+    private func reportDownloadProgress(
+        phase: DownloadPhase,
+        fractionCompleted: Double,
+        loadID: UUID
+    ) {
+        guard !shutdownRequested, activeLoadID == loadID, acceptsProgress else { return }
+        switch phase {
         case .downloading, .listing:
-            setState(.downloading(progress: LoadState.clampedProgress(progress.fractionCompleted)))
+            guard !hasBegunLoading else { return }
+            setState(.downloading(progress: LoadState.clampedProgress(fractionCompleted)))
         case .compiling:
+            hasBegunLoading = true
             setState(.loading(progress: nil))
         }
     }
@@ -147,16 +240,33 @@ public actor VoiceFilterEngine {
         threshold: Float
     ) -> VoiceFilterOutcome {
         let untouched = VoiceFilterOutcome(samples: samples, removed: [])
+        guard !samples.isEmpty,
+              !segments.isEmpty,
+              !embedding.isEmpty,
+              threshold.isFinite,
+              embedding.allSatisfy(\.isFinite)
+        else { return untouched }
         let enrolledIDs = Set(
             segments
-                .filter { SpeakerUtilities.cosineDistance($0.embedding, embedding) < threshold }
+                .filter { segment in
+                    guard segment.embedding.count == embedding.count,
+                          segment.embedding.allSatisfy(\.isFinite)
+                    else { return false }
+                    let distance = SpeakerUtilities.cosineDistance(segment.embedding, embedding)
+                    return distance.isFinite && distance < threshold
+                }
                 .map(\.speakerId)
         )
         guard !enrolledIDs.isEmpty else { return untouched }
 
         func range(of segment: TimedSpeakerSegment) -> Range<Int>? {
-            let start = max(0, Int(segment.startTimeSeconds * Float(whisperSampleRate)))
-            let end = min(samples.count, Int(segment.endTimeSeconds * Float(whisperSampleRate)))
+            guard segment.startTimeSeconds.isFinite, segment.endTimeSeconds.isFinite else { return nil }
+            let startDouble = Double(segment.startTimeSeconds) * whisperSampleRate
+            let endDouble = Double(segment.endTimeSeconds) * whisperSampleRate
+            guard startDouble.isFinite, endDouble.isFinite else { return nil }
+            let maxCount = Double(samples.count)
+            let start = Int(min(max(0, startDouble), maxCount))
+            let end = Int(min(max(0, endDouble), maxCount))
             return start < end ? start..<end : nil
         }
 
@@ -207,8 +317,14 @@ public actor VoiceFilterEngine {
     }
 
     public func shutdown() {
+        shutdownRequested = true
+        activeLoadID = nil
+        acceptsProgress = false
+        prepareTask?.cancel()
+        prepareTask = nil
         diarizer?.cleanup()
         diarizer = nil
+        loaded = false
         setState(.idle)
     }
 }
@@ -251,15 +367,21 @@ enum VoiceFilterDebugAudio {
                 .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("Plainsay/debug", isDirectory: true)
             do {
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                try WAVEncoder.encode(samples: captured)
-                    .write(to: directory.appendingPathComponent("last-captured.wav"), options: .atomic)
-                try WAVEncoder.encode(samples: filtered)
-                    .write(to: directory.appendingPathComponent("last-filtered.wav"), options: .atomic)
+                try writeDebugAudio(captured: captured, filtered: filtered, to: directory)
             } catch {
                 Log.pipeline.error("debug audio not saved: \(error.localizedDescription, privacy: .public)")
             }
         }
+    }
+
+    static func writeDebugAudio(captured: [Float], filtered: [Float], to directory: URL) throws {
+        PrivateFiles.makePrivateDirectory(at: directory)
+        let capturedURL = directory.appendingPathComponent("last-captured.wav")
+        let filteredURL = directory.appendingPathComponent("last-filtered.wav")
+        try WAVEncoder.encode(samples: captured).write(to: capturedURL, options: .atomic)
+        PrivateFiles.protectWrittenFile(capturedURL)
+        try WAVEncoder.encode(samples: filtered).write(to: filteredURL, options: .atomic)
+        PrivateFiles.protectWrittenFile(filteredURL)
     }
 }
 
@@ -458,6 +580,7 @@ public final class VoiceEnrollment {
         // If `cancel()` or `stopAndExtractEmbedding()` ran while awaiting
         // microphone authorization, do not allocate or start a recorder.
         guard generation == startGeneration else { return }
+        try Task.checkCancellation()
 
         let recorder = acquireRecorder()
         do {

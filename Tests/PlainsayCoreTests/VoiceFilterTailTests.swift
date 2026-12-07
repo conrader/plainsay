@@ -183,4 +183,70 @@ struct VoiceFilterClosingSpanTests {
         #expect(outcome.removed == [20..<25])
         #expect(VoiceFilterOutcome.describe(outcome.removed) == "20.00-25.00s")
     }
+
+    @Test("Non-finite timestamps, embeddings, or thresholds never crash and fail open safely")
+    func nonFiniteAndInvalidInputsAreSafe() {
+        let badTimeOutcome = Self.filter([
+            Self.segment("1", Self.enrolled, 0, 20),
+            Self.segment("2", Self.otherVoice, .nan, 25),
+            Self.segment("2", Self.otherVoice, 20, .infinity),
+            Self.segment("2", Self.otherVoice, -.infinity, 1e30),
+            Self.segment("1", Self.enrolled, 25, 43.54),
+        ])
+        #expect(badTimeOutcome.samples.count == Self.samples.count)
+        #expect(badTimeOutcome.removed.isEmpty)
+
+        // Non-finite or mismatched embeddings and non-finite threshold fail open.
+        let validSegments = [
+            Self.segment("1", Self.enrolled, 0, 20),
+            Self.segment("2", Self.otherVoice, 20, 25),
+        ]
+        let nanThreshold = VoiceFilterEngine.filtering(
+            Self.samples, segments: validSegments, matching: Self.enrolled, threshold: .nan
+        )
+        #expect(nanThreshold.samples.count == Self.samples.count && nanThreshold.removed.isEmpty)
+
+        let nanEmbedding = VoiceFilterEngine.filtering(
+            Self.samples, segments: validSegments, matching: [1, .nan, 0, 0], threshold: 0.6
+        )
+        #expect(nanEmbedding.samples.count == Self.samples.count && nanEmbedding.removed.isEmpty)
+
+        let mismatchedSegment = VoiceFilterEngine.filtering(
+            Self.samples,
+            segments: [
+                Self.segment("1", [1, 0], 0, 20),
+                Self.segment("2", [.nan, 0, 1, 0], 20, 25),
+            ],
+            matching: Self.enrolled,
+            threshold: 0.6
+        )
+        #expect(mismatchedSegment.samples.count == Self.samples.count && mismatchedSegment.removed.isEmpty)
+
+        let emptySamples = VoiceFilterEngine.filtering(
+            [], segments: validSegments, matching: Self.enrolled, threshold: 0.6
+        )
+        #expect(emptySamples.samples.isEmpty && emptySamples.removed.isEmpty)
+    }
+
+    @Test("Debug audio files are written with 0700 directory, 0600 files, and backup exclusion")
+    func debugAudioFilesArePrivate() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-voice-debug-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        try VoiceFilterDebugAudio.writeDebugAudio(captured: [0.1, -0.1], filtered: [0.1], to: dir)
+
+        func mode(_ url: URL) throws -> Int {
+            let attrs = try FileManager.default.attributesOfItem(atPath: url.path)
+            return (attrs[.posixPermissions] as? NSNumber)?.intValue ?? -1
+        }
+
+        let capturedURL = dir.appendingPathComponent("last-captured.wav")
+        let filteredURL = dir.appendingPathComponent("last-filtered.wav")
+        #expect(try mode(dir) == 0o700)
+        #expect(try mode(capturedURL) == 0o600)
+        #expect(try mode(filteredURL) == 0o600)
+        #expect(PrivateFiles.isExcludedFromBackup(capturedURL))
+        #expect(PrivateFiles.isExcludedFromBackup(filteredURL))
+    }
 }

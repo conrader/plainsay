@@ -65,6 +65,10 @@ struct ReplacementRuleValidatorTests {
         #expect(assess("iphone", "iPhone") == .offer)
         #expect(assess("one two three four five", "x") == .reject(.fromTooLong))
         #expect(assess("jason", "a b c d e f g h i") == .reject(.toTooLong))
+        // Length limits are enforced before whole-word containment regexes run.
+        let hugeFrom = String(repeating: "a", count: 5_000)
+        #expect(assess(hugeFrom, hugeFrom + " extra") == .reject(.fromTooLong))
+        #expect(assess("jason", "jason " + String(repeating: "b", count: 5_000)) == .reject(.toTooLong))
         #expect(assess("jason", "JSON", vocabulary: ["Jason"]) == .reject(.vocabularyTerm))
         #expect(assess("Plain-Say", "PlainSay", vocabulary: ["Plainsay"]) == .reject(.vocabularyTerm))
         #expect(assess("", "JSON") == .reject(.empty))

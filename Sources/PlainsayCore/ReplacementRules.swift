@@ -90,7 +90,7 @@ public struct ReplacementRuleSet: Codable, Sendable, Equatable {
         let stored = Self.decodeBounded(LossyRetiredTarget.self, c, .retiredTargets)
         let retired = Self.loadableRetired(stored.items.compactMap(\.target))
         retiredTargets = retired.kept
-        if c.contains(.retiredOverflow) {
+        if c.contains(.retiredOverflow), (try? c.decodeNil(forKey: .retiredOverflow)) != true {
             retiredOverflow = (try? c.decode(RetiredOverflow.self, forKey: .retiredOverflow)) ?? RetiredOverflow()
         } else {
             retiredOverflow = nil

@@ -99,8 +99,9 @@ public enum DictionaryProposer {
         var atSentenceStart = true
 
         func flush() {
-            let current = word
+            let raw = word
             word = ""
+            let current = raw.trimmingCharacters(in: CharacterSet(charactersIn: "'-"))
             guard !current.isEmpty else { return }
             let wasSentenceStart = atSentenceStart
             atSentenceStart = false
