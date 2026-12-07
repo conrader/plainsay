@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Resolves and looks up Plainsay's own translated strings. Both
 /// `PlainsayCore` and `PlainsayApp` route through this, since the interface
@@ -62,16 +63,48 @@ public enum Localization {
         lookup(key, table: table, language: language, root: root)?.value ?? fallback
     }
 
+    private struct BundleCacheKey: Hashable, Sendable {
+        let rootID: ObjectIdentifier
+        let rootPath: String
+        let language: String
+    }
+
+    /// Wraps an optional resolved `.lproj` `Bundle` for storage inside
+    /// `OSAllocatedUnfairLock`. `Bundle.localizedString(forKey:value:table:)`
+    /// is thread-safe for concurrent reads.
+    private struct CachedBundle: @unchecked Sendable {
+        let bundle: Bundle?
+    }
+
+    private static let bundleCache = OSAllocatedUnfairLock(initialState: [BundleCacheKey: CachedBundle]())
+
+    static func candidates(for language: String) -> [String] {
+        language == "en" ? ["en"] : [language, "en"]
+    }
+
+    static func lprojBundle(for language: String, in root: Bundle) -> Bundle? {
+        let key = BundleCacheKey(
+            rootID: ObjectIdentifier(root),
+            rootPath: root.bundlePath,
+            language: language
+        )
+        if let cached = bundleCache.withLock({ $0[key] }) {
+            return cached.bundle
+        }
+        let resolved = root.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))
+        let wrapped = CachedBundle(bundle: resolved)
+        bundleCache.withLock { $0[key] = wrapped }
+        return resolved
+    }
+
     /// The table value for `key` together with the language whose table
     /// supplied it — `language` itself, or English when that language does
     /// not ship the key. `nil` when neither does.
     private static func lookup(
         _ key: String, table: String, language: String, root: Bundle
     ) -> (value: String, language: String)? {
-        for candidate in [language, "en"] {
-            guard let path = root.path(forResource: candidate, ofType: "lproj"),
-                  let bundle = Bundle(path: path)
-            else { continue }
+        for candidate in candidates(for: language) {
+            guard let bundle = lprojBundle(for: candidate, in: root) else { continue }
             let sentinel = "\u{0}"
             let value = bundle.localizedString(forKey: key, value: sentinel, table: table)
             if value != sentinel { return (value, candidate) }

@@ -148,6 +148,101 @@ struct ModelIntegrityTests {
         let result = ModelIntegrity.verify(model: "unpinned_variant", in: dir)
         #expect(result.isAcceptable)
     }
+
+    @Test("Streaming gitBlobSHA1 matches framed SHA1 across empty, small, and multi-KB payloads")
+    func streamingGitBlobSHA1MatchesFramedHash() throws {
+        let dir = makeDirectory()
+        let payloads: [(String, Data)] = [
+            ("empty.bin", Data()),
+            ("small.txt", Data("hello plainsay\n".utf8)),
+            ("large.bin", Data((0..<65_536).map { UInt8($0 & 0xff) })),
+        ]
+
+        for (name, data) in payloads {
+            let url = dir.appending(path: name)
+            try data.write(to: url)
+
+            var framed = Data("blob \(data.count)\0".utf8)
+            framed.append(data)
+            let expected = Insecure.SHA1.hash(data: framed)
+                .map { String(format: "%02x", $0) }.joined()
+
+            #expect(ModelIntegrity.digest(of: url, using: .gitBlobSHA1) == expected, "\(name)")
+        }
+    }
+
+    @Test("A pin.size mismatch fast-fails as changed before hashing")
+    func sizeMismatchFastFailsBeforeHashing() throws {
+        let dir = makeDirectory()
+        let file = write("hello", to: dir, as: "a.bin")
+        let actualDigest = try #require(ModelIntegrity.digest(of: file, using: .sha256))
+
+        // Digest matches the file bytes, so only the size check can reject it.
+        let wrongSizePin = ModelIntegrity.Pin(algorithm: .sha256, digest: actualDigest, size: 999)
+        let failed = ModelIntegrity.verify(model: "synthetic", pins: ["a.bin": wrongSizePin], in: dir)
+        #expect(failed == .failed(model: "synthetic", problems: ["changed: a.bin"]))
+
+        // Exact size passes.
+        let rightSizePin = ModelIntegrity.Pin(algorithm: .sha256, digest: actualDigest, size: 5)
+        let verified = ModelIntegrity.verify(model: "synthetic", pins: ["a.bin": rightSizePin], in: dir)
+        #expect(verified == .verified(fileCount: 1))
+
+        // Symlink resolves to target size rather than symlink path length.
+        let link = dir.appending(path: "linked.bin")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
+        let linkedResult = ModelIntegrity.verify(model: "synthetic", pins: ["linked.bin": rightSizePin], in: dir)
+        #expect(linkedResult == .verified(fileCount: 1))
+    }
+
+    @Test("Concurrent multi-file verification is deterministic and sorted")
+    func concurrentMultiFileVerifyIsDeterministic() throws {
+        let dir = makeDirectory()
+        var pins: [String: ModelIntegrity.Pin] = [:]
+        var allValidPins: [String: ModelIntegrity.Pin] = [:]
+
+        for i in 0..<12 {
+            let name = String(format: "file-%02d.bin", i)
+            let payload = "payload-\(i)-\(String(repeating: "x", count: i * 17))"
+            let url = write(payload, to: dir, as: name)
+            let algorithm: ModelIntegrity.Pin.Algorithm = i.isMultiple(of: 2) ? .sha256 : .gitBlobSHA1
+            let digest = try #require(ModelIntegrity.digest(of: url, using: algorithm))
+            let byteCount = Data(payload.utf8).count
+
+            allValidPins[name] = ModelIntegrity.Pin(algorithm: algorithm, digest: digest, size: byteCount)
+
+            if i == 2 || i == 7 {
+                // Size mismatch fast-fail.
+                pins[name] = ModelIntegrity.Pin(algorithm: algorithm, digest: digest, size: byteCount + 1)
+            } else if i == 5 || i == 10 {
+                // Same size, wrong digest.
+                pins[name] = ModelIntegrity.Pin(algorithm: algorithm, digest: "0000", size: byteCount)
+            } else {
+                pins[name] = ModelIntegrity.Pin(algorithm: algorithm, digest: digest, size: byteCount)
+            }
+        }
+
+        // Add absent pins that should not count as failures.
+        for absentName in ["file-12.bin", "file-13.bin"] {
+            let absentPin = ModelIntegrity.Pin(algorithm: .sha256, digest: "unused", size: 10)
+            pins[absentName] = absentPin
+            allValidPins[absentName] = absentPin
+        }
+
+        let expectedFailure = ModelIntegrity.Result.failed(
+            model: "multi",
+            problems: [
+                "changed: file-02.bin",
+                "changed: file-05.bin",
+                "changed: file-07.bin",
+                "changed: file-10.bin",
+            ]
+        )
+
+        for _ in 0..<5 {
+            #expect(ModelIntegrity.verify(model: "multi", pins: pins, in: dir) == expectedFailure)
+            #expect(ModelIntegrity.verify(model: "multi", pins: allValidPins, in: dir) == .verified(fileCount: 12))
+        }
+    }
 }
 
 /// Verification against a real, fully downloaded model.
