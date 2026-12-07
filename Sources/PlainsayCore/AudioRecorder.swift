@@ -132,7 +132,8 @@ public final class AudioRecorder: AudioRecording {
     private let sink = AudioSampleSink(seconds: AudioRecorder.maximumDuration)
     private var processor: AudioTapProcessor?
     private var startedAt: Date?
-    private var configurationObserver: (any NSObjectProtocol)?
+    // Written once in `init()` and only read in `deinit` after all references are gone.
+    nonisolated(unsafe) private var configurationObserver: (any NSObjectProtocol)?
 
     /// Frames requested per tap callback. 4096 at 48kHz is ~85ms — small enough
     /// for a responsive level meter, large enough to keep overhead low.
@@ -147,6 +148,12 @@ public final class AudioRecorder: AudioRecording {
             MainActor.assumeIsolated {
                 self?.handleConfigurationChange()
             }
+        }
+    }
+
+    deinit {
+        if let configurationObserver {
+            NotificationCenter.default.removeObserver(configurationObserver)
         }
     }
 
