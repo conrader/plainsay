@@ -253,6 +253,9 @@ struct ReplacementRuleRetirementTests {
         #expect(truncated.retiredTargets.count == 1 && truncated.retiredOverflow == RetiredOverflow())
         let bad = try JSONDecoder().decode(ReplacementRuleSet.self, from: json(1, extra: #","retiredOverflow":7"#))
         #expect(bad.retiredOverflow == RetiredOverflow())
+        // Explicit JSON null is absent, not a corrupt overflow marker.
+        let explicitNull = try JSONDecoder().decode(ReplacementRuleSet.self, from: json(1, extra: #","retiredOverflow":null"#))
+        #expect(explicitNull.retiredOverflow == nil)
         // The marker round-trips.
         var settled = full
         settled.retiredOverflow = RetiredOverflow(pendingRecords: [UUID(), UUID()])

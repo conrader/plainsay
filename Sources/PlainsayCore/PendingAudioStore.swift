@@ -32,6 +32,7 @@ public struct PendingAudioStore: Sendable {
     @discardableResult
     public func save(_ samples: [Float]) -> URL? {
         guard !samples.isEmpty else { return nil }
+        PrivateFiles.makePrivateDirectory(at: directory)
         let url = directory.appendingPathComponent("\(UUID().uuidString).f32")
         let data = samples.withUnsafeBufferPointer { Data(buffer: $0) }
         do {
@@ -77,6 +78,7 @@ public struct PendingAudioStore: Sendable {
         _ = samples.withUnsafeMutableBytes { destination in
             data.copyBytes(to: destination)
         }
+        guard samples.allSatisfy(\.isFinite) else { return nil }
         return samples
     }
 
@@ -108,7 +110,11 @@ public struct PendingAudioStore: Sendable {
     /// Removes every staged recording — the raw-audio counterpart to clearing
     /// transcript history.
     public func purgeAll() {
-        for url in recoverable() {
+        let urls = (try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil
+        )) ?? []
+        for url in urls {
             discard(url)
         }
     }

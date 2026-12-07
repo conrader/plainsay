@@ -50,13 +50,14 @@ public enum ReplacementRuleValidator {
         guard !from.isEmpty, !to.isEmpty,
               !rawFrom.contains(where: isControl), !rawTo.contains(where: isControl) else { return .reject(.empty) }
         guard from != to else { return .reject(.identical) }
-        let caseOnly = from.lowercased() == to.lowercased()
-        if !caseOnly, contains(to, phrase: from) { return .reject(.containsFrom) }
         let fromWords = words(from), toWords = words(to)
         // `rawWithinSize` on the normalized phrase, exactly what `save` stores
-        // and loading re-checks, so a pair that saves always reloads.
+        // and loading re-checks, so a pair that saves always reloads. Checked
+        // before `contains` so oversized input never compiles a regex.
         if fromWords.count > maxFromWords || !rawWithinSize(from, max: maxFromLength) { return .reject(.fromTooLong) }
         if toWords.count > maxToWords || !rawWithinSize(to, max: maxToLength) { return .reject(.toTooLong) }
+        let caseOnly = from.lowercased() == to.lowercased()
+        if !caseOnly, contains(to, phrase: from) { return .reject(.containsFrom) }
         let fromSignificant = from.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.count
         if fromWords.count == 1, fromSignificant < 3 { return .reject(.tooShort) }
         let fromKey = TermDictionary.foldedKey(from)

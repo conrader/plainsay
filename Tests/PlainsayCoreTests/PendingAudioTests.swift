@@ -121,6 +121,153 @@ struct PendingAudioStoreTests {
         #expect(record.rawText == "I use Plainsay with Kowalsky.")
         #expect(record.text == "I use Plainsay with Kowalski.[31m")
     }
+
+    @Test("Corrupt staged files containing NaN or infinity are rejected by load")
+    func rejectsNonFiniteSamples() throws {
+        let store = makeStore()
+        let nanURL = try #require(store.save([0.1, .nan, 0.2]))
+        let infURL = try #require(store.save([0.1, .infinity, -0.2]))
+        let negInfURL = try #require(store.save([-.infinity, 0.2]))
+
+        #expect(store.load(nanURL) == nil)
+        #expect(store.load(infURL) == nil)
+        #expect(store.load(negInfURL) == nil)
+    }
+
+    @Test("Saving recreates the private pending directory if removed after init")
+    func saveRecreatesRemovedDirectory() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-pending-recreate-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let store = PendingAudioStore(directory: dir)
+        try FileManager.default.removeItem(at: dir)
+
+        let url = try #require(store.save([0.25, -0.25]))
+        #expect(store.load(url) == [0.25, -0.25])
+        let dirAttrs = try FileManager.default.attributesOfItem(atPath: dir.path)
+        #expect((dirAttrs[.posixPermissions] as? NSNumber)?.intValue == 0o700)
+        let fileAttrs = try FileManager.default.attributesOfItem(atPath: url.path)
+        #expect((fileAttrs[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+    }
+
+    @Test("purgeAll removes stray non-.f32 files in the pending directory")
+    func purgeAllRemovesStrayFiles() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-pending-stray-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let store = PendingAudioStore(directory: dir)
+        _ = try #require(store.save([0.1]))
+        let stray = dir.appendingPathComponent("leftover.tmp")
+        try Data("stray".utf8).write(to: stray)
+
+        store.purgeAll()
+        let remaining = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        #expect(remaining.isEmpty)
+    }
+
+    @Test("Recovery does not re-add a recording purged while transcription was in flight")
+    @MainActor func recoveryRespectsPurgeDuringTranscription() async throws {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-recovery-purge-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let pending = PendingAudioStore(directory: root.appendingPathComponent("audio"))
+        let history = TranscriptHistory(directory: root.appendingPathComponent("history"))
+        let settings = PlainsaySettings(defaults: UserDefaults(suiteName: "plainsay.recovery.purge.\(UUID().uuidString)")!)
+        _ = try #require(pending.save([Float](repeating: 0.1, count: 8_000)))
+
+        let engine = BlockingRecoveryEngine()
+        let coordinator = DictationCoordinator(
+            settings: settings,
+            history: history,
+            pendingAudio: pending,
+            recorder: FakeRecorder(),
+            inserter: FakeInserter(),
+            makeEngine: { _, _, _ in engine },
+            makeCleaner: { _ in FakeCleaner() },
+            microphoneAuthorized: { true },
+            usesInjectedEngine: true
+        )
+
+        await coordinator.reloadModel()
+        let recoveryTask = Task { await coordinator.recoverInterruptedAudio() }
+        await engine.waitUntilStarted()
+        coordinator.clearAllStoredDictations()
+        await engine.resume(with: "should not reappear")
+        await recoveryTask.value
+
+        #expect(history.records.isEmpty)
+        #expect(pending.recoverable().isEmpty)
+    }
+
+    @Test("Cancelling recovery stops processing remaining recordings")
+    @MainActor func recoveryStopsOnCancellation() async throws {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-recovery-cancel-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let pending = PendingAudioStore(directory: root.appendingPathComponent("audio"))
+        let history = TranscriptHistory(directory: root.appendingPathComponent("history"))
+        let settings = PlainsaySettings(defaults: UserDefaults(suiteName: "plainsay.recovery.cancel.\(UUID().uuidString)")!)
+        _ = try #require(pending.save([Float](repeating: 0.1, count: 8_000)))
+        _ = try #require(pending.save([Float](repeating: 0.2, count: 8_000)))
+
+        let engine = BlockingRecoveryEngine()
+        let coordinator = DictationCoordinator(
+            settings: settings,
+            history: history,
+            pendingAudio: pending,
+            recorder: FakeRecorder(),
+            inserter: FakeInserter(),
+            makeEngine: { _, _, _ in engine },
+            makeCleaner: { _ in FakeCleaner() },
+            microphoneAuthorized: { true },
+            usesInjectedEngine: true
+        )
+
+        await coordinator.reloadModel()
+        let recoveryTask = Task { await coordinator.recoverInterruptedAudio() }
+        await engine.waitUntilStarted()
+        recoveryTask.cancel()
+        await engine.fail(with: CancellationError())
+        await recoveryTask.value
+
+        #expect(await engine.transcribeCalls == 1)
+        #expect(history.records.isEmpty)
+        #expect(pending.recoverable().count == 2)
+    }
+}
+
+private actor BlockingRecoveryEngine: TranscriptionEngine {
+    private(set) var transcribeCalls = 0
+    private var startedWaiter: CheckedContinuation<Void, Never>?
+    private var transcribeContinuation: CheckedContinuation<String, any Error>?
+
+    func prepare() async throws {}
+
+    func waitUntilStarted() async {
+        if transcribeCalls > 0 { return }
+        await withCheckedContinuation { startedWaiter = $0 }
+    }
+
+    func resume(with text: String) {
+        transcribeContinuation?.resume(returning: text)
+        transcribeContinuation = nil
+    }
+
+    func fail(with error: any Error) {
+        transcribeContinuation?.resume(throwing: error)
+        transcribeContinuation = nil
+    }
+
+    func transcribe(samples: [Float], prompt: String?) async throws -> String {
+        transcribeCalls += 1
+        startedWaiter?.resume()
+        startedWaiter = nil
+        return try await withCheckedThrowingContinuation { transcribeContinuation = $0 }
+    }
 }
 
 private struct StubCleaner: TextCleaning {

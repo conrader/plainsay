@@ -1,3 +1,4 @@
+import FluidAudio
 import Foundation
 import Testing
 @testable import PlainsayCore
@@ -264,5 +265,131 @@ struct VoiceEnrollmentRecorderLifecycleTests {
         #expect(!enrollment.isRecording)
         #expect(injected.stopCount == 1)
         #expect(enrollment.hasActiveRecorder)
+    }
+
+    @Test("Cancelling the start task during microphone prompt prevents allocating or starting a recorder")
+    func taskCancelDuringMicPromptSkipsAllocation() async {
+        @MainActor
+        final class PromptGate {
+            var continuation: CheckedContinuation<Bool, Never>?
+        }
+
+        let box = FactoryBox()
+        let gate = PromptGate()
+        let enrollment = VoiceEnrollment(
+            makeRecorder: { box.make() },
+            requestMicrophone: {
+                await withCheckedContinuation { continuation in
+                    gate.continuation = continuation
+                }
+            }
+        )
+
+        let startTask = Task { try await enrollment.start() }
+        while gate.continuation == nil {
+            await Task.yield()
+        }
+
+        startTask.cancel()
+        gate.continuation?.resume(returning: true)
+        await #expect(throws: CancellationError.self) {
+            try await startTask.value
+        }
+
+        #expect(box.calls == 0)
+        #expect(!enrollment.isRecording)
+        #expect(!enrollment.hasActiveRecorder)
+    }
+}
+
+@Suite("Voice filter engine lifecycle")
+struct VoiceFilterEngineLifecycleTests {
+    private actor DownloadGate {
+        var calls = 0
+        private var startWaiter: CheckedContinuation<Void, Never>?
+        private var finishContinuation: CheckedContinuation<Void, any Error>?
+        private var savedProgress: (@Sendable (DownloadPhase, Double) -> Void)?
+
+        func run(_ onProgress: @escaping @Sendable (DownloadPhase, Double) -> Void) async throws {
+            calls += 1
+            savedProgress = onProgress
+            startWaiter?.resume()
+            startWaiter = nil
+            try await withCheckedThrowingContinuation { finishContinuation = $0 }
+        }
+
+        func waitUntilStarted(callCount: Int = 1) async {
+            if calls >= callCount { return }
+            await withCheckedContinuation { startWaiter = $0 }
+        }
+
+        func emit(_ phase: DownloadPhase, _ fraction: Double) {
+            savedProgress?(phase, fraction)
+        }
+
+        func complete() {
+            finishContinuation?.resume()
+            finishContinuation = nil
+        }
+
+        func fail(_ error: any Error) {
+            finishContinuation?.resume(throwing: error)
+            finishContinuation = nil
+        }
+    }
+
+    @Test("Concurrent prepare() calls coalesce and ignore stale progress after ready")
+    func concurrentPrepareCoalescesAndIgnoresLateProgress() async throws {
+        let gate = DownloadGate()
+        let engine = VoiceFilterEngine(testDownload: { onProgress in
+            try await gate.run(onProgress)
+        })
+
+        let first = Task { try await engine.prepare() }
+        await gate.waitUntilStarted()
+        let second = Task { try await engine.prepare() }
+
+        await gate.emit(.downloading(completedFiles: 1, totalFiles: 2), 0.5)
+        await gate.emit(.compiling(modelName: "diarizer"), 0.9)
+        await gate.complete()
+
+        try await first.value
+        try await second.value
+        #expect(await gate.calls == 1)
+        #expect(await engine.isReady)
+
+        // A late download progress callback arriving after ready must not regress state.
+        await gate.emit(.downloading(completedFiles: 2, totalFiles: 2), 0.95)
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(await engine.isReady)
+        #expect(await engine.loadState == .ready)
+    }
+
+    @Test("shutdown() during in-flight prepare() stays idle and allows a subsequent prepare()")
+    func shutdownDuringPrepareStaysIdle() async throws {
+        let gate = DownloadGate()
+        let engine = VoiceFilterEngine(testDownload: { onProgress in
+            try await gate.run(onProgress)
+        })
+
+        let task = Task { try await engine.prepare() }
+        await gate.waitUntilStarted(callCount: 1)
+
+        await engine.shutdown()
+        await gate.complete()
+
+        await #expect(throws: CancellationError.self) {
+            try await task.value
+        }
+        #expect(await !engine.isReady)
+        #expect(await engine.loadState == .idle)
+
+        // A fresh prepare() after shutdown() must succeed cleanly.
+        let retry = Task { try await engine.prepare() }
+        await gate.waitUntilStarted(callCount: 2)
+        await gate.complete()
+        try await retry.value
+        #expect(await engine.isReady)
+        #expect(await engine.loadState == .ready)
     }
 }

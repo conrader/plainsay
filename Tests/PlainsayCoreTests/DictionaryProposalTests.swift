@@ -107,4 +107,15 @@ struct DictionaryProposalTests {
     func emptyHistory() {
         #expect(DictionaryProposer.propose(from: []).isEmpty)
     }
+
+    @Test("Edge apostrophes and hyphens are trimmed while internal ones stay intact")
+    func edgeApostrophesAndHyphens() {
+        let history = [
+            record("We tested 'OpenRouter' and O'Brien with Wi-Fi yesterday."),
+            record("Ask OpenRouter- about O'Brien and Wi-Fi'."),
+        ]
+
+        let terms = Set(DictionaryProposer.propose(from: history).map(\.term))
+        #expect(terms == ["OpenRouter", "O'Brien", "Wi-Fi"])
+    }
 }
