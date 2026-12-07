@@ -21,7 +21,8 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
         session: URLSession = .shared
     ) {
         self.apiKey = apiKey
-        self.model = model.isEmpty ? Self.defaultModel : model
+        let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.model = trimmedModel.isEmpty ? Self.defaultModel : trimmedModel
         self.timeout = timeout
         self.session = session
     }

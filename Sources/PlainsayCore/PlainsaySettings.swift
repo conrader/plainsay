@@ -244,7 +244,8 @@ public final class PlainsaySettings {
 
     /// Resolved values, falling back to the provider's defaults.
     public var resolvedCleanupModel: String {
-        cleanupModel.isEmpty ? cleanupProvider.defaultModel : cleanupModel
+        let trimmed = cleanupModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? cleanupProvider.defaultModel : trimmed
     }
 
     /// Only ever the stored custom URL when `.custom` is actually selected —
@@ -255,16 +256,21 @@ public final class PlainsaySettings {
     /// transcript kept going to the old custom host, with nothing in the UI
     /// showing it.
     public var resolvedCleanupBaseURL: String {
-        cleanupProvider == .custom ? cleanupBaseURL : cleanupProvider.defaultBaseURL
+        cleanupProvider == .custom
+            ? cleanupBaseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            : cleanupProvider.defaultBaseURL
     }
 
     public var resolvedASRModel: String {
-        asrModel.isEmpty ? asrProvider.defaultModel : asrModel
+        let trimmed = asrModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? asrProvider.defaultModel : trimmed
     }
 
     /// See `resolvedCleanupBaseURL` — same fix, same reason.
     public var resolvedASRBaseURL: String {
-        asrProvider == .custom ? asrBaseURL : asrProvider.defaultBaseURL
+        asrProvider == .custom
+            ? asrBaseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            : asrProvider.defaultBaseURL
     }
 
     /// Whether cleanup can actually run as configured.

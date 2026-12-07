@@ -25,9 +25,10 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
         titleHeader: String? = "Plainsay",
         session: URLSession = .shared
     ) {
-        self.baseURL = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
+        let trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.baseURL = trimmedBase.hasSuffix("/") ? String(trimmedBase.dropLast()) : trimmedBase
         self.apiKey = apiKey
-        self.model = model
+        self.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
         self.timeout = timeout
         self.refererHeader = refererHeader
         self.titleHeader = titleHeader
@@ -52,7 +53,10 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
     private func generate(system: String, user: String, outputCharacterCount: Int) async throws -> String {
         guard !apiKey.isEmpty else { throw CleanupError.missingAPIKey }
         guard !model.isEmpty else { throw CleanupError.missingModel }
-        guard let url = URL(string: "\(baseURL)/chat/completions") else {
+        guard let url = URL(string: "\(baseURL)/chat/completions"),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty else {
             throw CleanupError.invalidEndpoint(baseURL)
         }
 

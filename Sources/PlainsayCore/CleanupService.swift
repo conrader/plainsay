@@ -99,10 +99,15 @@ public struct GeminiCleanupService: TextCleaning, TextEditing {
 
     private func generate(system: String, user: String, outputCharacterCount: Int) async throws -> String {
         guard !apiKey.isEmpty else { throw CleanupError.missingAPIKey }
+        let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedModel.isEmpty else { throw CleanupError.missingModel }
+        guard !trimmedModel.contains(where: { $0.isWhitespace || $0 == "/" || $0 == "?" || $0 == "#" }),
+              let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(trimmedModel):generateContent")
+        else {
+            throw CleanupError.invalidEndpoint(trimmedModel)
+        }
 
-        var request = URLRequest(
-            url: URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent")!
-        )
+        var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -173,7 +178,10 @@ public struct GeminiCleanupService: TextCleaning, TextEditing {
         else { return nil }
 
         let text = parts
-            .compactMap { $0["text"] as? String }
+            .compactMap { part -> String? in
+                guard (part["thought"] as? Bool) != true else { return nil }
+                return part["text"] as? String
+            }
             .joined()
             .trimmingCharacters(in: .whitespacesAndNewlines)
 

@@ -160,6 +160,51 @@ struct CleanupServiceTests {
         }
     }
 
+    @Test("An empty or whitespace-only model fails fast without a request")
+    func missingModelThrows() async {
+        for model in ["", "   \n "] {
+            let service = GeminiCleanupService(apiKey: "test-key", model: model, session: MockURLProtocol.session())
+            await #expect(throws: CleanupError.missingModel) {
+                try await service.clean("hello", dictionary: TermDictionary(), style: .plain)
+            }
+        }
+    }
+
+    @Test("A malformed model name throws invalidEndpoint instead of crashing")
+    func malformedModelThrowsInvalidEndpoint() async {
+        for badModel in ["gemini 3.1 flash", "models/gemini", "gemini?key=1", "gemini#frag"] {
+            let service = GeminiCleanupService(apiKey: "test-key", model: badModel, session: MockURLProtocol.session())
+            await #expect(throws: CleanupError.invalidEndpoint(badModel)) {
+                try await service.clean("hello", dictionary: TermDictionary(), style: .plain)
+            }
+        }
+    }
+
+    @Test("Thought parts from Gemini reasoning models are excluded from dictated text")
+    func skipsThoughtParts() async throws {
+        MockURLProtocol.respond(host: geminiHost, json: """
+        {"candidates":[{"content":{"parts":[
+            {"thought":true,"text":"Let me rewrite this transcript cleanly."},
+            {"text":"I'll be there on Tuesday."}
+        ]}}]}
+        """)
+
+        let result = try await makeService().clean("um i'll be there tuesday", dictionary: TermDictionary(), style: .plain)
+
+        #expect(result == "I'll be there on Tuesday.")
+    }
+
+    @Test("A response containing only thought parts throws emptyResponse")
+    func thoughtOnlyResponseThrowsEmpty() async {
+        MockURLProtocol.respond(host: geminiHost, json: """
+        {"candidates":[{"content":{"parts":[{"thought":true,"text":"Thinking only."}]}}]}
+        """)
+
+        await #expect(throws: CleanupError.emptyResponse) {
+            try await makeService().clean("hello", dictionary: TermDictionary(), style: .plain)
+        }
+    }
+
     @Test("Empty input short-circuits")
     func emptyInputSkipsRequest() async throws {
         MockURLProtocol.respond(host: geminiHost, status: 500, json: "{}")
