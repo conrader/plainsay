@@ -106,7 +106,8 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
 
     private static func axElement(_ element: AXUIElement, _ attribute: String) -> AXUIElement? {
         guard let result = value(element, attribute), CFGetTypeID(result) == AXUIElementGetTypeID() else { return nil }
-        return result as! AXUIElement
+        let ax = result as! AXUIElement
+        return ax
     }
 
     private static func selectedRange(_ element: AXUIElement) -> NSRange? {

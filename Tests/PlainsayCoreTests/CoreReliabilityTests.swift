@@ -53,15 +53,6 @@ struct CoordinatorReliabilityTests {
 
     @Test("Pressing the hotkey during tail grace does not cancel tail completion or deadlock recording")
     func hotkeyPressDuringTailGraceDoesNotDeadlockRecording() async throws {
-        let originalGrace = DictationCoordinator.maximumTailGrace
-        let originalPoll = DictationCoordinator.tailPollInterval
-        DictationCoordinator.maximumTailGrace = .milliseconds(120)
-        DictationCoordinator.tailPollInterval = .milliseconds(15)
-        defer {
-            DictationCoordinator.maximumTailGrace = originalGrace
-            DictationCoordinator.tailPollInterval = originalPoll
-        }
-
         let recorder = FakeRecorder()
         recorder.duration = 1.0
         recorder.endsMidWord = true
@@ -82,6 +73,8 @@ struct CoordinatorReliabilityTests {
             microphoneAuthorized: { true },
             usesInjectedEngine: true
         )
+        coordinator.maximumTailGrace = .milliseconds(120)
+        coordinator.tailPollInterval = .milliseconds(15)
         await coordinator.reloadModel()
 
         // Start recording, then release mid-word to enter tail grace.
@@ -113,15 +106,6 @@ struct CoordinatorReliabilityTests {
 
     @Test("stop() cancels tail grace, resets level, and releases the captured paste target")
     func stopCancelsTailGraceResetsLevelAndReleasesPasteTarget() async throws {
-        let originalGrace = DictationCoordinator.maximumTailGrace
-        let originalPoll = DictationCoordinator.tailPollInterval
-        DictationCoordinator.maximumTailGrace = .milliseconds(250)
-        DictationCoordinator.tailPollInterval = .milliseconds(15)
-        defer {
-            DictationCoordinator.maximumTailGrace = originalGrace
-            DictationCoordinator.tailPollInterval = originalPoll
-        }
-
         let recorder = FakeRecorder()
         recorder.duration = 1.0
         recorder.normalizedLevel = 0.75
@@ -149,6 +133,8 @@ struct CoordinatorReliabilityTests {
             },
             usesInjectedEngine: true
         )
+        coordinator.maximumTailGrace = .milliseconds(250)
+        coordinator.tailPollInterval = .milliseconds(15)
         await coordinator.reloadModel()
 
         coordinator.handleHotkeyEdge(.down(at: 0))
