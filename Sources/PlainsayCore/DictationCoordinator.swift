@@ -53,11 +53,11 @@ public final class DictationCoordinator {
     private var correctionCompletion: ((Result<String, Error>) -> Void)?
     private var correctionGeneration = 0
     /// Survives the short HUD error so the menu remains a recovery surface.
-    public private(set) var lastErrorMessage: String?
+    public internal(set) var lastErrorMessage: String?
     /// Non-nil when the hotkey event tap could not be created even though
     /// Accessibility and Input Monitoring are both granted (for example, macOS
     /// requires a process restart for a newly flipped grant to take effect).
-    public private(set) var hotkeyErrorMessage: String?
+    public internal(set) var hotkeyErrorMessage: String?
     /// In hybrid mode this changes after a quick release latches recording.
     public var recordingStyle: HotkeyRecordingStyle? {
         guard phase == .recording else { return nil }
@@ -67,7 +67,7 @@ public final class DictationCoordinator {
     /// Every dictation, written down before insertion is attempted.
     public let history: TranscriptHistory
     /// Captured audio, staged on disk until transcription completes.
-    private let pendingAudio: PendingAudioStore
+    let pendingAudio: PendingAudioStore
     /// Subscription and credential client for the hosted plan.
     public let cloud: PlainsayCloudClient
 
@@ -78,7 +78,7 @@ public final class DictationCoordinator {
     let outputMute: any SystemOutputMuting
     var muteTask: Task<Void, Never>?
     private let inserter: any TextInserting
-    private var engine: (any TranscriptionEngine)?
+    var engine: (any TranscriptionEngine)?
     /// Recording, transcription, and crash recovery all retain the current
     /// engine. A model change waits until every such use has finished.
     private var activeEngineWork = 0
@@ -96,10 +96,10 @@ public final class DictationCoordinator {
     private var modelReloadTask: Task<Void, Never>?
     /// Prevents model lifecycle success from dismissing an unrelated,
     /// persistent microphone, hotkey, or transcription error.
-    private var lastErrorCameFromModelLoad = false
+    var lastErrorCameFromModelLoad = false
     /// Distinguishes a hotkey-tap startup error so starting the tap later
     /// clears only the error it created.
-    private var lastErrorCameFromHotkey = false
+    var lastErrorCameFromHotkey = false
     /// Injectable hook for unit-testing hotkey startup without touching CoreGraphics.
     var startHotkeysOverride: (@MainActor () throws -> Void)?
     /// Invalidates progress and completion from superseded model loads.
@@ -108,7 +108,7 @@ public final class DictationCoordinator {
     /// slot in production and can be overridden in parallel unit tests.
     var setCloudSessionToken: @MainActor (String?) -> Void = { ProviderFactory.cloudSessionToken = $0 }
     private let makeEngine: @MainActor (OnDeviceModel, String?, @escaping @Sendable (SpeechModelLoadState) -> Void) -> any TranscriptionEngine
-    private let makeCleaner: @MainActor (PlainsaySettings) -> any TextCleaning
+    let makeCleaner: @MainActor (PlainsaySettings) -> any TextCleaning
     /// Injectable so phase timing stays deterministic in lifecycle tests.
     private let modelLoadNow: @MainActor @Sendable () -> Date
     /// Keeps the real macOS authorization gate in production while allowing
@@ -118,7 +118,7 @@ public final class DictationCoordinator {
     private let usesInjectedEngine: Bool
     private let injectedSource: TranscriptionSource
 
-    private let hotkeys: HotkeyMonitor
+    let hotkeys: HotkeyMonitor
     public var onVoiceEdit: (() -> Void)? {
         didSet { hotkeys.onVoiceEdit = onVoiceEdit }
     }
@@ -257,112 +257,6 @@ public final class DictationCoordinator {
     /// Assistant, Settings, and the menu bar already show them directly. A tap
     /// failure *after* both permissions are granted is recorded in
     /// `hotkeyErrorMessage` so the user knows to restart Plainsay.
-    @discardableResult
-    public func ensureHotkeysStarted(
-        accessibilityGranted: Bool = Permission.accessibility.isGranted,
-        inputMonitoringGranted: Bool = Permission.inputMonitoring.isGranted
-    ) -> Bool {
-        if hotkeys.isRunning {
-            clearHotkeyError()
-            return true
-        }
-        do {
-            if let startHotkeysOverride {
-                try startHotkeysOverride()
-            } else {
-                try hotkeys.start()
-            }
-            clearHotkeyError()
-            return true
-        } catch {
-            guard accessibilityGranted && inputMonitoringGranted else {
-                Log.pipeline.info("hotkey monitor deferred until Accessibility and Input Monitoring are granted")
-                clearHotkeyError()
-                return false
-            }
-            Log.pipeline.error("hotkey monitor failed to start: \(error.localizedDescription, privacy: .public)")
-            hotkeyErrorMessage = error.localizedDescription
-            lastErrorMessage = error.localizedDescription
-            lastErrorCameFromModelLoad = false
-            lastErrorCameFromHotkey = true
-            return false
-        }
-    }
-
-    private func clearHotkeyError() {
-        hotkeyErrorMessage = nil
-        guard lastErrorCameFromHotkey else { return }
-        lastErrorMessage = nil
-        lastErrorCameFromHotkey = false
-    }
-
-    /// Cancels any in-progress capture before the Mac sleeps so the recorder
-    /// is never stranded across sleep and system output is unmuted promptly.
-    public func handleSystemWillSleep() {
-        guard phase == .recording else { return }
-        Log.pipeline.info("system going to sleep mid-recording — cancelling dictation")
-        _ = cancelDictation()
-    }
-
-    /// Transcribes audio that a previous run captured but never processed.
-    ///
-    /// Deliberately does not paste: by now the focus is somewhere else entirely,
-    /// and a surprise paste minutes later is worse than none. The text lands in
-    /// history, where it can be copied.
-    func recoverInterruptedAudio() async {
-        let pending = pendingAudio.recoverable()
-        guard !pending.isEmpty,
-              case .ready = modelState,
-              let engine
-        else { return }
-        beginEngineWork()
-        defer { finishEngineWork() }
-        Log.pipeline.info("recovering \(pending.count, privacy: .public) interrupted recording(s)")
-
-        for url in pending {
-            guard let samples = pendingAudio.load(url), !samples.isEmpty else {
-                pendingAudio.discard(url)
-                continue
-            }
-            let duration = Double(samples.count) / whisperSampleRate
-            guard duration >= Self.minimumDuration else {
-                pendingAudio.discard(url)
-                continue
-            }
-
-            let raw: String
-            do {
-                raw = try await engine.transcribe(
-                    samples: samples,
-                    prompt: settings.dictionary.asrPrompt()
-                )
-            } catch {
-                // Keep recoverable audio on disk if the model is unavailable or
-                // transiently fails. Deleting it here would turn a load race
-                // into permanent dictation loss.
-                Log.pipeline.error("recovery transcription failed; keeping audio: \(error.localizedDescription, privacy: .public)")
-                continue
-            }
-            guard !raw.isEmpty else {
-                pendingAudio.discard(url)
-                continue
-            }
-
-            // Recovered audio has no target app — the window it was aimed at is
-            // long gone — so there is nothing to detect email shape from.
-            let corrected = settings.dictionary.applyCorrections(to: raw)
-            let polished = (try? await makeCleaner(settings)
-                .clean(corrected, dictionary: settings.dictionary, style: .plain)) ?? corrected
-            let cleaned = finalizeDictationText(polished, rules: settings.replacementRules)
-            history.add(TranscriptRecord(
-                text: cleaned, rawText: corrected, outcome: .recovered,
-                durationSeconds: duration, targetApp: nil
-            ))
-            pendingAudio.discard(url)
-            Log.pipeline.info("recovered \(cleaned.count, privacy: .public) chars from an interrupted recording")
-        }
-    }
-
     public func stop() {
         correctionGeneration += 1
         finishCorrection(.failure(DictationCorrectionError.cancelled))
@@ -1022,11 +916,11 @@ public final class DictationCoordinator {
         }
     }
 
-    private func beginEngineWork() {
+    func beginEngineWork() {
         activeEngineWork += 1
     }
 
-    private func finishEngineWork() {
+    func finishEngineWork() {
         guard activeEngineWork > 0 else { return }
         activeEngineWork -= 1
         guard activeEngineWork == 0 else { return }
