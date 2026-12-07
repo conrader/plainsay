@@ -106,9 +106,10 @@ public struct VoiceEditDiff: Sendable {
         after = b.enumerated().map { Part(text: $0.element, changed: inserted.contains($0.offset)) }
     }
 
-    private static func tokens(_ text: String) -> [String] {
-        let expression = try! NSRegularExpression(pattern: #"\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]"#)
+    private static let tokenRegex = try! NSRegularExpression(pattern: #"\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]"#)
+
+    static func tokens(_ text: String) -> [String] {
         let ns = text as NSString
-        return expression.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
+        return tokenRegex.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
     }
 }
