@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multilingual &amp; Bilingual Mac Dictation on Apple Silicon — Plainsay</title>
-<meta name="description" content="Dictate across English, Polish, German, Spanish, French, Japanese, and more on Apple Silicon Macs with Plainsay. Local Parakeet and Whisper models, wrong-language retry, FLEURS PL+EN benchmarks, 13 UI languages, and optional Auto-translate.">
+<meta name="description" content="Local multilingual Mac dictation on Apple silicon with Parakeet and Whisper, wrong-language retry, FLEURS PL+EN benchmarks, and optional Auto-translate.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Plainsay">
 <meta property="og:title" content="Multilingual &amp; Bilingual Mac Dictation on Apple Silicon — Plainsay">
-<meta property="og:description" content="Local multilingual Mac dictation on Apple Silicon with NVIDIA Parakeet TDT 0.6B v3 and Whisper, wrong-language guard, published FLEURS PL+EN benchmarks, and optional Auto-translate.">
+<meta property="og:description" content="Local multilingual Mac dictation on Apple silicon with Parakeet and Whisper, wrong-language retry, FLEURS PL+EN benchmarks, and optional Auto-translate.">
 <meta property="og:url" content="https://plainsay.app/multilingual-mac-dictation/">
 <meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multilingual &amp; Bilingual Mac Dictation on Apple Silicon — Plainsay">
+<meta name="twitter:description" content="Local multilingual Mac dictation on Apple silicon with Parakeet and Whisper, wrong-language retry, FLEURS PL+EN benchmarks, and optional Auto-translate.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/multilingual-mac-dictation/">
 <style>
@@ -94,7 +97,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Multilingual & Bilingual Mac Dictation on Apple Silicon", "description": "Dictate across English, Polish, German, Spanish, French, Japanese, and more on Apple Silicon Macs with Plainsay. Local Parakeet and Whisper models, wrong-language retry, FLEURS PL+EN benchmarks, 13 UI languages, and optional Auto-translate.", "url": "https://plainsay.app/multilingual-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Multilingual & Bilingual Mac Dictation on Apple Silicon", "description": "Local multilingual Mac dictation on Apple silicon with Parakeet and Whisper, wrong-language retry, FLEURS PL+EN benchmarks, and optional Auto-translate.", "url": "https://plainsay.app/multilingual-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/multilingual-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}</script>
 </head>
 <body>
 <div class="page">
@@ -248,7 +251,7 @@
 
     <section>
       <h2 class="kicker">Related guides</h2>
-      <p><a href="/offline-mac-dictation/">Offline Mac dictation</a> — Whisper vs. Parakeet download sizes, digest verification, and local setup. <a href="/free-mac-dictation/">Free Mac dictation</a> — zero-account local dictation compared with Apple Dictation and paid apps. <a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/changelog/0.2.39/">Plainsay 0.2.39 changelog</a> — app profiles, private next dictation, and remembered corrections. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside nine alternatives.</p>
+      <p><a href="/offline-mac-dictation/">Offline Mac dictation</a> — Whisper vs. Parakeet download sizes, digest verification, and local setup. <a href="/free-mac-dictation/">Free Mac dictation</a> — zero-account local dictation compared with Apple Dictation and paid apps. <a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/changelog/0.2.39/">Plainsay 0.2.39 changelog</a> — app profiles, private next dictation, and remembered corrections. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside eleven alternatives.</p>
     </section>
 
     <div class="final">
