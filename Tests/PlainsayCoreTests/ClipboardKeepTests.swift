@@ -41,6 +41,8 @@ struct ClipboardKeepTests {
     func settingStillWins() {
         #expect(!PasteboardTextInserter.restoresPreviousClipboard(certainty: .confirmed, keepOnClipboard: true))
         #expect(!PasteboardTextInserter.restoresPreviousClipboard(certainty: .unconfirmed, keepOnClipboard: true))
+        #expect(!PasteboardTextInserter.restoresPreviousClipboard(certainty: .none, keepOnClipboard: false))
+        #expect(!PasteboardTextInserter.restoresPreviousClipboard(certainty: .none, keepOnClipboard: true))
     }
 
     @Test("The decision log says whether the dictation was kept on the clipboard")

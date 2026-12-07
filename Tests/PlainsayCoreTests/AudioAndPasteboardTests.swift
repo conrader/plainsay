@@ -300,6 +300,234 @@ struct PasteboardSnapshotTests {
     }
 }
 
+@Suite("Pasteboard text inserter")
+@MainActor
+struct PasteboardTextInserterTests {
+    private func makePasteboard() -> NSPasteboard {
+        NSPasteboard(name: NSPasteboard.Name("com.plainsay.tests.\(UUID().uuidString)"))
+    }
+
+    @Test("Confirmed paste with restore evaluates certainty first, captures snapshot, waits, and restores")
+    func confirmedPasteCapturesAndRestores() async {
+        let pasteboard = makePasteboard()
+        pasteboard.clearContents()
+        pasteboard.setString("original clipboard", forType: .string)
+
+        let pasteDelay: Duration = .milliseconds(20)
+        let restoreDelay: Duration = .milliseconds(600)
+        let inserter = PasteboardTextInserter(pasteDelay: pasteDelay, restoreDelay: restoreDelay)
+
+        var events: [String] = []
+        var sleeps: [Duration] = []
+        var capturedCount = 0
+        var pasteCount = 0
+
+        let outcome = await inserter.insert(
+            "dictated text",
+            keepOnClipboard: false,
+            concealed: false,
+            pasteboard: pasteboard,
+            isTrusted: { true },
+            certaintyProbe: {
+                events.append("certainty")
+                return .confirmed
+            },
+            captureSnapshot: { pb in
+                events.append("capture")
+                capturedCount += 1
+                return PasteboardSnapshot.capture(from: pb)
+            },
+            sendPaste: {
+                events.append("paste")
+                pasteCount += 1
+            },
+            sleep: { duration in
+                sleeps.append(duration)
+                events.append("sleep")
+            }
+        )
+
+        #expect(outcome == .inserted)
+        #expect(capturedCount == 1)
+        #expect(pasteCount == 1)
+        #expect(sleeps == [pasteDelay, restoreDelay])
+        #expect(events == ["certainty", "capture", "sleep", "paste", "sleep"])
+        #expect(pasteboard.string(forType: .string) == "original clipboard")
+    }
+
+    @Test("Confirmed paste skips restoring if the pasteboard changed during restoreDelay")
+    func confirmedPasteDoesNotClobberConcurrentCopy() async {
+        let pasteboard = makePasteboard()
+        pasteboard.clearContents()
+        pasteboard.setString("original clipboard", forType: .string)
+
+        let pasteDelay: Duration = .milliseconds(20)
+        let restoreDelay: Duration = .milliseconds(600)
+        let inserter = PasteboardTextInserter(pasteDelay: pasteDelay, restoreDelay: restoreDelay)
+
+        var sleeps: [Duration] = []
+        let outcome = await inserter.insert(
+            "dictated text",
+            keepOnClipboard: false,
+            concealed: false,
+            pasteboard: pasteboard,
+            isTrusted: { true },
+            certaintyProbe: { .confirmed },
+            captureSnapshot: { PasteboardSnapshot.capture(from: $0) },
+            sendPaste: {},
+            sleep: { duration in
+                sleeps.append(duration)
+                if duration == restoreDelay {
+                    pasteboard.clearContents()
+                    pasteboard.setString("copied meanwhile", forType: .string)
+                }
+            }
+        )
+
+        #expect(outcome == .inserted)
+        #expect(sleeps == [pasteDelay, restoreDelay])
+        #expect(pasteboard.string(forType: .string) == "copied meanwhile")
+    }
+
+    @Test("keepOnClipboard skips snapshot capture and restoreDelay")
+    func keepOnClipboardSkipsSnapshotAndRestoreDelay() async {
+        let pasteboard = makePasteboard()
+        pasteboard.clearContents()
+        pasteboard.setString("original clipboard", forType: .string)
+
+        let pasteDelay: Duration = .milliseconds(20)
+        let restoreDelay: Duration = .milliseconds(600)
+        let inserter = PasteboardTextInserter(pasteDelay: pasteDelay, restoreDelay: restoreDelay)
+
+        var capturedCount = 0
+        var pasteCount = 0
+        var sleeps: [Duration] = []
+
+        let outcome = await inserter.insert(
+            "dictated text",
+            keepOnClipboard: true,
+            concealed: false,
+            pasteboard: pasteboard,
+            isTrusted: { true },
+            certaintyProbe: { .confirmed },
+            captureSnapshot: { pb in
+                capturedCount += 1
+                return PasteboardSnapshot.capture(from: pb)
+            },
+            sendPaste: { pasteCount += 1 },
+            sleep: { sleeps.append($0) }
+        )
+
+        #expect(outcome == .inserted)
+        #expect(capturedCount == 0)
+        #expect(pasteCount == 1)
+        #expect(sleeps == [pasteDelay])
+        #expect(pasteboard.string(forType: .string) == "dictated text")
+    }
+
+    @Test("Unconfirmed paste skips snapshot capture and restoreDelay and leaves dictation on clipboard")
+    func unconfirmedPasteSkipsSnapshotAndRestoreDelay() async {
+        let pasteboard = makePasteboard()
+        pasteboard.clearContents()
+        pasteboard.setString("original clipboard", forType: .string)
+
+        let pasteDelay: Duration = .milliseconds(20)
+        let restoreDelay: Duration = .milliseconds(600)
+        let inserter = PasteboardTextInserter(pasteDelay: pasteDelay, restoreDelay: restoreDelay)
+
+        var capturedCount = 0
+        var pasteCount = 0
+        var sleeps: [Duration] = []
+
+        let outcome = await inserter.insert(
+            "dictated text",
+            keepOnClipboard: false,
+            concealed: false,
+            pasteboard: pasteboard,
+            isTrusted: { true },
+            certaintyProbe: { .unconfirmed },
+            captureSnapshot: { pb in
+                capturedCount += 1
+                return PasteboardSnapshot.capture(from: pb)
+            },
+            sendPaste: { pasteCount += 1 },
+            sleep: { sleeps.append($0) }
+        )
+
+        #expect(outcome == .insertedUnconfirmed)
+        #expect(capturedCount == 0)
+        #expect(pasteCount == 1)
+        #expect(sleeps == [pasteDelay])
+        #expect(pasteboard.string(forType: .string) == "dictated text")
+    }
+
+    @Test("No focused element or missing Accessibility skips snapshot, paste, and sleeps while writing concealed text")
+    func noFocusedElementSkipsSnapshotAndSleeps() async {
+        let pasteboard = makePasteboard()
+        pasteboard.clearContents()
+        pasteboard.setString("original clipboard", forType: .string)
+
+        let inserter = PasteboardTextInserter(pasteDelay: .milliseconds(20), restoreDelay: .milliseconds(600))
+
+        var probeCount = 0
+        var capturedCount = 0
+        var pasteCount = 0
+        var sleeps: [Duration] = []
+
+        let untrustedOutcome = await inserter.insert(
+            "private dictation",
+            keepOnClipboard: false,
+            concealed: true,
+            pasteboard: pasteboard,
+            isTrusted: { false },
+            certaintyProbe: {
+                probeCount += 1
+                return .confirmed
+            },
+            captureSnapshot: { pb in
+                capturedCount += 1
+                return PasteboardSnapshot.capture(from: pb)
+            },
+            sendPaste: { pasteCount += 1 },
+            sleep: { sleeps.append($0) }
+        )
+
+        #expect(untrustedOutcome == .noFocusedElement)
+        #expect(probeCount == 0)
+        #expect(capturedCount == 0)
+        #expect(pasteCount == 0)
+        #expect(sleeps.isEmpty)
+        #expect(pasteboard.string(forType: .string) == "private dictation")
+        #expect(pasteboard.types?.contains(ConcealedPasteboard.concealedType) == true)
+        #expect(pasteboard.types?.contains(ConcealedPasteboard.transientType) == true)
+
+        let noneOutcome = await inserter.insert(
+            "plain dictation",
+            keepOnClipboard: false,
+            concealed: false,
+            pasteboard: pasteboard,
+            isTrusted: { true },
+            certaintyProbe: {
+                probeCount += 1
+                return .none
+            },
+            captureSnapshot: { pb in
+                capturedCount += 1
+                return PasteboardSnapshot.capture(from: pb)
+            },
+            sendPaste: { pasteCount += 1 },
+            sleep: { sleeps.append($0) }
+        )
+
+        #expect(noneOutcome == .noFocusedElement)
+        #expect(probeCount == 1)
+        #expect(capturedCount == 0)
+        #expect(pasteCount == 0)
+        #expect(sleeps.isEmpty)
+        #expect(pasteboard.string(forType: .string) == "plain dictation")
+    }
+}
+
 @Suite("Capture shortfall")
 struct CaptureShortfallTests {
     /// Ending on a tap-buffer boundary always loses a sliver. That is normal

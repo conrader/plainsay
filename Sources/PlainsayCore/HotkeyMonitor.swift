@@ -29,17 +29,22 @@ public final class HotkeyMonitor {
             // A binding swap mid-press would otherwise strand us mid-recording.
             if isDown { emit(.up(at: ProcessInfo.processInfo.systemUptime)) }
             isDown = false
-            restartIfRunning()
         }
     }
 
     /// Called on the main actor for every press and release of the bound key.
     public var onEdge: ((HotkeyEdge) -> Void)?
     /// The chord that toggles translation, or nil to watch for none.
-    public var translationHotkey: TranslationHotkey? = .controlOptionCommandT
+    public var translationHotkey: TranslationHotkey? = .controlOptionCommandT {
+        didSet {
+            guard translationHotkey != oldValue else { return }
+            consumesTranslationSequence = false
+        }
+    }
     /// Called on key-down of `translationHotkey`. The event is consumed, so
     /// nothing is typed into whatever is in front.
     public var onTranslationToggle: (() -> Void)?
+    private var consumesTranslationSequence = false
     public var onVoiceEdit: (() -> Void)?
     private var consumesVoiceEditSequence = false
     public var onCorrectLastDictation: (() -> Void)?
@@ -115,31 +120,33 @@ public final class HotkeyMonitor {
     }
 
     public func stop() {
-        guard isRunning else { return }
-        if let tap {
-            CGEvent.tapEnable(tap: tap, enable: false)
+        if isRunning {
+            if let tap {
+                CGEvent.tapEnable(tap: tap, enable: false)
+            }
+            if let runLoopSource {
+                CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+            }
+            tap = nil
+            runLoopSource = nil
+            isRunning = false
         }
-        if let runLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
-        }
-        tap = nil
-        runLoopSource = nil
         isDown = false
         consumesEscapeSequence = false
+        consumesTranslationSequence = false
         consumesVoiceEditSequence = false
         consumesCorrectionSequence = false
-        isRunning = false
-    }
-
-    private func restartIfRunning() {
-        guard isRunning else { return }
-        stop()
-        try? start()
     }
 
     /// Re-arms the tap after the system disables it (which it does if our main
     /// thread ever blocks long enough to time out).
     fileprivate func reenable() {
+        // Clear any in-flight chord consumption flags in case the matching key-up
+        // arrived while the tap was disabled, so a later plain press is never swallowed.
+        consumesEscapeSequence = false
+        consumesTranslationSequence = false
+        consumesVoiceEditSequence = false
+        consumesCorrectionSequence = false
         guard let tap else { return }
         CGEvent.tapEnable(tap: tap, enable: true)
     }
@@ -191,14 +198,23 @@ public final class HotkeyMonitor {
             }
         }
 
-        // Checked before the dictation binding, and only on key-down: a chord
-        // is a discrete command, not something with a meaningful press
-        // duration. Consumed, so the "t" never reaches the foreground app.
-        if type == .keyDown, !isAutorepeat,
-           let translationHotkey, keyCode == translationHotkey.keyCode,
-           translationHotkey.matches(flags: flags) {
-            onTranslationToggle?()
-            return true
+        // Checked before the dictation binding: a chord is a discrete command,
+        // not something with a meaningful press duration. Consume the whole
+        // key sequence (repeats and key-up, even if modifiers are released
+        // first) so the "t" never reaches the foreground app.
+        if let translationHotkey, keyCode == translationHotkey.keyCode {
+            if type == .keyUp, consumesTranslationSequence {
+                consumesTranslationSequence = false
+                return true
+            }
+            if type == .keyDown, consumesTranslationSequence {
+                return true
+            }
+            if type == .keyDown, !isAutorepeat, translationHotkey.matches(flags: flags) {
+                consumesTranslationSequence = true
+                Task { @MainActor [weak self] in self?.onTranslationToggle?() }
+                return true
+            }
         }
 
         guard keyCode == binding.keyCode else { return false }

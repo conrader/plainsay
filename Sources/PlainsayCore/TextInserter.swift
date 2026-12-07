@@ -144,19 +144,49 @@ public struct PasteboardTextInserter: TextInserting {
 
     @MainActor
     public func insert(_ text: String, keepOnClipboard: Bool, concealed: Bool) async -> TextInsertionOutcome {
+        await insert(
+            text,
+            keepOnClipboard: keepOnClipboard,
+            concealed: concealed,
+            pasteboard: .general,
+            isTrusted: { AXIsProcessTrusted() },
+            certaintyProbe: { Self.pasteTargetCertainty() },
+            captureSnapshot: { PasteboardSnapshot.capture(from: $0) },
+            sendPaste: { Self.sendCommandV() },
+            sleep: { try? await Task.sleep(for: $0) }
+        )
+    }
+
+    @MainActor
+    func insert(
+        _ text: String,
+        keepOnClipboard: Bool,
+        concealed: Bool,
+        pasteboard: NSPasteboard,
+        isTrusted: @MainActor () -> Bool,
+        certaintyProbe: @MainActor () -> PasteTargetCertainty,
+        captureSnapshot: @MainActor (NSPasteboard) -> PasteboardSnapshot,
+        sendPaste: @MainActor () -> Void,
+        sleep: @MainActor (Duration) async -> Void
+    ) async -> TextInsertionOutcome {
         guard !text.isEmpty else { return .inserted }
 
         // Without Accessibility, `CGEvent.post` is silently dropped: the
         // pasteboard gets the text, no ⌘V ever arrives, and we then restore the
         // old clipboard over it. That is exactly how a dictation disappears
         // without a trace, so it is worth its own log line.
-        let trusted = AXIsProcessTrusted()
+        let trusted = isTrusted()
         if !trusted {
             Log.insertion.error("Accessibility not granted — ⌘V will be dropped and the text will be lost")
         }
 
-        let pasteboard = NSPasteboard.general
-        let snapshot = PasteboardSnapshot.capture(from: pasteboard)
+        // Determine whether we will restore the previous clipboard before
+        // snapshotting it: deep-copying large screenshots or files from
+        // NSPasteboard is wasted work when the dictation is meant to stay on
+        // the clipboard (.none, .unconfirmed, or keepOnClipboard).
+        let certainty = trusted ? certaintyProbe() : .none
+        let shouldRestore = Self.restoresPreviousClipboard(certainty: certainty, keepOnClipboard: keepOnClipboard)
+        let snapshot = shouldRestore ? captureSnapshot(pasteboard) : nil
 
         ConcealedPasteboard.write(text, to: pasteboard, concealed: concealed)
         // `changeCount` increments on every write to the pasteboard, ours
@@ -170,7 +200,6 @@ public struct PasteboardTextInserter: TextInserting {
         // the pasteboard write above already keeps the dictation safe either
         // way, so leave it there instead of restoring the old clipboard over
         // it — that restore is exactly how a dictation used to vanish.
-        let certainty = trusted ? Self.pasteTargetCertainty() : .none
         guard certainty != .none else {
             Log.insertion.info(
                 "no focused element — left \(text.count, privacy: .public) chars on the clipboard"
@@ -178,18 +207,19 @@ public struct PasteboardTextInserter: TextInserting {
             return .noFocusedElement
         }
 
-        try? await Task.sleep(for: pasteDelay)
-        Self.sendCommandV()
+        await sleep(pasteDelay)
+        sendPaste()
 
-        try? await Task.sleep(for: restoreDelay)
-        // Restoring unconditionally here used to silently clobber anything
-        // copied during that wait — dictate something, copy something else
-        // right after, and the second copy would vanish back to whatever was
-        // on the clipboard before the dictation. Only restore if nothing else
-        // touched the pasteboard since our own write.
-        if Self.restoresPreviousClipboard(certainty: certainty, keepOnClipboard: keepOnClipboard),
-           pasteboard.changeCount == changeCountAfterOurWrite {
-            snapshot.restore(to: pasteboard)
+        if shouldRestore, let snapshot {
+            await sleep(restoreDelay)
+            // Restoring unconditionally here used to silently clobber anything
+            // copied during that wait — dictate something, copy something else
+            // right after, and the second copy would vanish back to whatever was
+            // on the clipboard before the dictation. Only restore if nothing else
+            // touched the pasteboard since our own write.
+            if pasteboard.changeCount == changeCountAfterOurWrite {
+                snapshot.restore(to: pasteboard)
+            }
         }
 
         Log.insertion.info(

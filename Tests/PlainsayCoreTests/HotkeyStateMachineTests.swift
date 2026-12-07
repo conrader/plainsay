@@ -125,4 +125,85 @@ struct HotkeyMonitorTests {
         #expect(!monitor.handle(type: .keyUp, keyCode: monitor.binding.keyCode, flags: 0, isAutorepeat: false))
         #expect(edges.count == 2)
     }
+
+    @Test("Translation hotkey consumes keyDown, autorepeat, and keyUp and dispatches asynchronously once")
+    func translationHotkeyConsumesWholeSequence() async {
+        let monitor = HotkeyMonitor()
+        var toggleCount = 0
+        monitor.onTranslationToggle = { toggleCount += 1 }
+        let chord = TranslationHotkey.controlOptionCommandT
+        let flags = chord.requiredFlags.rawValue
+
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: flags, isAutorepeat: false))
+        // Dispatched asynchronously via Task so it never blocks the CGEventTap callback.
+        #expect(toggleCount == 0)
+        // Autorepeat and keyUp (even after modifiers are released) must also be consumed.
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: flags, isAutorepeat: true))
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: 0, isAutorepeat: true))
+        #expect(monitor.handle(type: .keyUp, keyCode: chord.keyCode, flags: 0, isAutorepeat: false))
+
+        // After keyUp, plain 't' passes through normally.
+        #expect(!monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: 0, isAutorepeat: false))
+        #expect(!monitor.handle(type: .keyUp, keyCode: chord.keyCode, flags: 0, isAutorepeat: false))
+
+        for _ in 0..<10 where toggleCount == 0 { await Task.yield() }
+        #expect(toggleCount == 1)
+    }
+
+    @Test("stop() resets an in-flight translation hotkey sequence")
+    func translationHotkeyResetsOnStop() {
+        let monitor = HotkeyMonitor()
+        let chord = TranslationHotkey.controlOptionCommandT
+        let flags = chord.requiredFlags.rawValue
+
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: flags, isAutorepeat: false))
+        monitor.stop()
+
+        #expect(!monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: 0, isAutorepeat: true))
+        #expect(!monitor.handle(type: .keyUp, keyCode: chord.keyCode, flags: 0, isAutorepeat: false))
+    }
+
+    @Test("Changing translationHotkey resets an in-flight sequence")
+    func translationHotkeyResetsOnChordChange() {
+        let monitor = HotkeyMonitor()
+        let chord = TranslationHotkey.controlOptionCommandT
+        let flags = chord.requiredFlags.rawValue
+
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: flags, isAutorepeat: false))
+        // Assigning the same chord does not clear the in-flight sequence.
+        monitor.translationHotkey = chord
+        #expect(monitor.handle(type: .keyDown, keyCode: chord.keyCode, flags: 0, isAutorepeat: true))
+
+        // Changing to a different chord resets the sequence.
+        monitor.translationHotkey = TranslationHotkey(keyCode: 16, requiredFlags: chord.requiredFlags)
+        monitor.translationHotkey = chord
+        #expect(!monitor.handle(type: .keyUp, keyCode: chord.keyCode, flags: 0, isAutorepeat: false))
+    }
+
+    @Test("Swapping binding while pressed emits up and continues handling the new binding")
+    func bindingSwapWhileDownEmitsUpAndHandlesNewBinding() {
+        let monitor = HotkeyMonitor(binding: .f13Key)
+        var edges: [HotkeyEdge] = []
+        monitor.onEdge = { edges.append($0) }
+
+        #expect(!monitor.handle(type: .keyDown, keyCode: HotkeyBinding.f13Key.keyCode, flags: 0, isAutorepeat: false))
+        #expect(edges.count == 1)
+        if case .down = edges[0] { } else { Issue.record("Expected initial .down edge") }
+
+        monitor.binding = .rightOptionKey
+        #expect(edges.count == 2)
+        if case .up = edges[1] { } else { Issue.record("Expected synthetic .up edge on binding swap") }
+
+        // Stray release of the old binding is ignored.
+        #expect(!monitor.handle(type: .keyUp, keyCode: HotkeyBinding.f13Key.keyCode, flags: 0, isAutorepeat: false))
+        #expect(edges.count == 2)
+
+        // Subsequent presses and releases of the new binding work normally.
+        let rightOptionMask = HotkeyBinding.rightOptionKey.modifierMask ?? 0
+        #expect(!monitor.handle(type: .flagsChanged, keyCode: HotkeyBinding.rightOptionKey.keyCode, flags: rightOptionMask, isAutorepeat: false))
+        #expect(!monitor.handle(type: .flagsChanged, keyCode: HotkeyBinding.rightOptionKey.keyCode, flags: 0, isAutorepeat: false))
+        #expect(edges.count == 4)
+        if case .down = edges[2] { } else { Issue.record("Expected .down for new binding") }
+        if case .up = edges[3] { } else { Issue.record("Expected .up for new binding") }
+    }
 }
