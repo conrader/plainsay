@@ -19,8 +19,13 @@ export PATH="$PATH:/usr/libexec" # macOS PlistBuddy
 cd -P "$(dirname "$0")/.."
 
 VERSION="${1:?usage: release.sh <version> [notes] [--prepare-only]}"
-NOTES="${2:-}"
-MODE="${3:-}"
+if [ "$#" -eq 2 ] && [ "$2" = --prepare-only ]; then
+	NOTES=""
+	MODE="--prepare-only"
+else
+	NOTES="${2:-}"
+	MODE="${3:-}"
+fi
 [[ "$#" -le 3 && ( -z "$MODE" || "$MODE" = --prepare-only ) ]] || {
 	echo "usage: release.sh <version> [notes] [--prepare-only]" >&2
 	exit 2
@@ -54,12 +59,14 @@ source Scripts/release-state.sh
 release_state_init
 DMG_STAGING=""
 DMG_MOUNT=""
+DMG_RW=""
 REMOTE_STAGE=""
 TAP_DIR=""
 cleanup() {
 	local result=$?
 	trap - EXIT
 	if [ -n "$DMG_MOUNT" ]; then detach_dmg "$DMG_MOUNT" || true; fi
+	if [ -n "$DMG_RW" ]; then rm -f "$DMG_RW" || true; fi
 	if [ -n "$DMG_STAGING" ]; then rm -rf "$DMG_STAGING" || true; fi
 	if [ -e "$PENDING" ]; then
 		if [ -n "$TAP_DIR" ] && [ -z "$NIGHTLY_SOURCE" ]; then
@@ -402,6 +409,7 @@ else
 
 	hdiutil convert "$DMG_RW" -format UDZO -ov -o "$DMG" >/dev/null
 	rm -f "$DMG_RW"
+	DMG_RW=""
 fi
 rm -rf "$DMG_STAGING"
 DMG_STAGING=""
@@ -418,6 +426,8 @@ xcrun stapler validate "$DMG" >/dev/null
 Scripts/release-timeout.pl 120 'DMG Gatekeeper assessment' spctl -a -vvv -t open --context context:primary-signature "$DMG"
 
 PUBDATE=$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")
+CDATA_NOTES="${NOTES:-<p>Bug fixes and improvements.</p>}"
+CDATA_NOTES="${CDATA_NOTES//]]>/]]]]><![CDATA[>}"
 
 cat > "$DIST/appcast.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
@@ -433,7 +443,7 @@ cat > "$DIST/appcast.xml" <<XML
       <sparkle:version>$BUILD</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$MIN_SYSTEM_VERSION</sparkle:minimumSystemVersion>
-      <description><![CDATA[${NOTES:-<p>Bug fixes and improvements.</p>}]]></description>
+      <description><![CDATA[$CDATA_NOTES]]></description>
       <enclosure
         url="$FEED_URL/releases/Plainsay-$VERSION.zip"
         length="$LENGTH"
