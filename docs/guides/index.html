@@ -34,7 +34,7 @@
   <h1>Mac dictation guides</h1>
   <p class="intro">Practical guides and engineering notes for free, MIT-licensed dictation on Apple silicon Macs (macOS 14+). Run WhisperKit or NVIDIA Parakeet locally with no account, or add optional Cloud (US$4/month or US$40/year, VAT included).</p>
   <div class="actions"><a class="button" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download free for Mac <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/conrader/plainsay">View source code ↗</a></div>
-  <div class="brew-install" role="group" aria-label="Install with Homebrew"><code id="brew-command">brew install --cask conrader/plainsay/plainsay</code><button type="button" class="brew-copy" data-guides-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button><span class="sr-only" aria-live="polite" data-copy-status></span></div>
+  <div class="brew-install" role="group" aria-label="Install with Homebrew"><code id="brew-command">brew install --cask conrader/plainsay/plainsay</code><button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button><span class="sr-only" aria-live="polite" data-copy-status></span></div>
   <p class="fine">Updated December 7, 2026 · Published by the Plainsay team · v0.2.39</p>
 </header>
 
@@ -83,60 +83,5 @@
 </div>
 <script src="/assets/home.js" defer></script>
 <script src="/assets/platform-notice.js" defer></script>
-<script>
-(() => {
-  const copyText = async text => {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-    const helper = document.createElement('textarea');
-    helper.value = text;
-    helper.setAttribute('readonly', '');
-    helper.style.position = 'fixed';
-    helper.style.opacity = '0';
-    document.body.appendChild(helper);
-    helper.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(helper);
-    if (!ok) {
-      throw new Error('Copy command failed');
-    }
-  };
-  document.querySelectorAll('[data-guides-copy-target]').forEach(button => {
-    const target = document.getElementById(button.dataset.guidesCopyTarget);
-    if (!target) {
-      return;
-    }
-    const status = button.parentElement?.querySelector('[data-copy-status]');
-    let statusTimer = null;
-    let resetTimer = null;
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      try {
-        await copyText(target.textContent.trim());
-        button.textContent = 'Copied';
-        button.dataset.copied = 'true';
-        if (statusTimer) { window.clearTimeout(statusTimer); statusTimer = null; }
-        if (status) {
-          status.textContent = '';
-          statusTimer = window.setTimeout(() => { status.textContent = 'Copied Homebrew command to clipboard.'; statusTimer = null; }, 10);
-        }
-        if (resetTimer) { window.clearTimeout(resetTimer); }
-        resetTimer = window.setTimeout(() => {
-          button.textContent = 'Copy';
-          delete button.dataset.copied;
-          if (statusTimer) { window.clearTimeout(statusTimer); statusTimer = null; }
-          if (status) { status.textContent = ''; }
-          resetTimer = null;
-        }, 2000);
-      } catch {
-        if (statusTimer) { window.clearTimeout(statusTimer); statusTimer = null; }
-        if (status) { status.textContent = 'Could not copy automatically. Select the command to copy it.'; }
-      }
-    });
-  });
-})();
-</script>
 </body>
 </html>
