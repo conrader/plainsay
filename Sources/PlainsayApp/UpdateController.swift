@@ -75,11 +75,14 @@ final class UpdateController {
         canCheckObservation = updater.updater.observe(
             \.canCheckForUpdates,
             options: [.new]
-        ) { @Sendable [weak self] updater, change in
-            let newValue = change.newValue ?? updater.canCheckForUpdates
+        ) { @Sendable [weak self] _, change in
+            let observed = change.newValue
             Task { @MainActor [weak self] in
-                guard let self, self.canCheck != newValue else { return }
-                self.canCheck = newValue
+                guard let self else { return }
+                let newValue = observed ?? self.updater.updater.canCheckForUpdates
+                if self.canCheck != newValue {
+                    self.canCheck = newValue
+                }
             }
         }
     }
