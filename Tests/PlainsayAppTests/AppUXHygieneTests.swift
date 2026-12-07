@@ -178,6 +178,125 @@ struct AppUXHygieneTests {
         #expect(model.review == nil)
         #expect(activateCount == 0)
     }
+
+    @Test("APIKeyField ignores empty or whitespace-only drafts on submit so Return cannot wipe Keychain")
+    func apiKeyFieldValidatedKeyRejectsWhitespaceAndTrims() {
+        #expect(APIKeyField.validatedKey(for: "") == nil)
+        #expect(APIKeyField.validatedKey(for: "   ") == nil)
+        #expect(APIKeyField.validatedKey(for: "\t\n  \r\n") == nil)
+        #expect(APIKeyField.validatedKey(for: "  sk-test-123\n") == "sk-test-123")
+    }
+
+    @Test("Calling toggleRecording while busy or preview while capturing does not report a stale dictation")
+    @MainActor
+    func correctionBusyAndCaptureGuardsDoNotSetStaleError() async throws {
+        let (coordinator, settings) = try makeCoordinatorAndSettings()
+        let dictation = LastDictation(text: "buy apples today", target: StubReplacementTarget())
+        let model = DictationCorrectionModel(
+            dictation: dictation,
+            coordinator: coordinator,
+            settings: settings,
+            isCurrentDictation: { true }
+        )
+
+        model.busy = true
+        model.toggleRecording()
+        #expect(model.message == nil)
+        #expect(!model.ownsCapture)
+
+        model.busy = false
+        model.ownsCapture = true
+        model.instruction = "Change apples to oranges"
+        model.preview()
+        #expect(model.message == nil)
+        #expect(model.proposal == nil)
+    }
+
+    @Test("Cancelling voice enrollment during model preparation never starts the microphone")
+    @MainActor
+    func voiceEnrollmentCancelDuringPrepareNeverStartsMic() async throws {
+        let session = VoiceEnrollmentSession()
+        let prepareGate = AsyncGate()
+        var startCount = 0
+        var cancelCount = 0
+        var enrolled: [Float]?
+
+        session.record(
+            sampleSeconds: 1,
+            prepare: { await prepareGate.enterAndWait() },
+            start: { startCount += 1 },
+            sleepOneSecond: {},
+            stopAndExtract: { [0.1, 0.2] },
+            cancelEnrollment: { cancelCount += 1 },
+            onEnrolled: { enrolled = $0 }
+        )
+
+        let task = try #require(session.recordTask)
+        await prepareGate.waitUntilEntered()
+
+        // Simulate view disappearing while model download/prepare is still in flight.
+        session.cancel(isRecording: false) { cancelCount += 1 }
+        #expect(!session.isActive)
+        #expect(cancelCount == 1)
+
+        // Prepare eventually finishes on the actor after the view closed.
+        prepareGate.release()
+        await task.value
+
+        #expect(startCount == 0)
+        #expect(cancelCount == 1)
+        #expect(enrolled == nil)
+        #expect(session.errorMessage == nil)
+    }
+
+    @Test("Restarting voice enrollment while an earlier run is preparing does not cancel the new run")
+    @MainActor
+    func voiceEnrollmentRestartDoesNotLetSupersededTaskCancelNewRun() async throws {
+        let session = VoiceEnrollmentSession()
+        let firstPrepareGate = AsyncGate()
+        var prepareCalls = 0
+        var startCalls = 0
+        var cancelCalls = 0
+        var enrolled: [Float]?
+
+        session.record(
+            sampleSeconds: 1,
+            prepare: {
+                prepareCalls += 1
+                await firstPrepareGate.enterAndWait()
+            },
+            start: { startCalls += 1 },
+            sleepOneSecond: {},
+            stopAndExtract: { [1.0] },
+            cancelEnrollment: { cancelCalls += 1 },
+            onEnrolled: { enrolled = $0 }
+        )
+        let firstTask = try #require(session.recordTask)
+        await firstPrepareGate.waitUntilEntered()
+
+        // Start a second run before the first run's prepare() completes.
+        session.record(
+            sampleSeconds: 1,
+            prepare: { prepareCalls += 1 },
+            start: { startCalls += 1 },
+            sleepOneSecond: {},
+            stopAndExtract: { [0.5, 0.6] },
+            cancelEnrollment: { cancelCalls += 1 },
+            onEnrolled: { enrolled = $0 }
+        )
+        let secondTask = try #require(session.recordTask)
+
+        // Release the superseded first task; its cancellation must not call cancelEnrollment().
+        firstPrepareGate.release()
+        await firstTask.value
+        await secondTask.value
+
+        #expect(prepareCalls == 2)
+        #expect(startCalls == 1)
+        #expect(cancelCalls == 0)
+        #expect(enrolled == [0.5, 0.6])
+        #expect(!session.isActive)
+    }
 }
 
 @MainActor

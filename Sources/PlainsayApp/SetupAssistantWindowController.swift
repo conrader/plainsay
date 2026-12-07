@@ -72,6 +72,7 @@ final class SetupAssistantWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         // Closing before the final page remains incomplete. Reaching Ready or
         // pressing Done persists the version, so the assistant will not come
         // back merely because its red window control was used.

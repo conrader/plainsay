@@ -146,6 +146,7 @@ struct CloudSettingsView: View {
             HStack {
                 if account.isActive {
                     Button("Manage subscription") { Task { await openPortal() } }
+                        .disabled(busy)
                 } else {
                     Button(
                         Localization.appString(
@@ -154,9 +155,11 @@ struct CloudSettingsView: View {
                         )
                     ) { Task { await subscribe(annual: false) } }
                         .buttonStyle(.borderedProminent)
+                        .disabled(busy)
                     Button(
                         Localization.appString("cloud.subscribeAnnual", fallback: "US$40 gross/year (VAT included)")
                     ) { Task { await subscribe(annual: true) } }
+                        .disabled(busy)
                 }
                 Spacer()
                 Button("Sign out") { Task { await signOut() } }

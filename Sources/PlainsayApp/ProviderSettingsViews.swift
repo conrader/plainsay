@@ -26,7 +26,7 @@ struct APIKeyField: View {
                         : Localization.appString("apiKey.save", fallback: "Save"),
                     action: save
                 )
-                .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(Self.validatedKey(for: draft) == nil)
             }
 
             HStack(spacing: 10) {
@@ -52,11 +52,23 @@ struct APIKeyField: View {
             }
         }
         .onAppear { draft = currentKey }
-        .onChange(of: currentKey) { _, new in draft = new }
+        .onChange(of: currentKey) { _, new in
+            draft = new
+            saved = false
+        }
+        .onChange(of: draft) { _, _ in
+            saved = false
+        }
+    }
+
+    nonisolated static func validatedKey(for draft: String) -> String? {
+        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     private func save() {
-        onSave(draft.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard let key = Self.validatedKey(for: draft) else { return }
+        onSave(key)
         saved = true
     }
 }

@@ -130,10 +130,20 @@ final class VoiceEditWindowController: NSObject, NSWindowDelegate {
 
     func show() {
         guard !refusesEditing() else { return }
-        if let window, window.isVisible {
-            NSApp.activate(ignoringOtherApps: true)
-            window.makeKeyAndOrderFront(nil)
-            return
+        if let window {
+            if window.isMiniaturized {
+                window.deminiaturize(nil)
+            }
+            if window.isVisible {
+                NSApp.activate(ignoringOtherApps: true)
+                window.makeKeyAndOrderFront(nil)
+                return
+            }
+            model?.cancel()
+            model = nil
+            window.delegate = nil
+            window.close()
+            self.window = nil
         }
         var selection: SelectedText?
         var message: String?
@@ -155,6 +165,7 @@ final class VoiceEditWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         model?.cancel()
         model = nil
         window = nil
@@ -256,7 +267,10 @@ private struct VoiceEditView: View {
                 } else {
                     Button("Preview edit", action: model.preview)
                         .buttonStyle(.borderedProminent)
-                        .disabled(model.original.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.instruction.isEmpty)
+                        .disabled(
+                            model.original.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                || model.instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        )
                 }
             }
         }

@@ -71,7 +71,8 @@ final class DictationCorrectionModel {
             if recording { coordinator.finishCorrectionCapture() }
             return
         }
-        guard !busy, coordinator.lastDictation === dictation else {
+        guard !busy else { return }
+        guard isCurrentDictation() else {
             message = DictationCorrectionError.stale.localizedDescription
             return
         }
@@ -104,7 +105,8 @@ final class DictationCorrectionModel {
     }
 
     func preview() {
-        guard !ownsCapture, isCurrentDictation() else {
+        guard !ownsCapture else { return }
+        guard isCurrentDictation() else {
             message = DictationCorrectionError.stale.localizedDescription
             return
         }
@@ -129,7 +131,7 @@ final class DictationCorrectionModel {
             // Arming private mid-request settles it with the refusal, not silence.
             previewRequest.start(request, to: editor, onReply: { [weak self] replacement in
                 guard let self else { return }
-                guard self.coordinator.lastDictation === self.dictation, self.dictation.revision == revision else {
+                guard self.isCurrentDictation(), self.dictation.revision == revision else {
                     throw DictationCorrectionError.stale
                 }
                 guard !replacement.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CleanupError.emptyResponse }
@@ -244,6 +246,7 @@ final class DictationCorrectionWindow: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         model?.cancel()
         model = nil
         window = nil
@@ -332,7 +335,11 @@ private struct DictationCorrectionView: View {
                     }
                 } else {
                     Button("Preview correction", action: model.preview)
-                        .buttonStyle(.borderedProminent).disabled(model.instruction.isEmpty || model.ownsCapture)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(
+                            model.instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                || model.ownsCapture
+                        )
                 }
             }
         }
