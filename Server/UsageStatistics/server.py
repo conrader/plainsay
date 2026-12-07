@@ -223,13 +223,17 @@ class UsageHandler(BaseHTTPRequestHandler):
             self.reply(415)
             return
         lengths = self.headers.get_all("Content-Length", [])
-        if len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,5}", lengths[0]):
+        if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0]):
             self.reply(400)
             return
-        length = int(lengths[0])
-        if not 1 <= length <= MAX_BODY:
+        digits = lengths[0].lstrip("0")
+        if not digits:
+            self.reply(400)
+            return
+        if len(digits) > len(str(MAX_BODY)) or int(digits) > MAX_BODY:
             self.reply(413)
             return
+        length = int(digits)
 
         today = self.server.today()
         try:
@@ -269,7 +273,11 @@ class UsageServer(HTTPServer):
             self.last_prune = today
 
     def service_actions(self):
-        self.prune_if_needed()
+        try:
+            self.prune_if_needed()
+        except sqlite3.Error:
+            # Keep last_prune unchanged so transient lock/storage errors retry on the next tick.
+            pass
 
     def handle_error(self, _request, _client_address):
         # The default handler logs the peer address and traceback.

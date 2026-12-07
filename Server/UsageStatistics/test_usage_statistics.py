@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from report import report_rows
-from server import LANGUAGES, ROUTE, RateLimiter, UsageHandler, aggregate, decode_batch, open_store, prune
+from server import LANGUAGES, ROUTE, RateLimiter, UsageHandler, UsageServer, aggregate, decode_batch, open_store, prune
 
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = date(2026, 11, 18)
@@ -136,7 +136,10 @@ class UsageStatisticsTests(unittest.TestCase):
 
             self.assertIn(b" 404 ", post("/v1/usage-statistics?secret", body))
             self.assertIn(b" 415 ", post("/v1/usage-statistics", body, content_type="text/plain"))
+            self.assertIn(b" 400 ", post("/v1/usage-statistics", b"", length=0))
             self.assertIn(b" 413 ", post("/v1/usage-statistics", b"x" * 16385))
+            self.assertIn(b" 413 ", post("/v1/usage-statistics", b"", length=100000))
+            self.assertIn(b" 413 ", post("/v1/usage-statistics", b"", length="9" * 5000))
             self.assertIn(b" 400 ", post("/v1/usage-statistics", json.dumps(invalid).encode()))
             self.assertIn(b" 400 ", post("/v1/usage-statistics", body[:-1], length=len(body)))
             allowed[0] = False
@@ -154,6 +157,24 @@ class UsageStatisticsTests(unittest.TestCase):
 
     def test_body_finishing_before_deadline_is_accepted(self):
         self.assert_body_completion(9.875, b" 204 ", 1)
+
+    def test_service_actions_retries_after_transient_sqlite_error(self):
+        day = [TODAY]
+        with closing(open_store(":memory:")) as db, redirect_stderr(io.StringIO()) as stderr:
+            server = UsageServer.__new__(UsageServer)
+            server.db = db
+            server.today = lambda: day[0]
+            server.last_prune = None
+            server.prune_if_needed()
+            self.assertEqual(server.last_prune, TODAY)
+            next_day = date(2026, 11, 19)
+            day[0] = next_day
+            with patch("server.prune", side_effect=sqlite3.OperationalError("database is locked")):
+                server.service_actions()
+            self.assertEqual(server.last_prune, TODAY)
+            self.assertEqual(stderr.getvalue(), "")
+            server.service_actions()
+            self.assertEqual(server.last_prune, next_day)
 
     def assert_body_completion(self, completion_time, status, daily_active_count):
         body = json.dumps(example()).encode()
