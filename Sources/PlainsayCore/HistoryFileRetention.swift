@@ -50,17 +50,20 @@ extension HistoryFile {
             outcome.failed = true
             return outcome
         }
+        guard !backups.isEmpty else { return outcome }
+        let backupTimestampFormatter = cutoff != nil ? timestampFormatter() : nil
+        let recordDateFormatter = cutoff != nil ? ISO8601DateFormatter() : nil
         for backup in backups {
             // Not ours to rewrite or re-protect (chmod would follow a link):
             // Clear removes it, and the window by its name.
             let isRegular = linkStatus(backup.path).map {
                 Int($0.st_mode) & Int(S_IFMT) == Int(S_IFREG)
             } ?? false
-            guard let cutoff else {
+            guard let cutoff, let backupTimestampFormatter, let recordDateFormatter else {
                 if isRegular, !protect(backup) { outcome.failed = true }
                 continue
             }
-            if backupDate(backup).map({ $0 < cutoff }) ?? true {
+            if backupDate(backup, using: backupTimestampFormatter).map({ $0 < cutoff }) ?? true {
                 outcome.changed = true
                 if !remove(backup) { outcome.failed = true }
                 continue
@@ -71,7 +74,7 @@ extension HistoryFile {
                 if !protect(backup) { outcome.failed = true }
                 continue
             }
-            guard let trimmed = trimmed(data, cutoff: cutoff) else {
+            guard let trimmed = trimmed(data, cutoff: cutoff, dateFormatter: recordDateFormatter) else {
                 // Nothing to trim, but kept: still has to be private. This is
                 // also what a retry after a failed protection lands on.
                 if !protect(backup) { outcome.failed = true }
@@ -97,10 +100,14 @@ extension HistoryFile {
     /// `data` with every top-level record past `cutoff` cut out, or nil if
     /// none is. Each cut takes the record and the separator after it; all
     /// other bytes are kept, in order.
-    static func trimmed(_ data: Data, cutoff: Date) -> Data? {
+    static func trimmed(
+        _ data: Data,
+        cutoff: Date,
+        dateFormatter: ISO8601DateFormatter = ISO8601DateFormatter()
+    ) -> Data? {
         let bytes = [UInt8](data)
         let expired = topLevelObjectRanges(in: bytes).filter { range in
-            recordDate(Data(bytes[range])).map { $0 < cutoff } ?? false
+            recordDate(Data(bytes[range]), using: dateFormatter).map { $0 < cutoff } ?? false
         }
         guard !expired.isEmpty else { return nil }
         var kept: [UInt8] = []
@@ -126,11 +133,11 @@ extension HistoryFile {
     }
 
     /// When the backup was made: its name's stamp, else its own mtime.
-    private static func backupDate(_ url: URL) -> Date? {
+    private static func backupDate(_ url: URL, using formatter: DateFormatter) -> Date? {
         let name = url.lastPathComponent
         if let range = name.range(of: backupMarker) {
             let stamp = String(name[range.upperBound...].prefix(16))
-            if let date = timestampFormatter().date(from: stamp) { return date }
+            if let date = formatter.date(from: stamp) { return date }
         }
         guard let info = linkStatus(url.path) else { return nil }
         #if canImport(Darwin)
@@ -142,9 +149,9 @@ extension HistoryFile {
     }
 
     /// A record's `date`, read without requiring the record to decode.
-    private static func recordDate(_ object: Data) -> Date? {
+    private static func recordDate(_ object: Data, using formatter: ISO8601DateFormatter) -> Date? {
         guard let fields = (try? JSONSerialization.jsonObject(with: object)) as? [String: Any],
               let value = fields["date"] as? String else { return nil }
-        return ISO8601DateFormatter().date(from: value)
+        return formatter.date(from: value)
     }
 }

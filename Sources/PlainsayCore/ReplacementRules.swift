@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// One exact-phrase replacement the user chose to keep, such as
 /// `Kowalsky → Kowalski`. Rules are local data: they are never put in an ASR
@@ -179,8 +180,13 @@ public struct ReplacementRuleSet: Codable, Sendable, Equatable {
     /// the original string untouched when nothing fired.
     /// `ReplacementMatcher` holds the compiled form and the performance notes.
     public func apply(to text: String) -> (text: String, count: Int) {
+        apply(to: text, using: Self.matcherCache)
+    }
+
+    func apply(to text: String, using cache: CompiledMatcherCache) -> (text: String, count: Int) {
         guard isEnabled else { return (text, 0) }
-        return ReplacementMatcher(rules: rules).apply(to: text)
+        guard let key = MatcherCacheKey(rules: rules) else { return (text, 0) }
+        return cache.matcher(for: rules, key: key).apply(to: text)
     }
 
     /// `to` verbatim, except that an all-lowercase `to` gets its first letter
@@ -189,5 +195,108 @@ public struct ReplacementRuleSet: Codable, Sendable, Equatable {
         guard to == to.lowercased(), to != to.uppercased(),
               let first = matched.first, first.isUppercase else { return to }
         return to.prefix(1).uppercased() + to.dropFirst()
+    }
+
+    // MARK: Compiled matcher cache
+
+    /// Keyed strictly by active enabled `(from, to)` pairs so retired targets
+    /// and disabled rules are never retained in the cache.
+    fileprivate struct MatcherCacheKey: Equatable, Sendable {
+        struct RulePair: Equatable, Sendable {
+            let from: String
+            let to: String
+        }
+
+        let enabledRules: [RulePair]
+
+        init?(rules: [ReplacementRule]) {
+            var pairs: [RulePair] = []
+            pairs.reserveCapacity(rules.count)
+            for rule in rules where rule.isEnabled {
+                pairs.append(RulePair(from: rule.from, to: rule.to))
+            }
+            guard !pairs.isEmpty else { return nil }
+            enabledRules = pairs
+        }
+    }
+
+    /// Wraps `ReplacementMatcher` for storage inside `OSAllocatedUnfairLock`.
+    /// `ReplacementMatcher` holds only immutable `let` properties and an
+    /// `NSRegularExpression` (which Foundation documents as immutable and
+    /// thread-safe for concurrent matching); all per-call state inside
+    /// `apply(to:)` is local to the call.
+    private struct CachedMatcher: @unchecked Sendable {
+        let matcher: ReplacementMatcher
+    }
+
+    private struct MatcherCacheState: Sendable {
+        static let capacity = 4
+
+        struct Entry: Sendable {
+            let key: MatcherCacheKey
+            let matcher: CachedMatcher
+        }
+
+        /// Most recently used entry is at the end.
+        var entries: [Entry] = []
+        var hits = 0
+        var misses = 0
+
+        mutating func lookup(_ key: MatcherCacheKey) -> CachedMatcher? {
+            guard let index = entries.firstIndex(where: { $0.key == key }) else {
+                misses += 1
+                return nil
+            }
+            hits += 1
+            let entry = entries.remove(at: index)
+            entries.append(entry)
+            return entry.matcher
+        }
+
+        mutating func insert(_ key: MatcherCacheKey, matcher: CachedMatcher) {
+            if let index = entries.firstIndex(where: { $0.key == key }) {
+                entries.remove(at: index)
+            } else if entries.count >= Self.capacity {
+                entries.removeFirst()
+            }
+            entries.append(Entry(key: key, matcher: matcher))
+        }
+    }
+
+    final class CompiledMatcherCache: Sendable {
+        private let lock = OSAllocatedUnfairLock(initialState: MatcherCacheState())
+
+        init() {}
+
+        fileprivate func matcher(for rules: [ReplacementRule], key: MatcherCacheKey) -> ReplacementMatcher {
+            if let cached = lock.withLock({ $0.lookup(key) }) {
+                return cached.matcher
+            }
+            let compiled = ReplacementMatcher(rules: rules)
+            let wrapped = CachedMatcher(matcher: compiled)
+            lock.withLock { $0.insert(key, matcher: wrapped) }
+            return compiled
+        }
+
+        func stats() -> MatcherCacheStats {
+            lock.withLock {
+                MatcherCacheStats(entries: $0.entries.count, hits: $0.hits, misses: $0.misses)
+            }
+        }
+
+        func contains(rules: [ReplacementRule]) -> Bool {
+            guard let key = MatcherCacheKey(rules: rules) else { return false }
+            return lock.withLock { state in
+                state.entries.contains { $0.key == key }
+            }
+        }
+    }
+
+    private static let matcherCache = CompiledMatcherCache()
+
+    struct MatcherCacheStats: Equatable, Sendable {
+        let entries: Int
+        let hits: Int
+        let misses: Int
     }
 }

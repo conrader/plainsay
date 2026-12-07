@@ -143,3 +143,116 @@ struct ReplacementRuleMatcherTests {
         #expect(set.rules.isEmpty)
     }
 }
+
+@Suite("Replacement rules: compiled matcher cache")
+struct ReplacementRuleMatcherCacheTests {
+    private func uniqueSet(_ suffix: String, to target: String = "Target") -> ReplacementRuleSet {
+        ReplacementRuleSet(rules: [
+            ReplacementRule(from: "cacheprobe_\(suffix)", to: target)
+        ])
+    }
+
+    @Test("Repeated apply calls with unchanged rules hit the cache")
+    func repeatedApplyHitsCache() {
+        let cache = ReplacementRuleSet.CompiledMatcherCache()
+        let token = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        var set = uniqueSet(token, to: "MappedValue")
+        let input = "Check cacheprobe_\(token) now."
+
+        #expect(!cache.contains(rules: set.rules))
+        let first = set.apply(to: input, using: cache)
+        #expect(first.text == "Check MappedValue now.")
+        #expect(first.count == 1)
+        #expect(cache.stats() == .init(entries: 1, hits: 0, misses: 1))
+        #expect(cache.contains(rules: set.rules))
+
+        let second = set.apply(to: input, using: cache)
+        #expect(second.text == first.text)
+        #expect(second.count == first.count)
+        #expect(cache.stats() == .init(entries: 1, hits: 1, misses: 1))
+
+        // Retired targets are never part of the cache key.
+        set.retiredTargets = [RetiredRuleTarget(to: "OldSecret", retiredAt: Date())]
+        let third = set.apply(to: input, using: cache)
+        #expect(third.text == first.text)
+        #expect(cache.stats() == .init(entries: 1, hits: 2, misses: 1))
+    }
+
+    @Test("Updating, disabling, or clearing rules invalidates the cached key")
+    func updatingOrClearingInvalidates() {
+        let cache = ReplacementRuleSet.CompiledMatcherCache()
+        let token = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        var set = uniqueSet(token, to: "FirstTarget")
+        let input = "Value cacheprobe_\(token) here."
+
+        #expect(set.apply(to: input, using: cache).text == "Value FirstTarget here.")
+        #expect(cache.contains(rules: set.rules))
+
+        // Retargeting produces a new key and updated replacement.
+        set.upsert(ReplacementRule(from: "cacheprobe_\(token)", to: "SecondTarget"))
+        #expect(!cache.contains(rules: set.rules))
+        #expect(set.apply(to: input, using: cache).text == "Value SecondTarget here.")
+        #expect(cache.contains(rules: set.rules))
+
+        // Disabling the only rule does not use or insert a cached matcher.
+        set.setEnabled(false, id: set.rules[0].id)
+        #expect(!cache.contains(rules: set.rules))
+        let disabledResult = set.apply(to: input, using: cache)
+        #expect(disabledResult.text == input)
+        #expect(disabledResult.count == 0)
+        #expect(!cache.contains(rules: set.rules))
+
+        // Clearing all rules leaves nothing cached for the empty set.
+        set.remove(id: set.rules[0].id)
+        let clearedResult = set.apply(to: input, using: cache)
+        #expect(clearedResult.text == input)
+        #expect(clearedResult.count == 0)
+        #expect(!cache.contains(rules: set.rules))
+    }
+
+    @Test("Cache is bounded to 4 entries and evicts the least recently used entry")
+    func boundedLRUEviction() {
+        let cache = ReplacementRuleSet.CompiledMatcherCache()
+        let prefix = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let sets = (0..<5).map { uniqueSet("\(prefix)_\($0)", to: "Out\($0)") }
+
+        for (index, set) in sets.prefix(4).enumerated() {
+            #expect(set.apply(to: "cacheprobe_\(prefix)_\(index)", using: cache).text == "Out\(index)")
+        }
+        #expect(cache.stats() == .init(entries: 4, hits: 0, misses: 4))
+
+        // Touch sets[0] so sets[1] becomes the least recently used entry.
+        _ = sets[0].apply(to: "cacheprobe_\(prefix)_0", using: cache)
+        #expect(cache.stats() == .init(entries: 4, hits: 1, misses: 4))
+
+        // Inserting sets[4] must keep cache size == 4 and evict sets[1].
+        #expect(sets[4].apply(to: "cacheprobe_\(prefix)_4", using: cache).text == "Out4")
+        #expect(cache.stats() == .init(entries: 4, hits: 1, misses: 5))
+        #expect(!cache.contains(rules: sets[1].rules))
+        #expect(cache.contains(rules: sets[0].rules))
+        #expect(cache.contains(rules: sets[4].rules))
+    }
+
+    @Test("Cached matcher is safe to reuse concurrently across tasks")
+    func concurrentApplyIsThreadSafe() async {
+        let token = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let set = ReplacementRuleSet(rules: [
+            ReplacementRule(from: "cacheprobe_\(token)", to: "Mapped"),
+            ReplacementRule(from: "dżejson_\(token)", to: "JSON"),
+        ])
+        let input = "Send cacheprobe_\(token) and dżejson_\(token) now."
+        let expected = "Send Mapped and JSON now."
+
+        await withTaskGroup(of: (String, Int).self) { group in
+            for _ in 0..<16 {
+                group.addTask {
+                    set.apply(to: input)
+                }
+            }
+            for await result in group {
+                #expect(result.0 == expected)
+                #expect(result.1 == 2)
+            }
+        }
+    }
+}

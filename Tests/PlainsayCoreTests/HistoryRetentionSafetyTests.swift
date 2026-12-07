@@ -406,4 +406,47 @@ struct HistoryRetentionSafetyTests {
             #expect(!text(backup).contains("ancient"))
         }
     }
+
+    @Test("Trimming parses varied ISO-8601 timestamps and keeps boundary, malformed, and undated records")
+    func trimmedTimestampParsingBehavior() throws {
+        let cutoff = try #require(ISO8601DateFormatter().date(from: "2026-06-01T12:00:00Z"))
+        let expiredUTC = #"{"date":"2026-06-01T11:59:59Z","text":"expired-utc"}"#
+        let expiredOffset = #"{"date":"2026-06-01T13:59:59+02:00","text":"expired-offset"}"#
+        let exactCutoff = #"{"date":"2026-06-01T12:00:00Z","text":"exact-cutoff"}"#
+        let recentNegativeOffset = #"{"date":"2026-06-01T07:00:01-05:00","text":"recent-offset"}"#
+        let malformedDate = #"{"date":"not-a-timestamp","text":"malformed"}"#
+        let numericDate = #"{"date":1700000000,"text":"numeric"}"#
+        let missingDate = #"{"text":"missing"}"#
+
+        let payload = """
+        [\(expiredUTC),\(exactCutoff),\(expiredOffset),\(recentNegativeOffset),\(malformedDate),\(numericDate),\(missingDate)]
+        """
+        let trimmed = try #require(HistoryFile.trimmed(Data(payload.utf8), cutoff: cutoff))
+        let result = String(decoding: trimmed, as: UTF8.self)
+
+        #expect(result == "[\(exactCutoff),\(recentNegativeOffset),\(malformedDate),\(numericDate),\(missingDate)]")
+    }
+
+    @Test("Retention pass trims multiple recent backups and deletes older backups in one pass")
+    func applyRetentionHandlesMultipleBackupsInOnePass() throws {
+        try withDirectory { dir in
+            let cutoff = fixedNow.addingTimeInterval(-30 * day)
+            let oldBackup = dir.appendingPathComponent(
+                "history.json" + HistoryFile.backupMarker + HistoryFile.timestamp(fixedNow.addingTimeInterval(-45 * day)))
+            let recentBackupA = dir.appendingPathComponent(
+                "history.json" + HistoryFile.backupMarker + HistoryFile.timestamp(fixedNow.addingTimeInterval(-2 * day)) + "-a")
+            let recentBackupB = dir.appendingPathComponent(
+                "history.json" + HistoryFile.backupMarker + HistoryFile.timestamp(fixedNow.addingTimeInterval(-1 * day)) + "-b")
+
+            try write("[\(try json(record("very-old", age: 60 * day)))]", to: oldBackup)
+            try write("[\(try json(record("expired-a", age: 40 * day))),\(try json(record("kept-a", age: 5 * day)))]", to: recentBackupA)
+            try write("[\(try json(record("expired-b", age: 50 * day))),\(try json(record("kept-b", age: 3 * day)))]", to: recentBackupB)
+
+            let outcome = HistoryFile.applyRetention(toBackupsOf: liveURL(dir), cutoff: cutoff)
+            #expect(outcome == .init(changed: true, failed: false))
+            #expect(!FileManager.default.fileExists(atPath: oldBackup.path))
+            #expect(!text(recentBackupA).contains("expired-a") && text(recentBackupA).contains("kept-a"))
+            #expect(!text(recentBackupB).contains("expired-b") && text(recentBackupB).contains("kept-b"))
+        }
+    }
 }
