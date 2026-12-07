@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 @testable import PlainsayCore
 
@@ -53,10 +54,9 @@ struct ModelLoadStateTests {
         let vocab = modelDir.appendingPathComponent("parakeet_vocab.json")
         try Data("tampered".utf8).write(to: vocab)
 
-        let lock = NSLock()
-        nonisolated(unsafe) var transitions: [SpeechModelLoadState] = []
+        let transitions = OSAllocatedUnfairLock(initialState: [SpeechModelLoadState]())
         let engine = ParakeetEngine(modelCache: cacheRoot) { state in
-            lock.withLock { transitions.append(state) }
+            transitions.withLock { $0.append(state) }
         }
 
         do {
@@ -66,7 +66,7 @@ struct ModelLoadStateTests {
             // Expected failure
         }
 
-        let recorded = lock.withLock { transitions }
+        let recorded = transitions.withLock { $0 }
         #expect(recorded.first == .downloading(progress: 0))
         #expect(recorded.contains(.loading(progress: nil)))
         if let loadingIndex = recorded.firstIndex(of: .loading(progress: nil)),
