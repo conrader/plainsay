@@ -24,13 +24,14 @@ public enum StructuredDetails {
 
     // Same alternatives as the original single pattern in VoiceEdit.swift;
     // the capture groups only label which alternative matched.
-    // Compiled per call, as before, to stay clear of Sendable questions about a
-    // shared NSRegularExpression under Swift 6 strict concurrency.
+    // Compiled once: Foundation documents NSRegularExpression as immutable,
+    // Sendable, and thread-safe for concurrent matching on macOS 14+ / Swift 6.
     private static let pattern =
         #"(https?://[^\s<>]+)|([\w.+-]+@[\w.-]+\.[\p{L}]{2,})|([\p{Sc}]?\d+(?:[.,:/-]\d+)*(?:\s?%|[\p{Sc}])?)"#
 
+    private static let regex: NSRegularExpression = try! NSRegularExpression(pattern: pattern)
+
     public static func spans(in text: String) -> [Span] {
-        let regex = try! NSRegularExpression(pattern: pattern)
         let ns = text as NSString
         return regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { match in
             let kind: Kind = match.range(at: 1).location != NSNotFound ? .url

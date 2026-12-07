@@ -43,14 +43,41 @@ public enum ModelIntegrity {
         }
     }
 
-    struct Pin: Decodable, Equatable {
-        enum Algorithm: String, Decodable {
+    struct Pin: Decodable, Equatable, Sendable {
+        enum Algorithm: String, Decodable, Sendable {
             case sha256
             case gitBlobSHA1 = "git-blob-sha1"
         }
         let algorithm: Algorithm
         let digest: String
         let size: Int?
+    }
+
+    private enum FileOutcome: Sendable {
+        case verified
+        case changed
+        case unreadable
+    }
+
+    /// Fixed-size buffer whose elements are written at disjoint indices from
+    /// `DispatchQueue.concurrentPerform` and read once the barrier returns.
+    private final class DisjointSlots<Element: Sendable>: @unchecked Sendable {
+        private let storage: UnsafeMutableBufferPointer<Element>
+
+        init(repeating value: Element, count: Int) {
+            storage = .allocate(capacity: count)
+            storage.initialize(repeating: value)
+        }
+
+        deinit {
+            _ = storage.deinitialize()
+            storage.deallocate()
+        }
+
+        subscript(index: Int) -> Element {
+            get { storage[index] }
+            set { storage[index] = newValue }
+        }
     }
 
     private struct Manifest: Decodable {
@@ -114,10 +141,17 @@ public enum ModelIntegrity {
             logger.notice("no digests pinned for \(model, privacy: .public) — loading unverified")
             return .unpinned(model: model)
         }
+        return verify(model: model, pins: pins, in: directory)
+    }
 
-        var problems: [String] = []
+    static func verify(model: String, pins: [String: Pin], in directory: URL) -> Result {
+        guard !pins.isEmpty else {
+            logger.notice("no digests pinned for \(model, privacy: .public) — loading unverified")
+            return .unpinned(model: model)
+        }
+
+        var existing: [(relativePath: String, file: URL, pin: Pin)] = []
         var absent = 0
-        var checked = 0
         for (relativePath, pin) in pins.sorted(by: { $0.key < $1.key }) {
             let file = directory.appending(path: relativePath)
             guard FileManager.default.fileExists(atPath: file.path) else {
@@ -135,15 +169,40 @@ public enum ModelIntegrity {
                 absent += 1
                 continue
             }
-            guard let actual = digest(of: file, using: pin.algorithm) else {
-                problems.append("unreadable: \(relativePath)")
-                continue
+            existing.append((relativePath, file, pin))
+        }
+
+        let outcomes: [FileOutcome]
+        if existing.count > 1 {
+            let items = existing
+            let slots = DisjointSlots<FileOutcome>(repeating: .verified, count: items.count)
+            let workerCount = min(items.count, min(max(ProcessInfo.processInfo.activeProcessorCount, 1), 4))
+            DispatchQueue.concurrentPerform(iterations: workerCount) { worker in
+                var index = worker
+                while index < items.count {
+                    let item = items[index]
+                    slots[index] = verifyFile(item.file, pin: item.pin)
+                    index += workerCount
+                }
             }
-            checked += 1
-            if actual != pin.digest {
+            outcomes = (0..<items.count).map { slots[$0] }
+        } else {
+            outcomes = existing.map { verifyFile($0.file, pin: $0.pin) }
+        }
+
+        var problems: [String] = []
+        var checked = 0
+        for (item, outcome) in zip(existing, outcomes) {
+            switch outcome {
+            case .verified:
+                checked += 1
+            case .changed:
                 // The one thing this exists to catch: a file that is present
                 // and is not what we pinned.
-                problems.append("changed: \(relativePath)")
+                checked += 1
+                problems.append("changed: \(item.relativePath)")
+            case .unreadable:
+                problems.append("unreadable: \(item.relativePath)")
             }
         }
 
@@ -168,6 +227,20 @@ public enum ModelIntegrity {
         return .verified(fileCount: checked)
     }
 
+    private static func verifyFile(_ file: URL, pin: Pin) -> FileOutcome {
+        if let expectedSize = pin.size,
+           let actualSize = try? file.resolvingSymlinksInPath()
+               .resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           actualSize != expectedSize
+        {
+            return .changed
+        }
+        guard let actual = digest(of: file, using: pin.algorithm) else {
+            return .unreadable
+        }
+        return actual == pin.digest ? .verified : .changed
+    }
+
     /// Verifies, and removes the model on failure.
     ///
     /// Deleting is the part that is easy to leave out and important to get
@@ -184,19 +257,48 @@ public enum ModelIntegrity {
         throw ModelIntegrityError.verificationFailed(model: model, problems: problems)
     }
 
+    private static let hashChunkBytes = 1_048_576
+
     static func digest(of file: URL, using algorithm: Pin.Algorithm) -> String? {
-        guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return nil }
-        switch algorithm {
-        case .sha256:
-            return hex(SHA256.hash(data: data))
-        case .gitBlobSHA1:
-            // Git hashes "blob <byte count>\0" followed by the contents. This
-            // is the only digest Hugging Face publishes for files stored
-            // outside LFS, so matching it means reproducing that framing
-            // exactly rather than hashing the bytes alone.
-            var framed = Data("blob \(data.count)\0".utf8)
-            framed.append(data)
-            return hex(Insecure.SHA1.hash(data: framed))
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        defer { try? handle.close() }
+
+        do {
+            switch algorithm {
+            case .sha256:
+                var hasher = SHA256()
+                while true {
+                    let chunk = try autoreleasepool {
+                        try handle.read(upToCount: hashChunkBytes)
+                    }
+                    guard let chunk, !chunk.isEmpty else { break }
+                    hasher.update(data: chunk)
+                }
+                return hex(hasher.finalize())
+            case .gitBlobSHA1:
+                // Git hashes "blob <byte count>\0" followed by the contents. This
+                // is the only digest Hugging Face publishes for files stored
+                // outside LFS, so matching it means reproducing that framing
+                // exactly rather than hashing the bytes alone.
+                guard let expectedSize = try? file.resolvingSymlinksInPath()
+                    .resourceValues(forKeys: [.fileSizeKey]).fileSize
+                else { return nil }
+                var hasher = Insecure.SHA1()
+                hasher.update(data: Data("blob \(expectedSize)\0".utf8))
+                var totalRead = 0
+                while true {
+                    let chunk = try autoreleasepool {
+                        try handle.read(upToCount: hashChunkBytes)
+                    }
+                    guard let chunk, !chunk.isEmpty else { break }
+                    totalRead += chunk.count
+                    hasher.update(data: chunk)
+                }
+                guard totalRead == expectedSize else { return nil }
+                return hex(hasher.finalize())
+            }
+        } catch {
+            return nil
         }
     }
 
