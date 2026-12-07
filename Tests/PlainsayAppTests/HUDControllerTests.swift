@@ -130,7 +130,7 @@ struct HUDControllerTests {
     @Test
     @MainActor
     func repeatedStartStopLeavesNoDanglingObservationTasks() async throws {
-        let coordinator = makeCoordinator()
+        let coordinator = try makeCoordinator()
         let controller = HUDController(coordinator: coordinator)
 
         for _ in 0..<5 {
@@ -161,7 +161,7 @@ struct HUDControllerTests {
     @Test
     @MainActor
     func previewObservationStartsOnRecordingAndCleansUpOnPhaseExit() async throws {
-        let coordinator = makeCoordinator()
+        let coordinator = try makeCoordinator()
         let controller = HUDController(coordinator: coordinator)
 
         for exitPhase in [DictationCoordinator.Phase.transcribing, .idle, .cancelled] {
@@ -207,9 +207,9 @@ private struct InMemoryTokenStore: CloudTokenStoring {
 }
 
 @MainActor
-private func makeCoordinator() -> DictationCoordinator {
+private func makeCoordinator() throws -> DictationCoordinator {
     let suite = "plainsay.hud-tests.\(UUID().uuidString)"
-    let defaults = UserDefaults(suiteName: suite) ?? .standard
+    let defaults = try #require(UserDefaults(suiteName: suite))
     defaults.removePersistentDomain(forName: suite)
     let tmp = FileManager.default.temporaryDirectory
         .appendingPathComponent("plainsay-hud-tests-\(UUID().uuidString)", isDirectory: true)

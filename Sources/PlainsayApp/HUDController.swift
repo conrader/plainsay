@@ -167,7 +167,9 @@ final class HUDController {
     ///
     /// Tracking is registered before `handle` runs so transitions that occur
     /// during `handle` or before suspension are never missed, and cancellation
-    /// resumes the wait immediately through a one-shot guard.
+    /// resumes the wait immediately through a one-shot guard. Callers must
+    /// capture targets weakly in `read` and `handle` to avoid retaining them
+    /// until cancellation.
     @MainActor
     static func observe<Value>(
         _ read: @escaping @MainActor () -> Value?,

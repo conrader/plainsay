@@ -67,11 +67,14 @@ final class UpdateController {
     }
 
     private func observeCanCheck() {
+        // Sync initial value immediately on init so menu state is accurate
+        // before the first asynchronous KVO callback arrives.
+        canCheck = updater.updater.canCheckForUpdates
         // Sparkle exposes this via KVO; storing the token keeps observation
         // alive for UpdateController's lifetime and invalidates on deinit.
         canCheckObservation = updater.updater.observe(
             \.canCheckForUpdates,
-            options: [.initial, .new]
+            options: [.new]
         ) { @Sendable [weak self] updater, change in
             let newValue = change.newValue ?? updater.canCheckForUpdates
             Task { @MainActor [weak self] in
