@@ -77,7 +77,7 @@ compare active recording time with the samples actually captured.
 - [Local Whisper & Parakeet dictation for Mac](https://plainsay.app/whisper-mac-dictation/): WhisperKit (OpenAI Whisper on Core ML / Apple Neural Engine) vs. FluidAudio NVIDIA Parakeet TDT 0.6B v3 (int8, 23 pinned files), compiled-in SHA-256 and git-blob SHA-1 model verification, free Local mode, optional Cloud, and honest Apple Silicon tradeoffs
 - [Private voice dictation for Mac](https://plainsay.app/private-mac-dictation/): keeping confidential notes on-device in free Local mode, v0.2.39 Private next dictation and per-app profiles, compiled-in model verification, and optional zero-data-retention Cloud boundaries without overstated compliance claims
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
-- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue — including which cases we recommend a competitor for
+- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
 - [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
 - [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
@@ -92,6 +92,8 @@ compare active recording time with the samples actually captured.
 - [vs Willow Voice](https://plainsay.app/vs/willow-voice/): Free on-device Mac dictation, or Willow’s cross-platform cloud workflow with Scribe and team controls.
 - [vs Aiko](https://plainsay.app/vs/aiko/): Free open-source hotkey dictation, or Aiko’s $24 on-device file transcription for macOS, iOS, and visionOS.
 - [vs Monologue](https://plainsay.app/vs/monologue/): Free account-free local Mac dictation, or Monologue’s subscription workflow with Voice Notes, iOS, and MCP.
+- [vs Hex](https://plainsay.app/vs/hex/): Two free MIT-licensed local dictation apps—Plainsay’s focused macOS 14+ app, or Hex’s cross-platform suite with meetings and MCP.
+- [vs BetterDictation](https://plainsay.app/vs/betterdictation/): Free MIT-licensed local Whisper and Parakeet dictation, or BetterDictation’s $39 lifetime license with optional $2/month Pro cleanup.
 
 ## Translations
 
