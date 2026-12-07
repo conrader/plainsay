@@ -29,11 +29,11 @@ enum HistoryFile {
 
     static func load(from url: URL) -> LoadResult {
         let path = url.path
-        // `fileExists` is false for a dangling symlink; `attributesOfItem`
-        // follows links too, so check the link itself as well.
-        let exists = FileManager.default.fileExists(atPath: path)
-            || (try? FileManager.default.destinationOfSymbolicLink(atPath: path)) != nil
-        guard exists else { return .missing }
+        // Only `ENOENT` proves nothing is there; `EACCES` (unsearchable
+        // parent), `ENOTDIR`, or a dangling symlink must return `.unreadable`
+        // so `TranscriptHistory` stays `.protected` instead of overwriting
+        // the file once it becomes accessible again.
+        guard !isAbsent(path) else { return .missing }
         guard let data = try? Data(contentsOf: url) else { return .unreadable }
 
         let decoder = makeDecoder()

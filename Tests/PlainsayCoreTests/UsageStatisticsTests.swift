@@ -22,6 +22,21 @@ struct UsageStatisticsTests {
         #expect(changes == [1, 2])
     }
 
+    @Test func negativeStoredConsentRevisionClampsToZeroSoEnablingWorks() {
+        let suite = "plainsay.tests.usage.negative.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set(-1, forKey: "usageStatisticsConsentRevision")
+        let settings = PlainsaySettings(defaults: defaults)
+        #expect(settings.usageStatisticsConsentRevision == 0)
+        #expect(!settings.shareAnonymousUsageStatistics)
+
+        settings.shareAnonymousUsageStatistics = true
+        #expect(settings.usageStatisticsConsentRevision == 1)
+        #expect(settings.shareAnonymousUsageStatistics)
+    }
+
     @Test func noCollectionWhileOffOrForPrivateAndCorrectionCaptures() {
         let fixture = Fixture()
         let client = fixture.client()
