@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = Path(__file__).resolve()
@@ -981,6 +982,28 @@ class ReleaseSandbox(unittest.TestCase):
         self.assertIn("rm -rf", self.events())
         self.assertNotRegex(self.events(), r"\.release-backups|git push|gh release create")
         self.assert_clean_nightly()
+
+    def test_manual_prepare_only_without_notes_does_not_publish(self):
+        self.bump_main()
+        self.install_sign_update()
+        self.run_release("./Scripts/release.sh", "0.3.0", "--prepare-only", match="Prepared and verified")
+        self.assert_no_publication()
+        appcast = (self.manual_stage() / "dist/appcast.xml").read_text()
+        self.assertIn("<p>Bug fixes and improvements.</p>", appcast)
+        self.assertNotIn("--prepare-only", appcast)
+        self.assert_unlocked()
+
+    def test_appcast_escapes_cdata_end_sequence_in_notes(self):
+        self.bump_main()
+        self.install_sign_update()
+        notes = "<p>Fix ]]> CDATA handling.</p>"
+        self.run_release("./Scripts/release.sh", "0.3.0", notes, "--prepare-only", match="Prepared and verified")
+        appcast = (self.manual_stage() / "dist/appcast.xml").read_text()
+        self.assertIn("]]]]><![CDATA[>", appcast)
+        root = ET.fromstring(appcast)
+        self.assertEqual(root.findtext("./channel/item/description"), notes)
+        self.assert_no_publication()
+        self.assert_unlocked()
 
     def test_live_feed_advanced_after_staging(self):
         self.make_tap()
