@@ -91,7 +91,10 @@ public final class DictationCoordinator {
     /// persistent microphone, hotkey, or transcription error.
     private var lastErrorCameFromModelLoad = false
     /// Invalidates progress and completion from superseded model loads.
-    private var modelLoadGeneration: UInt64 = 0
+    private(set) var modelLoadGeneration: UInt64 = 0
+    /// Sink for Cloud session token updates; defaults to the shared factory
+    /// slot in production and can be overridden in parallel unit tests.
+    var setCloudSessionToken: @MainActor (String?) -> Void = { ProviderFactory.cloudSessionToken = $0 }
     private let makeEngine: @MainActor (OnDeviceModel, String?, @escaping @Sendable (SpeechModelLoadState) -> Void) -> any TranscriptionEngine
     private let makeCleaner: @MainActor (PlainsaySettings) -> any TextCleaning
     /// Injectable so phase timing stays deterministic in lifecycle tests.
@@ -458,16 +461,28 @@ public final class DictationCoordinator {
         await previousEngine?.shutdown()
         guard !Task.isCancelled, generation == modelLoadGeneration else { return }
 
-        // Source changes from Settings or a reopened setup assistant do not go
-        // through `start()`. Refresh here so switching to an active Cloud
-        // subscription never builds the engine with stale/nil credentials.
-        await refreshCloudCredentialsIfNeeded()
-        guard !Task.isCancelled, generation == modelLoadGeneration else { return }
+        let source = usesInjectedEngine ? injectedSource : settings.transcriptionSource
+        if source == .cloud {
+            // Source changes from Settings or a reopened setup assistant do not go
+            // through `start()`. Refresh before building the Cloud engine so it
+            // never starts with stale/nil credentials.
+            await refreshCloudCredentialsIfNeeded(generation: generation)
+            guard !Task.isCancelled, generation == modelLoadGeneration else { return }
 
-        await loadModel(generation: generation)
+            await loadModel(generation: generation, source: source)
+        } else {
+            // On-device and BYOK engines do not need `ProviderFactory.cloudSessionToken`.
+            // Refresh Cloud credentials concurrently so slow or offline Cloud HTTP
+            // calls never delay local model verification, warmup, or readiness, while
+            // still ensuring Cloud cleanup/entitlement credentials are ready before
+            // reload completes.
+            async let credentials: Void = refreshCloudCredentialsIfNeeded(generation: generation)
+            async let model: Void = loadModel(generation: generation, source: source)
+            _ = await (credentials, model)
+        }
     }
 
-    private func loadModel(generation: UInt64) async {
+    private func loadModel(generation: UInt64, source: TranscriptionSource) async {
         let onState: @Sendable (SpeechModelLoadState) -> Void = { [weak self] state in
             Task { @MainActor in
                 guard let self, self.modelLoadGeneration == generation else { return }
@@ -476,7 +491,6 @@ public final class DictationCoordinator {
         }
         // Tests inject `makeEngine`; production goes through the factory, which
         // is the only thing that knows about remote providers.
-        let source = usesInjectedEngine ? injectedSource : settings.transcriptionSource
         let engine = usesInjectedEngine
             ? makeEngine(settings.model, settings.primaryLanguage, onState)
             : ProviderFactory.makeEngine(settings, onState: onState)
