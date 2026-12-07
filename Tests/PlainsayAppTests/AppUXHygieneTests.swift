@@ -297,6 +297,41 @@ struct AppUXHygieneTests {
         #expect(enrolled == [0.5, 0.6])
         #expect(!session.isActive)
     }
+
+    @Test("Cancelling voice enrollment while start() is awaiting mic access cancels capture once start() resolves")
+    @MainActor
+    func voiceEnrollmentCancelDuringStartStopsMicAfterStartResolves() async throws {
+        let session = VoiceEnrollmentSession()
+        let startGate = AsyncGate()
+        var cancelCount = 0
+        var sleepCount = 0
+        var enrolled: [Float]?
+
+        session.record(
+            sampleSeconds: 1,
+            prepare: {},
+            start: { await startGate.enterAndWait() },
+            sleepOneSecond: { sleepCount += 1 },
+            stopAndExtract: { [0.1] },
+            cancelEnrollment: { cancelCount += 1 },
+            onEnrolled: { enrolled = $0 }
+        )
+
+        let task = try #require(session.recordTask)
+        await startGate.waitUntilEntered()
+
+        session.cancel(isRecording: false) { cancelCount += 1 }
+        #expect(!session.isActive)
+        #expect(cancelCount == 1)
+
+        // Mic permission resolves and start() finishes after cancel: capture must be stopped immediately.
+        startGate.release()
+        await task.value
+
+        #expect(cancelCount == 2)
+        #expect(sleepCount == 0)
+        #expect(enrolled == nil)
+    }
 }
 
 @MainActor

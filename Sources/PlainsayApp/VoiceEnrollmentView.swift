@@ -40,8 +40,14 @@ final class VoiceEnrollmentSession {
                 guard let self, self.generation == run else { return }
 
                 try await start()
-                try Task.checkCancellation()
-                guard self.generation == run else { return }
+                if Task.isCancelled || self.generation != run {
+                    // `start()` may have begun capturing while the view disappeared;
+                    // stop the mic unless a newer enrollment run now owns it.
+                    if !self.isActive {
+                        cancelEnrollment()
+                    }
+                    return
+                }
 
                 self.secondsRemaining = sampleSeconds
                 for _ in 0..<sampleSeconds {

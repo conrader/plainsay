@@ -12,7 +12,11 @@ struct APIKeyField: View {
     let onSave: (String) -> Void
 
     @State private var draft = ""
-    @State private var saved = false
+    @State private var savedKey: String?
+
+    private var isSaved: Bool {
+        savedKey != nil && draft == savedKey
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -21,7 +25,7 @@ struct APIKeyField: View {
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(save)
                 Button(
-                    saved
+                    isSaved
                         ? Localization.appString("apiKey.saved", fallback: "Saved")
                         : Localization.appString("apiKey.save", fallback: "Save"),
                     action: save
@@ -44,7 +48,7 @@ struct APIKeyField: View {
                     Button("Remove", role: .destructive) {
                         onSave("")
                         draft = ""
-                        saved = false
+                        savedKey = nil
                     }
                     .buttonStyle(.borderless)
                     .font(.callout)
@@ -53,11 +57,15 @@ struct APIKeyField: View {
         }
         .onAppear { draft = currentKey }
         .onChange(of: currentKey) { _, new in
-            draft = new
-            saved = false
+            if new != draft {
+                draft = new
+                savedKey = nil
+            }
         }
-        .onChange(of: draft) { _, _ in
-            saved = false
+        .onChange(of: draft) { _, new in
+            if new != savedKey {
+                savedKey = nil
+            }
         }
     }
 
@@ -68,8 +76,9 @@ struct APIKeyField: View {
 
     private func save() {
         guard let key = Self.validatedKey(for: draft) else { return }
+        draft = key
         onSave(key)
-        saved = true
+        savedKey = key
     }
 }
 
