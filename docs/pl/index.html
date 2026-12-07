@@ -143,11 +143,34 @@
   header.hero { padding: 84px 0 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
   header.hero h1 { margin: 0; font-size: 52px; line-height: 1.12; font-weight: 700; letter-spacing: -1.2px; max-width: 15ch; text-wrap: balance; }
   header.hero .sub { margin: 0; font-size: 17px; line-height: 1.6; color: var(--label-secondary); max-width: 52ch; text-wrap: pretty; }
-  header.hero .cta { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 6px; }
+  header.hero .cta { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 6px; max-width: 100%; }
   header.hero .cta-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
   .btn.secondary { background: rgba(255,255,255,0.06); border-color: var(--hairline); color: var(--bone); }
+  .brew-install {
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+    padding: 6px 8px 6px 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--hairline); border-radius: 7px;
+  }
+  .brew-install code {
+    font-family: var(--font-mono); font-size: 12px; color: var(--bone);
+    overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+  }
+  .brew-install code::-webkit-scrollbar { display: none; }
+  .brew-copy {
+    flex-shrink: 0; border: 1px solid var(--hairline); background: rgba(255,255,255,0.08);
+    color: var(--bone); border-radius: 5px; padding: 4px 10px;
+    font-family: var(--font-ui); font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background var(--dur-phase) var(--ease-out), border-color var(--dur-phase) var(--ease-out), color var(--dur-phase) var(--ease-out);
+  }
+  .brew-copy:hover { background: rgba(255,255,255,0.14); border-color: rgba(242,239,233,0.35); }
+  .brew-copy:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .brew-copy[data-copied="true"] { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
   header.hero .req { font-size: 12px; color: var(--slate); }
-  @media (max-width: 620px) { header.hero h1 { font-size: 38px; } }
+  @media (max-width: 620px) { header.hero h1 { font-size: 38px; } .brew-install { display: flex; justify-content: space-between; width: 100%; } }
 
   .trust-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 2px 0 4px; }
   .trust-badge {
@@ -294,6 +317,7 @@
           <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Pobierz na macOS</a>
           <a class="btn secondary" href="https://github.com/conrader/plainsay" aria-label="Dodaj Plainsay gwiazdkę na GitHubie">★ GitHub</a>
         </div>
+        <div class="brew-install" role="group" aria-label="Zainstaluj przez Homebrew"><code id="brew-command">brew install --cask conrader/plainsay/plainsay</code><button type="button" class="brew-copy" data-copy-target="brew-command" data-copy-label="Kopiuj" data-copied-label="Skopiowano" data-copied-status="Polecenie Homebrew skopiowano do schowka." data-copy-error="Nie udało się skopiować automatycznie. Zaznacz polecenie, aby je skopiować." aria-label="Skopiuj polecenie instalacji Homebrew" hidden>Kopiuj</button><span class="sr-only" aria-live="polite" data-copy-status></span></div>
         <span class="req">Za darmo · Licencja MIT · macOS 14+, Apple silicon</span>
       </div>
     </header>
@@ -384,7 +408,10 @@
       <span class="text">Plainsay · dyktowanie na macOS · Licencja MIT</span>
       <span class="spacer"></span>
       <div class="links">
-        <a href="/vs/wispr-flow/">vs Wispr Flow</a>
+        <a href="/compare/" hreflang="en">Porównaj aplikacje</a>
+        <a href="/changelog/0.2.39/" hreflang="en">Nowości w 0.2.39</a>
+        <a href="/offline-mac-dictation/" hreflang="en">Dyktowanie offline (EN)</a>
+        <a href="/dictation-for-developers/" hreflang="en">Dla programistów (EN)</a>
         <a href="/why-on-device/">Why on-device</a>
         <a href="/how-it-works/">How it works</a>
         <a href="https://github.com/conrader/plainsay">Kod źródłowy</a>
@@ -532,6 +559,64 @@
     });
   }
   renderPlans();
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(helper);
+      if (ok) { resolve(); } else { reject(new Error("Copy command failed")); }
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy-target]"), function (button) {
+    var target = document.getElementById(button.getAttribute("data-copy-target"));
+    if (!target) { return; }
+    var status = button.parentElement && button.parentElement.querySelector("[data-copy-status]");
+    var copyLabel = button.getAttribute("data-copy-label") || button.textContent.trim();
+    var copiedLabel = button.getAttribute("data-copied-label") || "Copied";
+    var copiedStatus = button.getAttribute("data-copied-status") || "Copied Homebrew command to clipboard.";
+    var copyError = button.getAttribute("data-copy-error") || "Could not copy automatically. Select the command to copy it.";
+    var statusTimer = null;
+    var resetTimer = null;
+    button.hidden = false;
+    button.addEventListener("click", function () {
+      var text = target.textContent.trim();
+      copyText(text).then(function () {
+        button.textContent = copiedLabel;
+        button.setAttribute("data-copied", "true");
+        if (statusTimer) { window.clearTimeout(statusTimer); statusTimer = null; }
+        if (status) {
+          status.textContent = "";
+          statusTimer = window.setTimeout(function () {
+            status.textContent = copiedStatus;
+            statusTimer = null;
+          }, 10);
+        }
+        if (resetTimer) { window.clearTimeout(resetTimer); }
+        resetTimer = window.setTimeout(function () {
+          button.textContent = copyLabel;
+          button.removeAttribute("data-copied");
+          if (statusTimer) { window.clearTimeout(statusTimer); statusTimer = null; }
+          if (status) { status.textContent = ""; }
+          resetTimer = null;
+        }, 2000);
+      }, function () {
+        if (statusTimer) { window.clearTimeout(statusTimer); statusTimer = null; }
+        if (status) { status.textContent = copyError; }
+      });
+    });
+  });
 })();
 </script>
 <script src="/assets/platform-notice.js" defer></script>
