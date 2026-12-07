@@ -19,7 +19,8 @@ public struct CloudCleanupService: TextCleaning {
         timeout: TimeInterval = 15,
         session: URLSession = .shared
     ) {
-        self.baseURL = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
+        let trimmedBase = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.baseURL = trimmedBase.hasSuffix("/") ? String(trimmedBase.dropLast()) : trimmedBase
         self.sessionToken = sessionToken
         self.timeout = timeout
         self.session = session
@@ -28,7 +29,11 @@ public struct CloudCleanupService: TextCleaning {
     public func clean(_ transcript: String, dictionary: TermDictionary, style: CleanupStyle) async throws -> String {
         let trimmed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return trimmed }
-        guard let url = URL(string: "\(baseURL)/v1/cleanup") else {
+        guard !sessionToken.isEmpty else { throw CleanupError.missingAPIKey }
+        guard let url = URL(string: "\(baseURL)/v1/cleanup"),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty else {
             throw CleanupError.invalidEndpoint(baseURL)
         }
 

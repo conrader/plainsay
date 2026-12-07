@@ -159,8 +159,25 @@ struct OpenAICompatibleCleanupTests {
 
     @Test("A missing model fails before any request")
     func missingModelThrows() async {
-        await #expect(throws: CleanupError.missingModel) {
-            try await makeService(model: "").clean("hello", dictionary: TermDictionary(), style: .plain)
+        for model in ["", "   "] {
+            await #expect(throws: CleanupError.missingModel) {
+                try await makeService(model: model).clean("hello", dictionary: TermDictionary(), style: .plain)
+            }
+        }
+    }
+
+    @Test("An empty or schemeless custom base URL throws invalidEndpoint")
+    func invalidBaseURLThrows() async {
+        for badURL in ["", "   ", "localhost:11434/v1", "ftp://example.com/v1"] {
+            let service = OpenAICompatibleCleanupService(
+                baseURL: badURL,
+                apiKey: "test-key",
+                model: "gpt-5-mini",
+                session: MockURLProtocol.session()
+            )
+            await #expect(throws: CleanupError.invalidEndpoint(badURL.trimmingCharacters(in: .whitespacesAndNewlines))) {
+                try await service.clean("hello", dictionary: TermDictionary(), style: .plain)
+            }
         }
     }
 
@@ -363,6 +380,28 @@ struct BaseURLResolutionTests {
 
         #expect(settings.resolvedASRBaseURL == ASRProvider.groq.defaultBaseURL)
     }
+
+    @Test("Whitespace-only models fall back to defaults and pasted values are trimmed")
+    func trimsResolvedModelsAndCustomURLs() {
+        let settings = freshSettings()
+        settings.cleanupProvider = .gemini
+        settings.cleanupModel = "   \n "
+        #expect(settings.resolvedCleanupModel == CleanupProvider.gemini.defaultModel)
+
+        settings.cleanupModel = "  gemini-3.1-flash  "
+        #expect(settings.resolvedCleanupModel == "gemini-3.1-flash")
+
+        settings.cleanupProvider = .custom
+        settings.cleanupBaseURL = "  https://my-proxy.example.com/v1  "
+        #expect(settings.resolvedCleanupBaseURL == "https://my-proxy.example.com/v1")
+
+        settings.asrProvider = .groq
+        settings.asrModel = "  "
+        #expect(settings.resolvedASRModel == ASRProvider.groq.defaultModel)
+        settings.asrProvider = .custom
+        settings.asrBaseURL = "  http://localhost:8080/v1  "
+        #expect(settings.resolvedASRBaseURL == "http://localhost:8080/v1")
+    }
 }
 
 @Suite("Plainsay as the Polishing provider", .serialized)
@@ -402,5 +441,26 @@ struct PlainsayPolishingProviderTests {
         settings.cleanupEnabled = true
         settings.cleanupProvider = .plainsay
         #expect(settings.cleanupIsConfigured)
+    }
+
+    @Test("CloudCleanupService rejects empty token and malformed base URL")
+    func cloudCleanupValidatesTokenAndEndpoint() async {
+        let noToken = CloudCleanupService(
+            baseURL: "https://api.plainsay.app",
+            sessionToken: "",
+            session: MockURLProtocol.session()
+        )
+        await #expect(throws: CleanupError.missingAPIKey) {
+            try await noToken.clean("hello", dictionary: TermDictionary(), style: .plain)
+        }
+
+        let badEndpoint = CloudCleanupService(
+            baseURL: "   ",
+            sessionToken: "psk_test",
+            session: MockURLProtocol.session()
+        )
+        await #expect(throws: CleanupError.invalidEndpoint("")) {
+            try await badEndpoint.clean("hello", dictionary: TermDictionary(), style: .plain)
+        }
     }
 }
