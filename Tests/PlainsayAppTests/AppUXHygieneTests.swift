@@ -235,7 +235,7 @@ struct AppUXHygieneTests {
         await prepareGate.waitUntilEntered()
 
         // Simulate view disappearing while model download/prepare is still in flight.
-        session.cancel(isRecording: false) { cancelCount += 1 }
+        session.cancel { cancelCount += 1 }
         #expect(!session.isActive)
         #expect(cancelCount == 1)
 
@@ -320,7 +320,7 @@ struct AppUXHygieneTests {
         let task = try #require(session.recordTask)
         await startGate.waitUntilEntered()
 
-        session.cancel(isRecording: false) { cancelCount += 1 }
+        session.cancel { cancelCount += 1 }
         #expect(!session.isActive)
         #expect(cancelCount == 1)
 
@@ -331,6 +331,18 @@ struct AppUXHygieneTests {
         #expect(cancelCount == 2)
         #expect(sleepCount == 0)
         #expect(enrolled == nil)
+    }
+
+    @Test("Disappearing from an idle voice enrollment view does not cancel another window's recording")
+    @MainActor
+    func voiceEnrollmentIdleCancelDoesNotAbortSharedRecorder() {
+        let idleSession = VoiceEnrollmentSession()
+        var cancelCount = 0
+
+        idleSession.cancel { cancelCount += 1 }
+
+        #expect(cancelCount == 0)
+        #expect(!idleSession.isActive)
     }
 }
 

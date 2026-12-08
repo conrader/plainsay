@@ -1,6 +1,67 @@
 import AppKit
+import Observation
 import SwiftUI
 import PlainsayCore
+
+/// Owns the async request lifecycle and form state for `CloudSettingsView` so
+/// cancellation, re-entrancy guards, and input validation are directly testable.
+@MainActor
+@Observable
+final class CloudSettingsState {
+    var email = ""
+    var code = ""
+    var awaitingCode = false
+    private(set) var busy = false
+    var refreshing = false
+    private(set) var message: String?
+    private(set) var isError = false
+    @ObservationIgnored private(set) var activationTask: Task<Void, Never>?
+
+    nonisolated static func isPlausibleEmail(_ raw: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.contains(where: \.isWhitespace) else { return false }
+        let parts = trimmed.split(separator: "@", omittingEmptySubsequences: false)
+        return parts.count == 2 && !parts[0].isEmpty && !parts[1].isEmpty
+    }
+
+    func resetEmailEntry() {
+        guard !busy else { return }
+        awaitingCode = false
+        code = ""
+        message = nil
+        isError = false
+    }
+
+    func run(_ success: String?, _ work: @escaping () async throws -> Void) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            try await work()
+            isError = false
+            message = success
+        } catch is CancellationError {
+            return
+        } catch {
+            isError = true
+            message = error.localizedDescription
+        }
+    }
+
+    func scheduleActivationRefresh(_ action: @escaping @MainActor () async -> Void) {
+        guard !busy, !refreshing else { return }
+        activationTask?.cancel()
+        activationTask = Task { @MainActor [weak self] in
+            defer { self?.activationTask = nil }
+            await action()
+        }
+    }
+
+    func cancelBackgroundTasks() {
+        activationTask?.cancel()
+        activationTask = nil
+    }
+}
 
 /// Sign-in and subscription for Plainsay Cloud.
 ///
@@ -15,13 +76,7 @@ struct CloudSettingsView: View {
     /// transcription minutes, not Polishing requests.
     var showsUsage: Bool = true
 
-    @State private var email = ""
-    @State private var code = ""
-    @State private var awaitingCode = false
-    @State private var busy = false
-    @State private var refreshing = false
-    @State private var message: String?
-    @State private var isError = false
+    @State private var state = CloudSettingsState()
 
     var body: some View {
         Group {
@@ -31,13 +86,13 @@ struct CloudSettingsView: View {
                 signIn
             }
 
-            if let message {
+            if let message = state.message {
                 Text(message)
                     .font(.callout)
-                    .foregroundStyle(isError ? Color.orange : Color.secondary)
+                    .foregroundStyle(state.isError ? Color.orange : Color.secondary)
             }
         }
-        .task {
+        .task(id: cloud.isSignedIn) {
             guard cloud.isSignedIn else { return }
             await refresh()
         }
@@ -45,8 +100,11 @@ struct CloudSettingsView: View {
             // Returning from Stripe is the common path here. Refreshing on
             // activation makes the newly active subscription appear without
             // asking the user to close the assistant or relaunch Plainsay.
-            guard cloud.isSignedIn, !busy else { return }
-            Task { await refresh() }
+            guard cloud.isSignedIn else { return }
+            state.scheduleActivationRefresh { await refresh() }
+        }
+        .onDisappear {
+            state.cancelBackgroundTasks()
         }
     }
 
@@ -54,36 +112,35 @@ struct CloudSettingsView: View {
 
     @ViewBuilder
     private var signIn: some View {
-        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        if awaitingCode {
+        let emailValid = CloudSettingsState.isPlausibleEmail(state.email)
+        let trimmedCode = state.code.trimmingCharacters(in: .whitespacesAndNewlines)
+        if state.awaitingCode {
             HStack {
-                TextField("Six-digit code", text: $code)
+                TextField("Six-digit code", text: $state.code)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit {
-                        guard trimmedCode.count >= 6, !busy else { return }
+                        guard trimmedCode.count >= 6, !state.busy else { return }
                         Task { await verify() }
                     }
                 Button("Sign in") { Task { await verify() } }
-                    .disabled(trimmedCode.count < 6 || busy)
+                    .disabled(trimmedCode.count < 6 || state.busy)
             }
             Button("Use a different address") {
-                awaitingCode = false
-                code = ""
-                message = nil
+                state.resetEmailEntry()
             }
             .buttonStyle(.borderless)
             .font(.callout)
+            .disabled(state.busy)
         } else {
             HStack {
-                TextField("Email", text: $email, prompt: Text("you@example.com"))
+                TextField("Email", text: $state.email, prompt: Text("you@example.com"))
                     .textFieldStyle(.roundedBorder)
                     .onSubmit {
-                        guard trimmedEmail.contains("@"), !busy else { return }
+                        guard emailValid, !state.busy else { return }
                         Task { await requestCode() }
                     }
                 Button("Send code") { Task { await requestCode() } }
-                    .disabled(!trimmedEmail.contains("@") || busy)
+                    .disabled(!emailValid || state.busy)
             }
             Text("We email a six-digit code. No password to remember.")
                 .font(.callout)
@@ -146,7 +203,7 @@ struct CloudSettingsView: View {
             HStack {
                 if account.isActive {
                     Button("Manage subscription") { Task { await openPortal() } }
-                        .disabled(busy)
+                        .disabled(state.busy)
                 } else {
                     Button(
                         Localization.appString(
@@ -155,27 +212,27 @@ struct CloudSettingsView: View {
                         )
                     ) { Task { await subscribe(annual: false) } }
                         .buttonStyle(.borderedProminent)
-                        .disabled(busy)
+                        .disabled(state.busy)
                     Button(
                         Localization.appString("cloud.subscribeAnnual", fallback: "US$40 gross/year (VAT included)")
                     ) { Task { await subscribe(annual: true) } }
-                        .disabled(busy)
+                        .disabled(state.busy)
                 }
                 Spacer()
                 Button("Sign out") { Task { await signOut() } }
                     .buttonStyle(.borderless)
-                    .disabled(busy)
+                    .disabled(state.busy)
             }
         } else {
             HStack(spacing: 10) {
-                if busy || message == nil {
+                if state.busy || state.message == nil {
                     ProgressView().controlSize(.small)
                 } else {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(.orange)
                 }
                 Text(
-                    busy || message == nil
+                    state.busy || state.message == nil
                         ? Localization.appString("cloud.checking", fallback: "Checking your subscription…")
                         : Localization.appString("cloud.unavailable", fallback: "Account status is unavailable")
                 )
@@ -183,10 +240,10 @@ struct CloudSettingsView: View {
                 .foregroundStyle(.secondary)
                 Spacer()
                 Button("Retry") { Task { await refresh() } }
-                    .disabled(busy)
+                    .disabled(state.busy)
                 Button("Sign out") { Task { await signOut() } }
                     .buttonStyle(.borderless)
-                    .disabled(busy)
+                    .disabled(state.busy)
             }
         }
     }
@@ -194,21 +251,21 @@ struct CloudSettingsView: View {
     // MARK: - Actions
 
     private func requestCode() async {
-        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        await run(Localization.appString("cloud.codeSent", fallback: "Code sent. Check your email.")) {
+        let trimmedEmail = state.email.trimmingCharacters(in: .whitespacesAndNewlines)
+        await state.run(Localization.appString("cloud.codeSent", fallback: "Code sent. Check your email.")) {
             try await cloud.requestEmailCode(trimmedEmail)
-            awaitingCode = true
+            state.awaitingCode = true
         }
     }
 
     private func verify() async {
-        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedEmail = state.email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedCode = state.code.trimmingCharacters(in: .whitespacesAndNewlines)
         var verified = false
-        await run(nil) {
+        await state.run(nil) {
             try await cloud.verifyEmailCode(trimmedEmail, code: trimmedCode)
-            awaitingCode = false
-            code = ""
+            state.awaitingCode = false
+            state.code = ""
             verified = true
         }
         // Run `refresh()` after the outer `run` finishes so a refresh failure
@@ -221,7 +278,7 @@ struct CloudSettingsView: View {
     }
 
     private func subscribe(annual: Bool) async {
-        await run(
+        await state.run(
             Localization.appString(
                 "cloud.finishInBrowser", fallback: "Finish in your browser, then come back — this updates on its own."
             )
@@ -231,11 +288,11 @@ struct CloudSettingsView: View {
     }
 
     private func openPortal() async {
-        await run(nil) { NSWorkspace.shared.open(try await cloud.portalURL()) }
+        await state.run(nil) { NSWorkspace.shared.open(try await cloud.portalURL()) }
     }
 
     private func signOut() async {
-        await run(nil) {
+        await state.run(nil) {
             try await cloud.signOut()
             if ProviderFactory.cloudSessionToken != nil {
                 clearCloudState()
@@ -246,11 +303,11 @@ struct CloudSettingsView: View {
 
     /// Pulls account state and, if subscribed, the session token.
     private func refresh() async {
-        guard !refreshing else { return }
-        refreshing = true
-        defer { refreshing = false }
+        guard !state.refreshing, !state.busy else { return }
+        state.refreshing = true
+        defer { state.refreshing = false }
 
-        await run(nil) {
+        await state.run(nil) {
             do {
                 let account = try await cloud.refreshAccount()
                 guard account.isActive else {
@@ -281,18 +338,5 @@ struct CloudSettingsView: View {
 
     private func clearCloudState() {
         ProviderFactory.cloudSessionToken = nil
-    }
-
-    private func run(_ success: String?, _ work: @escaping () async throws -> Void) async {
-        busy = true
-        defer { busy = false }
-        do {
-            try await work()
-            isError = false
-            message = success
-        } catch {
-            isError = true
-            message = error.localizedDescription
-        }
     }
 }

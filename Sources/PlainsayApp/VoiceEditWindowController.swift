@@ -14,29 +14,49 @@ final class VoiceEditModel {
     var detailsReviewed = false
     var message: String?
     var applied = false
-    private let selection: SelectedText?
+    private let capturedText: String?
     private let settings: PlainsaySettings
     /// Asked right before every hosted request: the window may have opened before private was armed.
     private let editGate: HostedEditGate
     /// The running Preview; settles busy even if private is armed and disarmed meanwhile.
     private let previewRequest: HostedEditSlot
+    private let replaceAction: (@MainActor (String) async throws -> Void)?
+    private let activateApp: @MainActor () -> Void
     private var work: Task<Void, Never>?
+    var activeWork: Task<Void, Never>? { work }
 
-    init(selection: SelectedText?, settings: PlainsaySettings, message: String?, editGate: HostedEditGate = HostedEditGate()) {
-        self.selection = selection
+    init(
+        selection: SelectedText?,
+        settings: PlainsaySettings,
+        message: String?,
+        editGate: HostedEditGate = HostedEditGate(),
+        capturedText: String? = nil,
+        replaceAction: (@MainActor (String) async throws -> Void)? = nil,
+        activateApp: @escaping @MainActor () -> Void = { NSApp?.activate(ignoringOtherApps: true) }
+    ) {
+        self.capturedText = selection?.text ?? capturedText
         self.settings = settings
-        self.original = selection?.text ?? ""
+        self.original = self.capturedText ?? ""
         self.message = message
         self.editGate = editGate
         self.previewRequest = HostedEditSlot(gate: editGate)
+        if let replaceAction {
+            self.replaceAction = replaceAction
+        } else if let selection {
+            self.replaceAction = { try await selection.replace(with: $0) }
+        } else {
+            self.replaceAction = nil
+        }
+        self.activateApp = activateApp
     }
 
     var providerName: String { settings.cleanupProvider.displayName }
-    var canReplace: Bool { selection != nil && selection?.text == original && !applied }
+    var canReplace: Bool { replaceAction != nil && capturedText == original && !applied }
     var ready: Bool { review != nil && (!review!.needsAttention || detailsReviewed) && !busy }
 
     private func invalidate() {
         work?.cancel()
+        work = nil
         previewRequest.cancel()
         busy = false
         review = nil
@@ -45,9 +65,15 @@ final class VoiceEditModel {
         message = nil
     }
 
+    func clearReview() {
+        review = nil
+        diff = nil
+        detailsReviewed = false
+        message = nil
+    }
+
     func preview() {
-        work?.cancel()
-        previewRequest.cancel()
+        cancel()
         let request = VoiceEditRequest(original: original, instruction: instruction)
         do {
             try editGate.check()
@@ -76,22 +102,22 @@ final class VoiceEditModel {
     }
 
     func replace() {
-        guard ready, canReplace, let selection, let review else { return }
+        guard ready, canReplace, let replaceAction, let review else { return }
         busy = true
         work = Task { [weak self] in
             do {
-                try await selection.replace(with: review.replacement)
-                guard !Task.isCancelled else { return }
-                self?.work = nil
-                self?.applied = true
-                self?.message = "Replacement sent. Check the text in your app. Your original remains available here."
-                self?.busy = false
+                try await replaceAction(review.replacement)
+                guard !Task.isCancelled, let self else { return }
+                self.work = nil
+                self.applied = true
+                self.message = "Replacement sent. Check the text in your app. Your original remains available here."
+                self.busy = false
             } catch {
-                guard !Task.isCancelled else { return }
-                self?.work = nil
-                self?.message = error.localizedDescription
-                self?.busy = false
-                NSApp.activate(ignoringOtherApps: true)
+                guard !Task.isCancelled, let self else { return }
+                self.work = nil
+                self.message = error.localizedDescription
+                self.busy = false
+                self.activateApp()
             }
         }
     }
@@ -135,7 +161,7 @@ final class VoiceEditWindowController: NSObject, NSWindowDelegate {
                 window.deminiaturize(nil)
             }
             if window.isVisible {
-                NSApp.activate(ignoringOtherApps: true)
+                NSApp?.activate(ignoringOtherApps: true)
                 window.makeKeyAndOrderFront(nil)
                 return
             }
@@ -160,7 +186,7 @@ final class VoiceEditWindowController: NSObject, NSWindowDelegate {
         window.delegate = self
         window.center()
         self.window = window
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp?.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
 
@@ -194,7 +220,7 @@ private struct VoiceEditView: View {
                     comparison("Original · removed text is struck through", parts: diff.before, before: true)
                     comparison("Your edit · added text is underlined", parts: diff.after, before: false)
                 }
-                Button("Change the request") { model.review = nil; model.diff = nil; instructionFocused = true }
+                Button("Change the request") { model.clearReview(); instructionFocused = true }
                     .disabled(model.busy)
             } else {
                 Text("Original text").font(.headline)

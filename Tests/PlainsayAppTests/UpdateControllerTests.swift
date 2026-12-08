@@ -70,7 +70,7 @@ struct UpdateControllerTests {
         #expect(controller.lastCheckDescription == checkedAt.formatted(date: .abbreviated, time: .shortened))
     }
 
-    @Test("checkForUpdates forwards to the underlying driver")
+    @Test("checkForUpdates forwards to the underlying driver only when canCheck is true")
     @MainActor
     func checkForUpdatesForwardsToDriver() {
         let driver = FakeUpdateDriver()
@@ -78,6 +78,34 @@ struct UpdateControllerTests {
 
         controller.checkForUpdates()
         #expect(driver.checkCalls == 1)
+
+        driver.emitCanCheck(false)
+        controller.checkForUpdates()
+        #expect(driver.checkCalls == 1)
+
+        driver.emitCanCheck(true)
+        controller.checkForUpdates()
+        #expect(driver.checkCalls == 2)
+    }
+
+    @Test("Independent lastUpdateCheckDate updates trigger Observation without a canCheck transition")
+    @MainActor
+    func independentLastCheckDateTriggersObservation() {
+        let driver = FakeUpdateDriver()
+        let controller = UpdateController(driver: driver)
+        let checkedAt = Date(timeIntervalSince1970: 1_780_000_000)
+
+        let lastCheckChanged = OSAllocatedUnfairLock(initialState: 0)
+        withObservationTracking {
+            _ = controller.lastCheckDescription
+        } onChange: {
+            lastCheckChanged.withLock { $0 += 1 }
+        }
+
+        driver.emitLastUpdateCheckDate(checkedAt)
+        #expect(lastCheckChanged.withLock { $0 } == 1)
+        #expect(controller.lastCheckDate == checkedAt)
+        #expect(controller.lastCheckDescription == checkedAt.formatted(date: .abbreviated, time: .shortened))
     }
 }
 
@@ -89,6 +117,7 @@ private final class FakeUpdateDriver: UpdateDriver {
     var lastUpdateCheckDate: Date?
     var checkCalls = 0
     private var canCheckHandler: (@MainActor (Bool) -> Void)?
+    private var lastCheckDateHandler: (@MainActor (Date?) -> Void)?
 
     func checkForUpdates() {
         checkCalls += 1
@@ -99,8 +128,18 @@ private final class FakeUpdateDriver: UpdateDriver {
         return NSObject()
     }
 
+    func observeLastUpdateCheckDate(_ onChange: @escaping @MainActor (Date?) -> Void) -> AnyObject {
+        lastCheckDateHandler = onChange
+        return NSObject()
+    }
+
     func emitCanCheck(_ value: Bool) {
         canCheckForUpdates = value
         canCheckHandler?(value)
+    }
+
+    func emitLastUpdateCheckDate(_ date: Date?) {
+        lastUpdateCheckDate = date
+        lastCheckDateHandler?(date)
     }
 }

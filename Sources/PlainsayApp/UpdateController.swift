@@ -14,6 +14,7 @@ protocol UpdateDriver: AnyObject {
     var lastUpdateCheckDate: Date? { get }
     func checkForUpdates()
     func observeCanCheckForUpdates(_ onChange: @escaping @MainActor (Bool) -> Void) -> AnyObject
+    func observeLastUpdateCheckDate(_ onChange: @escaping @MainActor (Date?) -> Void) -> AnyObject
 }
 
 @MainActor
@@ -21,16 +22,22 @@ private final class SparkleUpdateDriver: UpdateDriver {
     private let controller: SPUStandardUpdaterController
 
     init() {
-        // `startingUpdater: true` begins the scheduled-check timer.
-        // SUEnableAutomaticChecks in Info.plist defaults this on — outside
-        // the App Store, this is the only way a fix reaches anyone, so
-        // opt-out (a Settings toggle, bound to `automaticallyChecks` below)
-        // beats opt-in here, not the reverse.
+        // Start the updater explicitly rather than via `startingUpdater: true`:
+        // `SPUStandardUpdaterController.startUpdater` pops up a blocking modal
+        // NSAlert on failure (e.g. unbundled dev runs), whereas `updater.start()`
+        // returns an error we can log while leaving `canCheckForUpdates == false`.
+        // SUEnableAutomaticChecks in Info.plist still defaults scheduled checks
+        // on — outside the App Store, opt-out beats opt-in.
         controller = SPUStandardUpdaterController(
-            startingUpdater: true,
+            startingUpdater: false,
             updaterDelegate: nil,
             userDriverDelegate: nil
         )
+        do {
+            try controller.updater.start()
+        } catch {
+            Log.pipeline.error("Sparkle updater failed to start: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     var canCheckForUpdates: Bool { controller.updater.canCheckForUpdates }
@@ -53,15 +60,28 @@ private final class SparkleUpdateDriver: UpdateDriver {
 
     func observeCanCheckForUpdates(_ onChange: @escaping @MainActor (Bool) -> Void) -> AnyObject {
         // Sparkle exposes this via KVO; returning the token lets
-        // UpdateController keep observation alive for its lifetime.
+        // UpdateController keep observation alive for its lifetime. Read the
+        // live property on the main actor rather than capturing `change.newValue`
+        // so out-of-order async tasks cannot overwrite newer state with a stale value.
         controller.updater.observe(
             \.canCheckForUpdates,
             options: [.new]
-        ) { @Sendable [weak self] _, change in
-            let observed = change.newValue
+        ) { @Sendable [weak self] _, _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                onChange(observed ?? self.controller.updater.canCheckForUpdates)
+                onChange(self.controller.updater.canCheckForUpdates)
+            }
+        }
+    }
+
+    func observeLastUpdateCheckDate(_ onChange: @escaping @MainActor (Date?) -> Void) -> AnyObject {
+        controller.updater.observe(
+            \.lastUpdateCheckDate,
+            options: [.new]
+        ) { @Sendable [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                onChange(self.controller.updater.lastUpdateCheckDate)
             }
         }
     }
@@ -77,6 +97,7 @@ private final class SparkleUpdateDriver: UpdateDriver {
 final class UpdateController {
     @ObservationIgnored private let driver: any UpdateDriver
     @ObservationIgnored private var canCheckObservation: AnyObject?
+    @ObservationIgnored private var lastCheckDateObservation: AnyObject?
 
     /// Mirrors Sparkle's own gate so the menu item can disable itself while a
     /// check is already running.
@@ -104,10 +125,17 @@ final class UpdateController {
                 self.lastCheckDate = updatedDate
             }
         }
+        lastCheckDateObservation = driver.observeLastUpdateCheckDate { [weak self] updatedDate in
+            guard let self else { return }
+            if self.lastCheckDate != updatedDate {
+                self.lastCheckDate = updatedDate
+            }
+        }
     }
 
     /// The user asked. Always shows UI, including "you're up to date".
     func checkForUpdates() {
+        guard canCheck, driver.canCheckForUpdates else { return }
         driver.checkForUpdates()
     }
 
