@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Voice Dictation for Email, Slack, Teams &amp; Messages — Plainsay</title>
+<meta name="description" content="Dictate into Apple Mail, Gmail, Superhuman, Slack, Teams, and Messages on Mac. Per-app profiles, Email mode, Voice Edit, Private mode, and free MIT Local mode.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Mac Voice Dictation for Email, Slack, Teams &amp; Messages — Plainsay">
+<meta property="og:description" content="Dictate into Apple Mail, Gmail, Superhuman, Slack, Teams, and Messages on Mac. Per-app profiles, Email mode, Voice Edit, Private mode, and free MIT Local mode.">
+<meta property="og:url" content="https://plainsay.app/dictation-for-email-slack/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mac Voice Dictation for Email, Slack, Teams &amp; Messages — Plainsay">
+<meta name="twitter:description" content="Dictate into Apple Mail, Gmail, Superhuman, Slack, Teams, and Messages on Mac. Per-app profiles, Email mode, Voice Edit, Private mode, and free MIT Local mode.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/dictation-for-email-slack/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 126px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Mac Voice Dictation for Email, Slack, Teams & Messages", "description": "Dictate into Apple Mail, Gmail, Superhuman, Slack, Teams, and Messages on Mac. Per-app profiles, Email mode, Voice Edit, Private mode, and free MIT Local mode.", "url": "https://plainsay.app/dictation-for-email-slack/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-email-slack/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Mac Dictation for Email, Slack & Messages", "item": "https://plainsay.app/dictation-for-email-slack/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Plainsay use different formatting for Slack and Apple Mail or Gmail?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Per-app dictation profiles (v0.2.39) match the frontmost app's bundle identifier when recording starts. You can define up to 20 named profiles—keeping Polishing off for fast raw replies in Slack or Messages while enabling Polishing and Email mode formatting in Apple Mail, Superhuman, or your browser."}}, {"@type": "Question", "name": "How does Voice Edit selected text work when revising an email?", "acceptedAnswer": {"@type": "Answer", "text": "Select a paragraph in your email or chat draft, press Control–Option–Command–E (⌃⌥⌘E), and speak an instruction such as 'make this more concise'. Plainsay shows a diff preview that flags changes to names, numbers, and links before replacing your selection. Voice Edit uses your configured Polishing provider (Gemini, Anthropic, OpenAI, OpenRouter, or a compatible local endpoint); a Plainsay Cloud subscription alone does not enable selected-text Voice Edit."}}, {"@type": "Question", "name": "How can I dictate a sensitive DM or confidential message without saving History?", "acceptedAnswer": {"@type": "Answer", "text": "Arm Private next dictation from the Plainsay menu bar (added in v0.2.39). That single utterance stays strictly on your loaded local model, skips Polishing, writes nothing to local History, crash-recovery audio, or debug audio, never falls back to Cloud, and marks clipboard writes concealed and transient."}}, {"@type": "Question", "name": "Do I need a paid plan to dictate emails and Slack messages?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plainsay's MIT-licensed Local mode is permanently free with no account, no word limit, and local WhisperKit or NVIDIA Parakeet TDT 0.6B v3 transcription. Optional Plainsay Cloud (US$4/month or US$40/year, VAT included, 900 minutes per rolling 30 days) adds hosted transcription, Polishing, Auto-translate, and automatic email layout without managing API keys or downloading models."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Dictation for Email, Slack &amp; Messages</div>
+      <h1>Mac voice dictation for Email, Slack, Teams, and Messages.</h1>
+      <p class="sub">Reply to Slack threads in seconds and draft structured emails in Apple Mail, Gmail, or Superhuman without reformatting by hand. Plainsay v0.2.39 gives you bundle-ID per-app profiles, Voice Edit with diff previews, ephemeral Private mode, and free MIT-licensed Local mode on Apple silicon.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free offline Local mode · No account or word limit · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Per-app profiles: raw speed in Slack vs. Email mode in Mail</h2>
+      <p>A quick message in Slack or Apple Messages should sound natural and land instantly; a client update in Apple Mail, Gmail, or Superhuman needs greetings, clean paragraphs, and a sign-off. Plainsay v0.2.39 lets you define up to <strong>20 named per-app profiles</strong> (up to 20 apps per profile) matched automatically to the frontmost app’s bundle identifier when you start speaking:</p>
+      <div class="table-wrap" role="region" aria-label="Example per-app profiles for messaging and email apps" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">App</th>
+              <th scope="col">Recommended profile setup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Slack, Teams &amp; Messages</th>
+              <td>Keep Polishing off for instant local turnaround (0.10 s average on M4 with Parakeet v3), casual direct phrasing, and up to <strong>200 extra vocabulary terms</strong> for channel names, teammates, and internal acronyms.</td>
+            </tr>
+            <tr>
+              <th scope="row">Apple Mail &amp; Superhuman</th>
+              <td>Enable <strong>Polishing</strong> and <strong>Email mode</strong> (unlocked with optional Plainsay Cloud or a style-aware BYOK/local endpoint) so spoken greetings, body paragraphs, and sign-offs format cleanly as an email.</td>
+            </tr>
+            <tr>
+              <th scope="row">Gmail &amp; webmail (Safari / Chrome)</th>
+              <td>Attach a profile to your browser or keep a dedicated webmail app (like Gmail as a Safari Web App) so Email mode and your client vocabulary apply automatically without affecting Slack or docs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Per-app profiles can also override translation targets independently—so you can dictate a reply in one language and format an email in another. See <a href="/multilingual-mac-dictation/">Multilingual &amp; bilingual Mac dictation</a>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Voice Edit selected text &amp; instant local fixes</h2>
+      <p>Writing email and team updates is mostly revising what is already on screen. Plainsay gives you two ways to edit by voice without touching the trackpad:</p>
+      <div class="flow">
+        <div class="step"><span class="where local">VOICE EDIT (<code>⌃⌥⌘E</code>)</span><span class="what"><strong>Rewrite selected text with a diff preview.</strong> Highlight a paragraph in Mail, Gmail, or Slack, press <code>⌃⌥⌘E</code>, and say <em>“make this shorter”</em> or <em>“turn this into three bullets”</em>. Plainsay shows a diff preview that flags changes to names, numbers, and links before replacing your selection.</span></div>
+        <div class="step"><span class="where local">QUICK FIX (<code>⌃⌥⌘R</code>)</span><span class="what"><strong>Local last-dictation repair.</strong> Press <code>⌃⌥⌘R</code> right after pasting and say <em>“change Tuesday to Thursday”</em> or <em>“undo that”</em>. Simple replace and undo commands run locally without selecting text first.</span></div>
+      </div>
+      <p class="note">Selected-text Voice Edit uses your configured Polishing provider (Gemini, Anthropic, OpenAI, OpenRouter API key in macOS Keychain, or a compatible local endpoint). A Plainsay Cloud subscription alone does not enable selected-text Voice Edit.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Private next dictation for sensitive DMs &amp; credentials</h2>
+      <p>Even if you normally use Polishing or Cloud for everyday email, some messages should never leave your Mac or sit in local history—HR feedback, salary numbers, legal notes, or a one-time code.</p>
+      <div class="callout win">
+        <div class="t">Ephemeral capture with Private next dictation (v0.2.39)</div>
+        Arm <strong>Private next dictation</strong> from the Plainsay menu bar before speaking a sensitive message. That single dictation runs strictly on your already-loaded local model, skips Polishing, writes nothing to History, crash-recovery audio, or debug audio, never falls back to Cloud, and marks clipboard writes concealed and transient so clipboard managers can ignore them.
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Custom terms &amp; remembered corrections for teammate names</h2>
+      <p>Every team has names, product codenames, and acronyms that general speech models mangle. Plainsay handles them locally on your Mac:</p>
+      <ul class="plain">
+        <li><b>Custom vocabulary &amp; suggestions.</b> Add teammate names, customer accounts, and jargon in Settings—or attach up to 200 extra terms to a specific Slack or Mail profile. Plainsay can propose recurring terms from saved dictations, and nothing is added unless you click <strong>Add</strong>.</li>
+        <li><b>Remembered corrections (v0.2.39).</b> Save a recurring misheard name or acronym as an exact local replacement rule. Remembered corrections run locally after Polishing and are never sent in a speech prompt or a Polishing request.</li>
+        <li><b>Local-first privacy by default.</b> In free, MIT-licensed Local mode with Polishing off (or pointed at a compatible local endpoint), audio and message text stay on your Mac using WhisperKit or NVIDIA Parakeet TDT 0.6B v3—with compiled-in SHA-256 and git-blob SHA-1 model verification.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Free Local mode vs. optional Plainsay Cloud</h2>
+      <p>You do not need a subscription to dictate into Email, Slack, Teams, or Messages:</p>
+      <ul class="plain">
+        <li><b>Plainsay Local (Free, MIT-licensed).</b> Unlimited on-device transcription with WhisperKit or Parakeet v3, up to 10 minutes per recording, custom vocabulary, remembered corrections, per-app profiles, Private next dictation, and on-device Voice Filter. No account or word limit.</li>
+        <li><b>Optional Plainsay Cloud (US$4/month or US$40/year, VAT included).</b> Adds hosted transcription and Polishing without downloading a local model or managing API keys, plus Auto-translate (<code>⌃⌥⌘T</code>) and automatic Email mode formatting—up to 900 transcription minutes per rolling 30 days.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Can Plainsay use different formatting for Slack and Apple Mail or Gmail?</summary>
+          <p>Yes. Per-app dictation profiles (v0.2.39) match the frontmost app’s bundle identifier when recording starts. You can define up to 20 named profiles—keeping Polishing off for fast raw replies in Slack or Messages while enabling Polishing and Email mode formatting in Apple Mail, Superhuman, or your browser.</p>
+        </details>
+        <details>
+          <summary>How does Voice Edit selected text work when revising an email?</summary>
+          <p>Select a paragraph in your email or chat draft, press Control–Option–Command–E (<code>⌃⌥⌘E</code>), and speak an instruction such as <em>“make this more concise”</em>. Plainsay shows a diff preview that flags changes to names, numbers, and links before replacing your selection. Voice Edit uses your configured Polishing provider (Gemini, Anthropic, OpenAI, OpenRouter, or a compatible local endpoint); a Plainsay Cloud subscription alone does not enable selected-text Voice Edit.</p>
+        </details>
+        <details>
+          <summary>How can I dictate a sensitive DM or confidential message without saving History?</summary>
+          <p>Arm <strong>Private next dictation</strong> from the Plainsay menu bar (added in v0.2.39). That single utterance stays strictly on your loaded local model, skips Polishing, writes nothing to local History, crash-recovery audio, or debug audio, never falls back to Cloud, and marks clipboard writes concealed and transient.</p>
+        </details>
+        <details>
+          <summary>Do I need a paid plan to dictate emails and Slack messages?</summary>
+          <p>No. Plainsay’s MIT-licensed Local mode is permanently free with no account, no word limit, and local WhisperKit or NVIDIA Parakeet TDT 0.6B v3 transcription. Optional Plainsay Cloud (US$4/month or US$40/year, VAT included, 900 minutes per rolling 30 days) adds hosted transcription, Polishing, Auto-translate, and automatic email layout without managing API keys or downloading models.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/dictation-for-adhd/">Mac dictation for ADHD &amp; fast-thinking workflows</a> — instant Right ⌘ capture and History recovery. <a href="/dictation-for-developers/">Local Mac dictation for developers</a> — terminals, IDEs, and per-app profiles. <a href="/private-mac-dictation/">Private voice dictation for Mac</a> — Private next dictation and exact network boundaries. <a href="/multilingual-mac-dictation/">Multilingual &amp; bilingual Mac dictation</a> — 25–99 languages and Auto-translate. <a href="/free-mac-dictation/">Free Mac dictation without a subscription</a> — MIT Local mode with no word cap. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Clear your inbox and Slack queue faster with your voice.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/private-mac-dictation/">Private guide</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
