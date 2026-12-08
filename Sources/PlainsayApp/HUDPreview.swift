@@ -124,6 +124,7 @@ func showHUDPreviewWindow() {
     )
     window.title = "Plainsay HUD states"
     window.contentView = NSHostingView(rootView: HUDPreview())
+    window.isReleasedWhenClosed = false
     window.center()
     window.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)

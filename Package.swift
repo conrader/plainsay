@@ -50,5 +50,9 @@ let package = Package(
             name: "MiniTranscribeServer",
             dependencies: ["PlainsayCore"]
         ),
+        .testTarget(
+            name: "ToolsTests",
+            dependencies: ["BenchmarkCLI", "MiniTranscribeServer", "PlainsayCore"]
+        ),
     ]
 )

@@ -56,6 +56,69 @@ struct AppWindowsAndSettingsHardeningTests {
         #expect(createdWindows.count == 2)
     }
 
+    @Test("SetupAssistantWindowController deminiaturizes, detaches delegate on close, and persists version on finish")
+    @MainActor
+    func setupAssistantLifecycleAndFinish() throws {
+        let (coordinator, settings) = try makeCoordinatorAndSettings()
+        var createdWindows: [FakeManagedWindow] = []
+        var activateCount = 0
+        var accessoryRestoreCount = 0
+
+        let controller = SetupAssistantWindowController(
+            settings: settings,
+            coordinator: coordinator,
+            permissionStatus: PermissionStatus(),
+            voiceEnrollment: VoiceEnrollment(),
+            onSpeechConfirmed: { _ in },
+            makeWindow: { _ in
+                let win = FakeManagedWindow()
+                createdWindows.append(win)
+                return win
+            },
+            activateApp: { activateCount += 1 },
+            restoreAccessoryPolicy: { accessoryRestoreCount += 1 }
+        )
+
+        #expect(!settings.onboardingWasPresented)
+        controller.show()
+        #expect(settings.onboardingWasPresented)
+        #expect(createdWindows.count == 1)
+        let first = createdWindows[0]
+        #expect(first.delegate === controller)
+        #expect(first.events == [.makeKeyAndOrderFront])
+        #expect(activateCount == 1)
+
+        first.isMiniaturized = true
+        first.events.removeAll()
+        controller.show()
+        #expect(createdWindows.count == 1)
+        #expect(first.events == [.deminiaturize, .makeKeyAndOrderFront])
+        #expect(!first.isMiniaturized)
+
+        controller.finish()
+        #expect(settings.onboardingVersion == PlainsaySettings.currentOnboardingVersion)
+        #expect(first.events.contains(.close))
+
+        controller.windowWillClose(Notification(name: NSWindow.willCloseNotification, object: first))
+        #expect(controller.window == nil)
+        #expect(first.delegate == nil)
+        #expect(accessoryRestoreCount == 1)
+    }
+
+    @Test("TrayMark rejects non-positive, non-finite, and oversized heights without trapping")
+    @MainActor
+    func trayMarkRejectsInvalidHeights() {
+        #expect(TrayMark.image(height: 0) == nil)
+        #expect(TrayMark.image(height: -16) == nil)
+        #expect(TrayMark.image(height: .nan) == nil)
+        #expect(TrayMark.image(height: .infinity) == nil)
+        #expect(TrayMark.image(height: 1e6) == nil)
+
+        let normal = TrayMark.image(height: 16)
+        #expect(normal != nil)
+        #expect(normal?.isTemplate == true)
+    }
+
     @Test("DictationCorrectionWindow deminiaturizes and cleanly replaces window when dictation changes")
     @MainActor
     func correctionWindowDeminiaturizesAndReplacesStaleWindow() throws {
