@@ -57,8 +57,10 @@ public final class HotkeyMonitor {
     /// away from the frontmost app. Returning `false` leaves Escape alone.
     public var onCancel: (() -> Bool)?
 
-    private var tap: CFMachPort?
-    private var runLoopSource: CFRunLoopSource?
+    /// `nonisolated(unsafe)` because mutations happen only on `@MainActor`,
+    /// while `deinit` tears them down exclusively when no other references remain.
+    private nonisolated(unsafe) var tap: CFMachPort?
+    private nonisolated(unsafe) var runLoopSource: CFRunLoopSource?
     private var isDown = false
     /// If the cancelling key-down was consumed, consume its repeats and key-up
     /// too. Delivering only half a key press to another app can strand its own
@@ -66,6 +68,12 @@ public final class HotkeyMonitor {
     private var consumesEscapeSequence = false
 
     static let escapeKeyCode: UInt16 = 53
+    private static let correctionChord = TranslationHotkey(
+        keyCode: 15, requiredFlags: [.maskControl, .maskAlternate, .maskCommand]
+    )
+    private static let voiceEditChord = TranslationHotkey(
+        keyCode: 14, requiredFlags: [.maskControl, .maskAlternate, .maskCommand]
+    )
 
     public private(set) var isRunning = false
 
@@ -73,9 +81,9 @@ public final class HotkeyMonitor {
         self.binding = binding
     }
 
-    // No deinit teardown: the tap and run loop source are main-actor state, and
-    // a nonisolated deinit cannot touch them. Callers use `stop()`, which the
-    // coordinator does on termination.
+    deinit {
+        Self.tearDown(tap: tap, runLoopSource: runLoopSource)
+    }
 
     public static func inputMonitoringAuthorized() -> Bool {
         // A tap can be created but stays disabled without permission; asking
@@ -124,16 +132,20 @@ public final class HotkeyMonitor {
         isRunning = true
     }
 
+    private nonisolated static func tearDown(tap: CFMachPort?, runLoopSource: CFRunLoopSource?) {
+        if let tap {
+            CGEvent.tapEnable(tap: tap, enable: false)
+            CFMachPortInvalidate(tap)
+        }
+        if let runLoopSource {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+            CFRunLoopSourceInvalidate(runLoopSource)
+        }
+    }
+
     public func stop() {
         if isRunning {
-            if let tap {
-                CGEvent.tapEnable(tap: tap, enable: false)
-                CFMachPortInvalidate(tap)
-            }
-            if let runLoopSource {
-                CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
-                CFRunLoopSourceInvalidate(runLoopSource)
-            }
+            Self.tearDown(tap: tap, runLoopSource: runLoopSource)
             tap = nil
             runLoopSource = nil
             isRunning = false
@@ -172,33 +184,31 @@ public final class HotkeyMonitor {
     /// `Sendable`, and everything we need from it is read on the tap's thread.
     @discardableResult
     func handle(type: CGEventType, keyCode: UInt16, flags: UInt64, isAutorepeat: Bool) -> Bool {
-        if keyCode == 15 {
-            if type == .keyUp, consumesCorrectionSequence {
-                consumesCorrectionSequence = false
-                return true
-            }
-            if type == .keyDown, consumesCorrectionSequence { return true }
-            let chord = TranslationHotkey(keyCode: 15, requiredFlags: [.maskControl, .maskAlternate, .maskCommand])
-            if type == .keyDown, !isAutorepeat, chord.matches(flags: flags), onCorrectLastDictation != nil {
-                consumesCorrectionSequence = true
-                Task { @MainActor [weak self] in self?.onCorrectLastDictation?() }
-                return true
-            }
+        if let consumed = handleChord(
+            Self.correctionChord,
+            type: type,
+            keyCode: keyCode,
+            flags: flags,
+            isAutorepeat: isAutorepeat,
+            consumesSequence: &consumesCorrectionSequence,
+            hasHandler: onCorrectLastDictation != nil,
+            perform: { $0.onCorrectLastDictation?() }
+        ) {
+            return consumed
         }
         // Consume the whole E sequence, even if modifiers are released first.
-        if keyCode == 14 {
-            if type == .keyUp, consumesVoiceEditSequence {
-                consumesVoiceEditSequence = false
-                return true
-            }
-            if type == .keyDown, consumesVoiceEditSequence { return true }
-            let chord = TranslationHotkey(keyCode: 14, requiredFlags: [.maskControl, .maskAlternate, .maskCommand])
-            if type == .keyDown, !isAutorepeat, chord.matches(flags: flags), onVoiceEdit != nil {
-                consumesVoiceEditSequence = true
-                // Accessibility selection reads must not block the event tap.
-                Task { @MainActor [weak self] in self?.onVoiceEdit?() }
-                return true
-            }
+        if let consumed = handleChord(
+            Self.voiceEditChord,
+            type: type,
+            keyCode: keyCode,
+            flags: flags,
+            isAutorepeat: isAutorepeat,
+            consumesSequence: &consumesVoiceEditSequence,
+            hasHandler: onVoiceEdit != nil,
+            // Accessibility selection reads must not block the event tap.
+            perform: { $0.onVoiceEdit?() }
+        ) {
+            return consumed
         }
         if keyCode == Self.escapeKeyCode {
             switch type {
@@ -219,19 +229,16 @@ public final class HotkeyMonitor {
         // not something with a meaningful press duration. Consume the whole
         // key sequence (repeats and key-up, even if modifiers are released
         // first) so the "t" never reaches the foreground app.
-        if let translationHotkey, keyCode == translationHotkey.keyCode {
-            if type == .keyUp, consumesTranslationSequence {
-                consumesTranslationSequence = false
-                return true
-            }
-            if type == .keyDown, consumesTranslationSequence {
-                return true
-            }
-            if type == .keyDown, !isAutorepeat, translationHotkey.matches(flags: flags) {
-                consumesTranslationSequence = true
-                Task { @MainActor [weak self] in self?.onTranslationToggle?() }
-                return true
-            }
+        if let translationHotkey, let consumed = handleChord(
+            translationHotkey,
+            type: type,
+            keyCode: keyCode,
+            flags: flags,
+            isAutorepeat: isAutorepeat,
+            consumesSequence: &consumesTranslationSequence,
+            perform: { $0.onTranslationToggle?() }
+        ) {
+            return consumed
         }
 
         // If the bound modifier was released without its own flagsChanged
@@ -275,6 +282,39 @@ public final class HotkeyMonitor {
         // The configured dictation hotkey must always remain available to the
         // foreground app (for example Right Command in normal shortcuts).
         return false
+    }
+
+    private func handleChord(
+        _ chord: TranslationHotkey,
+        type: CGEventType,
+        keyCode: UInt16,
+        flags: UInt64,
+        isAutorepeat: Bool,
+        consumesSequence: inout Bool,
+        hasHandler: Bool = true,
+        perform: @escaping @MainActor @Sendable (HotkeyMonitor) -> Void
+    ) -> Bool? {
+        guard keyCode == chord.keyCode else { return nil }
+        if type == .keyUp, consumesSequence {
+            consumesSequence = false
+            return true
+        }
+        if type == .keyDown {
+            if isAutorepeat {
+                return consumesSequence ? true : nil
+            }
+            // A fresh non-autorepeat press ends any stale sequence whose keyUp was dropped.
+            consumesSequence = false
+            if hasHandler, chord.matches(flags: flags) {
+                consumesSequence = true
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    perform(self)
+                }
+                return true
+            }
+        }
+        return nil
     }
 
     private func emit(_ edge: HotkeyEdge) {
