@@ -100,11 +100,48 @@ public enum Permission: String, CaseIterable, Sendable, Identifiable {
             // that we have asked is the only way to avoid either opening
             // System Settings over a live prompt or offering a button that
             // does nothing at all.
-            !UserDefaults.standard.bool(forKey: Self.accessibilityPromptedKey)
+            !isGranted && !UserDefaults.standard.bool(forKey: Self.accessibilityPromptedKey)
         }
     }
 
     private static let accessibilityPromptedKey = "com.plainsay.didPromptForAccessibility"
+
+    /// Tracks overlapping prompt activations so concurrent permission requests
+    /// (for example, launch microphone prompt plus a Settings button tap) never
+    /// save `.regular` as the baseline policy and strand the Dock icon visible.
+    @MainActor
+    static var promptActivation = PromptActivationCoordinator()
+
+    @MainActor
+    final class PromptActivationCoordinator {
+        private var depth = 0
+        private var savedPolicy: NSApplication.ActivationPolicy?
+
+        func enter(
+            readPolicy: () -> NSApplication.ActivationPolicy?,
+            setPolicy: (NSApplication.ActivationPolicy) -> Void,
+            activate: () -> Void
+        ) {
+            if depth == 0 {
+                savedPolicy = readPolicy()
+                if savedPolicy != nil {
+                    setPolicy(.regular)
+                }
+            }
+            depth += 1
+            activate()
+        }
+
+        func leave(setPolicy: (NSApplication.ActivationPolicy) -> Void) {
+            guard depth > 0 else { return }
+            depth -= 1
+            guard depth == 0 else { return }
+            if let policy = savedPolicy {
+                savedPolicy = nil
+                setPolicy(policy)
+            }
+        }
+    }
 
     /// Triggers the system prompt where one exists. Accessibility and Input
     /// Monitoring can only be granted in System Settings, so those open the pane.
@@ -118,13 +155,9 @@ public enum Permission: String, CaseIterable, Sendable, Identifiable {
             // And once the user has denied it, `requestAccess` returns false
             // without showing anything, which reads as a dead button; the only
             // route left is System Settings.
-            let policy = NSApp.activationPolicy()
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
-
-            let granted = await AVCaptureDevice.requestAccess(for: .audio)
-
-            NSApp.setActivationPolicy(policy)
+            let granted = await withPromptActivation {
+                await AVCaptureDevice.requestAccess(for: .audio)
+            }
             if !granted { openSettings() }
         case .inputMonitoring:
             // Opening System Settings here used to be unconditional, and it
@@ -167,11 +200,28 @@ public enum Permission: String, CaseIterable, Sendable, Identifiable {
     /// needed it just as much.
     @MainActor
     private func withPromptActivation(_ body: () -> Void) {
-        let policy = NSApp.activationPolicy()
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+        Self.promptActivation.enter(
+            readPolicy: { NSApp?.activationPolicy() },
+            setPolicy: { _ = NSApp?.setActivationPolicy($0) },
+            activate: { NSApp?.activate(ignoringOtherApps: true) }
+        )
+        defer {
+            Self.promptActivation.leave { _ = NSApp?.setActivationPolicy($0) }
+        }
         body()
-        NSApp.setActivationPolicy(policy)
+    }
+
+    @MainActor
+    private func withPromptActivation<T>(_ body: () async -> T) async -> T {
+        Self.promptActivation.enter(
+            readPolicy: { NSApp?.activationPolicy() },
+            setPolicy: { _ = NSApp?.setActivationPolicy($0) },
+            activate: { NSApp?.activate(ignoringOtherApps: true) }
+        )
+        defer {
+            Self.promptActivation.leave { _ = NSApp?.setActivationPolicy($0) }
+        }
+        return await body()
     }
 
     @MainActor
@@ -210,11 +260,14 @@ public final class PermissionStatus {
     ) {
         self.readGranted = isGranted
         self.readCanStillPrompt = canStillPrompt
-        grants = Dictionary(
+        let initialGrants = Dictionary(
             uniqueKeysWithValues: Permission.allCases.map { ($0, isGranted($0)) }
         )
+        grants = initialGrants
         promptable = Dictionary(
-            uniqueKeysWithValues: Permission.allCases.map { ($0, canStillPrompt($0)) }
+            uniqueKeysWithValues: Permission.allCases.map {
+                ($0, initialGrants[$0] == true ? false : canStillPrompt($0))
+            }
         )
     }
 

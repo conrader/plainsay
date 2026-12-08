@@ -283,13 +283,24 @@ public struct TermDictionary: Codable, Sendable, Equatable {
 
     /// Lowercased, diacritic-folded, punctuation-stripped — so "Plainsay",
     /// "plain say", and "PlainSay" all fold to the same comparison key.
+    /// Also folds Latin stroke/slash letters that do not decompose under
+    /// Foundation's `.diacriticInsensitive` (most notably Polish `ł`/`Ł`).
     static func foldedKey(_ text: String) -> String {
-        String(
+        let alphanumerics = CharacterSet.alphanumerics
+        return String(
             text
                 .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
                 .unicodeScalars
-                .filter { CharacterSet.alphanumerics.contains($0) }
-                .map(Character.init)
+                .filter { alphanumerics.contains($0) }
+                .map { scalar -> Character in
+                    switch scalar.value {
+                    case 0x0142: "l" // ł (Polish)
+                    case 0x00F8: "o" // ø (Nordic)
+                    case 0x0111: "d" // đ (Croatian/Vietnamese)
+                    case 0x0131: "i" // ı (Turkish dotless i)
+                    default: Character(scalar)
+                    }
+                }
         )
     }
 

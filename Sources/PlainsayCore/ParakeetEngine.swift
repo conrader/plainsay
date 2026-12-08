@@ -165,6 +165,8 @@ public actor ParakeetEngine: TranscriptionEngine {
                 model: OnDeviceModel.parakeetTDT06BV3.rawValue,
                 in: contentDirectory
             )
+            try Task.checkCancellation()
+            guard !shutdownRequested, activeLoadID == loadID else { throw CancellationError() }
 
             let models = try await AsrModels.load(
                 from: modelDirectory,
@@ -252,6 +254,9 @@ public actor ParakeetEngine: TranscriptionEngine {
 
             await finishTranscription()
             return transcript
+        } catch is CancellationError {
+            await finishTranscription()
+            throw CancellationError()
         } catch {
             await finishTranscription()
             throw TranscriptionError.failed(error.localizedDescription)
@@ -301,9 +306,13 @@ public actor ParakeetEngine: TranscriptionEngine {
             return downloaded
         }
         let parent = downloaded.deletingLastPathComponent()
-        let siblings = (try? manager.contentsOfDirectory(
+        let preferred = parent.appending(path: Repo.parakeetV3.folderName)
+        if manager.fileExists(atPath: preferred.appending(path: vocabulary).path) {
+            return preferred
+        }
+        let siblings = ((try? manager.contentsOfDirectory(
             at: parent, includingPropertiesForKeys: [.isDirectoryKey]
-        )) ?? []
+        )) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }
         for sibling in siblings
         where manager.fileExists(atPath: sibling.appending(path: vocabulary).path) {
             return sibling
