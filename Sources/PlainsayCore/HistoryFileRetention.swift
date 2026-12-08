@@ -69,7 +69,7 @@ extension HistoryFile {
                 continue
             }
             guard isRegular else { continue }
-            guard let data = try? Data(contentsOf: backup) else {
+            guard let data = readRegularFile(at: backup, followSymlinks: false) else {
                 outcome.failed = true   // cannot tell what in it has expired
                 if !protect(backup) { outcome.failed = true }
                 continue
