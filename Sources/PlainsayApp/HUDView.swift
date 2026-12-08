@@ -153,8 +153,8 @@ struct HUDView: View {
     }
 
     nonisolated static func clampedElapsedSeconds(_ elapsed: TimeInterval) -> Int {
-        guard elapsed.isFinite else { return 0 }
-        return max(0, Int(elapsed))
+        guard elapsed.isFinite, elapsed > 0 else { return 0 }
+        return Int(min(elapsed, Double(Int.max / 2)))
     }
 
     private var elapsedSeconds: Int {

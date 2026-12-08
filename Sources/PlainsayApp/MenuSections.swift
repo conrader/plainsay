@@ -54,7 +54,8 @@ extension MenuContent {
                         // one control too many for something reached mid-task.
                         settings.translationTargetLanguage = code
                     } label: {
-                        if settings.translationTargetLanguage == code {
+                        if let active = settings.translationTargetLanguage,
+                           SupportedLanguage.primaryCode(active) == code {
                             Label(SupportedLanguage.named(code), systemImage: "checkmark")
                         } else {
                             Text(SupportedLanguage.named(code))

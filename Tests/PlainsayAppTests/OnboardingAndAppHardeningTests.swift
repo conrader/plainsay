@@ -188,7 +188,7 @@ struct OnboardingAndAppHardeningTests {
         #expect(!state.hasStarted)
 
         // First confirmation starts the app and synchronously marks hasStarted = true.
-        state.confirmSpeechSelection(
+        let firstTask = state.confirmSpeechSelection(
             selectionChanged: false,
             modelState: .idle,
             startBody: { startCount += 1 },
@@ -198,7 +198,7 @@ struct OnboardingAndAppHardeningTests {
 
         // A second confirmation on the very same turn (before the first Task executes)
         // with selectionChanged == true must reload rather than race a nil startTask.
-        state.confirmSpeechSelection(
+        let secondTask = state.confirmSpeechSelection(
             selectionChanged: true,
             modelState: .downloading(progress: 0.1),
             startBody: { startCount += 1 },
@@ -206,7 +206,7 @@ struct OnboardingAndAppHardeningTests {
         )
 
         // A failed model state also triggers reload even when selectionChanged is false.
-        state.confirmSpeechSelection(
+        let thirdTask = state.confirmSpeechSelection(
             selectionChanged: false,
             modelState: .failed("network lost"),
             startBody: { startCount += 1 },
@@ -214,16 +214,17 @@ struct OnboardingAndAppHardeningTests {
         )
 
         // A ready model with no change is a no-op.
-        state.confirmSpeechSelection(
+        let fourthTask = state.confirmSpeechSelection(
             selectionChanged: false,
             modelState: .ready,
             startBody: { startCount += 1 },
             reloadModel: { reloadCount += 1 }
         )
 
-        await state.startTask?.value
-        await Task.yield()
-        await Task.yield()
+        await firstTask?.value
+        await secondTask?.value
+        await thirdTask?.value
+        #expect(fourthTask == nil)
 
         #expect(startCount == 1)
         #expect(reloadCount == 2)
@@ -285,6 +286,7 @@ struct OnboardingAndAppHardeningTests {
         #expect(HUDView.clampedElapsedSeconds(.nan) == 0)
         #expect(HUDView.clampedElapsedSeconds(.infinity) == 0)
         #expect(HUDView.clampedElapsedSeconds(-.infinity) == 0)
+        #expect(HUDView.clampedElapsedSeconds(1e300) == Int(Double(Int.max / 2)))
         #expect(HUDView.clampedElapsedSeconds(65.9) == 65)
     }
 

@@ -139,20 +139,22 @@ final class AppStartupState {
         return task
     }
 
+    @discardableResult
     func confirmSpeechSelection(
         selectionChanged: Bool,
         modelState: SpeechModelLoadState,
         prepare: () -> Void = {},
         startBody: @escaping @MainActor () async -> Void,
         reloadModel: @escaping @MainActor () async -> Void
-    ) {
+    ) -> Task<Void, Never>? {
         if startTask == nil {
-            _ = beginStartupIfNeeded(prepare: prepare, run: startBody)
+            return beginStartupIfNeeded(prepare: prepare, run: startBody)
         } else if selectionChanged || modelState == .idle {
-            Task { @MainActor in await reloadModel() }
+            return Task { @MainActor in await reloadModel() }
         } else if case .failed = modelState {
-            Task { @MainActor in await reloadModel() }
+            return Task { @MainActor in await reloadModel() }
         }
+        return nil
     }
 }
 

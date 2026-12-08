@@ -223,7 +223,7 @@ struct ProfileEditor: View {
                     Text(Localization.appString("profiles.email.off", fallback: "Off")).tag(DictationProfile.LayoutOverride.off)
                 }
                 .disabled(polishingOff)
-                Picker(Localization.appString("profiles.translation", fallback: "Translation"), selection: profile.translation) {
+                Picker(Localization.appString("profiles.translation", fallback: "Translation"), selection: normalizedTranslationSelection) {
                     Text(inherit).tag(DictationProfile.TranslationOverride.inherit)
                     Text(Localization.appString("profiles.translation.off", fallback: "Off")).tag(DictationProfile.TranslationOverride.off)
                     ForEach(translationTargets, id: \.self) { code in
@@ -256,6 +256,22 @@ struct ProfileEditor: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var normalizedTranslationSelection: Binding<DictationProfile.TranslationOverride> {
+        Binding(
+            get: {
+                switch profile.wrappedValue.translation {
+                case .target(let code):
+                    .target(SupportedLanguage.primaryCode(code))
+                case .inherit:
+                    .inherit
+                case .off:
+                    .off
+                }
+            },
+            set: { profile.wrappedValue.translation = $0 }
+        )
     }
 
     /// Same targets as the menu bar (spoken languages plus English), plus the
