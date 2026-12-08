@@ -152,8 +152,17 @@ struct HUDView: View {
         }
     }
 
+    nonisolated static func clampedElapsedSeconds(_ elapsed: TimeInterval) -> Int {
+        guard elapsed.isFinite else { return 0 }
+        return max(0, Int(elapsed))
+    }
+
+    private var elapsedSeconds: Int {
+        Self.clampedElapsedSeconds(state.elapsed)
+    }
+
     private var timecode: String {
-        let total = Int(state.elapsed)
+        let total = elapsedSeconds
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
@@ -217,19 +226,19 @@ struct HUDView: View {
             Localization.appFormat(
                 "hud.a11y.listeningRelease",
                 fallback: "Listening, %d seconds. Release to finish; Escape cancels.",
-                Int(state.elapsed)
+                elapsedSeconds
             )
         case .tapToFinish:
             Localization.appFormat(
                 "hud.a11y.listeningTap",
                 fallback: "Listening, %d seconds. Tap again to finish; Escape cancels.",
-                Int(state.elapsed)
+                elapsedSeconds
             )
         case nil:
             Localization.appFormat(
                 "hud.a11y.listeningCancel",
                 fallback: "Listening, %d seconds. Escape cancels.",
-                Int(state.elapsed)
+                elapsedSeconds
             )
         }
     }
@@ -359,8 +368,7 @@ private struct HUDModelProgressView: View {
     }
 
     private func normalized(_ value: Double) -> Double {
-        guard value.isFinite else { return 0 }
-        return min(max(value, 0), 1)
+        SpeechModelLoadState.clampedProgress(value)
     }
 }
 

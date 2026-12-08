@@ -161,7 +161,7 @@ struct ProfileEditor: View {
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(addTerm)
                 Button("Add", action: addTerm)
-                    .disabled(newTerm.trimmingCharacters(in: .whitespaces).isEmpty
+                    .disabled(newTerm.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         || profile.wrappedValue.extraTerms.count >= DictationProfile.maxTerms)
             }
             ForEach(profile.wrappedValue.extraTerms, id: \.self) { term in
@@ -198,7 +198,7 @@ struct ProfileEditor: View {
     }
 
     private func addTerm() {
-        try? settings.appProfiles.addTerm(newTerm, to: profileID)
+        guard (try? settings.appProfiles.addTerm(newTerm, to: profileID)) != nil else { return }
         newTerm = ""
     }
 
@@ -261,9 +261,14 @@ struct ProfileEditor: View {
     /// Same targets as the menu bar (spoken languages plus English), plus the
     /// profile's own target if it is none of those.
     private var translationTargets: [String] {
-        var codes = settings.spokenLanguages.map(SupportedLanguage.primaryCode)
-        if !codes.contains("en") { codes.append("en") }
-        if case .target(let code) = profile.wrappedValue.translation, !codes.contains(code) { codes.append(code) }
-        return codes
+        let activeTarget: String? = if case .target(let code) = profile.wrappedValue.translation {
+            code
+        } else {
+            nil
+        }
+        return MenuContent.resolvedTranslationTargets(
+            spokenLanguages: settings.spokenLanguages,
+            activeTarget: activeTarget
+        )
     }
 }

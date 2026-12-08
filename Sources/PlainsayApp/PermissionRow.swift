@@ -6,6 +6,7 @@ struct PermissionRow: View {
     let isGranted: Bool
     var canStillPrompt: Bool?
     let onChange: () -> Void
+    @State private var isRequesting = false
 
     private var showsGrantPromptAction: Bool {
         canStillPrompt ?? permission.canStillPrompt
@@ -41,11 +42,15 @@ struct PermissionRow: View {
                         ? Localization.appString("permission.action.grant", fallback: "Grant")
                         : Localization.appString("permission.action.openSettings", fallback: "Open Settings…")
                 ) {
+                    guard !isRequesting else { return }
+                    isRequesting = true
                     Task {
+                        defer { isRequesting = false }
                         await permission.request()
                         onChange()
                     }
                 }
+                .disabled(isRequesting)
             }
         }
         .padding(.vertical, 2)

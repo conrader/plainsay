@@ -294,17 +294,47 @@ struct ModelLoadStatusView: View {
     }
 
     private var accessibilityLabel: String {
-        switch state {
-        case .downloading:
-            Localization.appString("modelStatus.a11y.downloading", fallback: "Downloading speech model")
-        case .loading:
-            Localization.appString("modelStatus.a11y.preparing", fallback: "Preparing speech model")
-        case .idle:
-            Localization.appString("modelStatus.a11y.notReady", fallback: "Speech model not ready")
-        case .ready:
-            Localization.appString("modelStatus.a11y.ready", fallback: "Speech model ready")
-        case .failed:
-            Localization.appString("modelStatus.a11y.failed", fallback: "Speech model failed to load")
+        Self.accessibilityLabel(for: state, subject: subject)
+    }
+
+    static func accessibilityLabel(for state: SpeechModelLoadState, subject: Subject) -> String {
+        switch subject {
+        case .speech:
+            switch state {
+            case .downloading:
+                Localization.appString("modelStatus.a11y.downloading", fallback: "Downloading speech model")
+            case .loading:
+                Localization.appString("modelStatus.a11y.preparing", fallback: "Preparing speech model")
+            case .idle:
+                Localization.appString("modelStatus.a11y.notReady", fallback: "Speech model not ready")
+            case .ready:
+                Localization.appString("modelStatus.a11y.ready", fallback: "Speech model ready")
+            case .failed:
+                Localization.appString("modelStatus.a11y.failed", fallback: "Speech model failed to load")
+            }
+        case .voice:
+            switch state {
+            case .downloading:
+                Localization.appString(
+                    "modelStatus.a11y.voiceDownloading", fallback: "Downloading voice recognition model"
+                )
+            case .loading:
+                Localization.appString(
+                    "menu.a11y.preparingVoice", fallback: "Plainsay is preparing the voice recognition model"
+                )
+            case .idle:
+                Localization.appString(
+                    "modelStatus.a11y.voiceNotReady", fallback: "Voice recognition model not ready"
+                )
+            case .ready:
+                Localization.appString(
+                    "modelStatus.a11y.voiceReady", fallback: "Voice recognition model ready"
+                )
+            case .failed:
+                Localization.appString(
+                    "modelStatus.a11y.voiceFailed", fallback: "Voice recognition model failed to load"
+                )
+            }
         }
     }
 

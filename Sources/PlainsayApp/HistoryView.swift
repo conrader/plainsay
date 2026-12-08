@@ -20,6 +20,7 @@ struct HistoryView: View {
     var coordinator: DictationCoordinator? = nil
     @State private var query = ""
     @State private var copiedID: UUID?
+    @State private var resetCopyTask: Task<Void, Never>?
 
     /// Offered windows, in days. No "forever": the point of the control is
     /// that transcripts stop accumulating, and an unbounded option would be
@@ -72,10 +73,7 @@ struct HistoryView: View {
                         HistoryRow(
                             record: record,
                             justCopied: copiedID == record.id,
-                            onCopy: {
-                                history.copyToClipboard(record)
-                                copiedID = record.id
-                            }
+                            onCopy: { copy(record) }
                         )
                     }
                 }
@@ -93,12 +91,37 @@ struct HistoryView: View {
                     .foregroundStyle(.secondary)
                     Spacer()
                     Button("Clear history", role: .destructive) {
+                        clearCopyFeedback()
+                        query = ""
                         onClearAll()
                     }
                 }
                 .padding(12)
             }
         }
+        .onDisappear {
+            clearCopyFeedback()
+        }
+    }
+
+    private func copy(_ record: TranscriptRecord) {
+        guard history.copyToClipboard(record) else { return }
+        copiedID = record.id
+        resetCopyTask?.cancel()
+        resetCopyTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            if copiedID == record.id {
+                copiedID = nil
+            }
+            resetCopyTask = nil
+        }
+    }
+
+    private func clearCopyFeedback() {
+        resetCopyTask?.cancel()
+        resetCopyTask = nil
+        copiedID = nil
     }
 
     /// A delete or a write that did not reach the disk, said where the user
@@ -152,7 +175,13 @@ struct HistoryView: View {
             Toggle(isOn: $settings.historyEnabled) {
                 Text("Save dictations on this Mac")
             }
-            .onChange(of: settings.historyEnabled) { _, _ in onPolicyChange() }
+            .onChange(of: settings.historyEnabled) { _, enabled in
+                if !enabled {
+                    clearCopyFeedback()
+                    query = ""
+                }
+                onPolicyChange()
+            }
 
             if settings.historyEnabled {
                 Picker(selection: $settings.historyRetentionDays) {

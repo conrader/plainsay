@@ -30,7 +30,7 @@ struct PlainsayApplication: App {
 
 /// The menu bar glyph doubles as the always-visible state light: filled while
 /// listening, hollow at rest, struck through when something needs attention.
-private struct MenuBarIcon: View {
+struct MenuBarIcon: View {
     let coordinator: DictationCoordinator
     let settings: PlainsaySettings
     let permissionStatus: PermissionStatus
@@ -64,7 +64,7 @@ private struct MenuBarIcon: View {
     }
 
     /// The state label, plus whether the next dictation is private.
-    private func iconLabel(at now: Date) -> String {
+    func iconLabel(at now: Date) -> String {
         let base = accessibilityLabel(at: now)
         guard coordinator.privateDictation.isArmed else { return base }
         return base + ", " + Localization.appString("menu.a11y.privateArmed", fallback: "Private dictation armed")
@@ -148,7 +148,15 @@ private struct MenuBarIcon: View {
                 "menu.a11y.missingPermissions", fallback: "Plainsay is not ready; missing permissions: %@", missing
             )
         }
+        if let hotkeyLabel = Self.hotkeyErrorAccessibilityLabel(hotkeyErrorMessage: coordinator.hotkeyErrorMessage) {
+            return hotkeyLabel
+        }
         return modelAccessibilityLabel(at: now)
+    }
+
+    nonisolated static func hotkeyErrorAccessibilityLabel(hotkeyErrorMessage: String?) -> String? {
+        guard let hotkeyErrorMessage, !hotkeyErrorMessage.isEmpty else { return nil }
+        return Localization.appFormat("menu.a11y.error", fallback: "Plainsay error: %@", hotkeyErrorMessage)
     }
 
     private func modelAccessibilityLabel(at now: Date) -> String {
