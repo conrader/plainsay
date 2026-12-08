@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Offline Mac Dictation for Legal, Medical &amp; Regulated Work — Plainsay</title>
+<meta name="description" content="100% on-device Mac dictation for lawyers, clinicians, and regulated teams. MIT-licensed Local mode, Private next dictation, History off/retention, local Ollama Polishing, and custom terminology.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Private Offline Mac Dictation for Legal, Medical &amp; Regulated Work — Plainsay">
+<meta property="og:description" content="100% on-device Mac dictation for lawyers, clinicians, and regulated teams. MIT-licensed Local mode, Private next dictation, History off/retention, local Ollama Polishing, and custom terminology.">
+<meta property="og:url" content="https://plainsay.app/dictation-for-legal-medical/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Private Offline Mac Dictation for Legal, Medical &amp; Regulated Work — Plainsay">
+<meta name="twitter:description" content="100% on-device Mac dictation for lawyers, clinicians, and regulated teams. MIT-licensed Local mode, Private next dictation, History off/retention, local Ollama Polishing, and custom terminology.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/dictation-for-legal-medical/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 126px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Private Offline Mac Dictation for Legal, Medical & Regulated Work", "description": "100% on-device Mac dictation for lawyers, clinicians, and regulated teams. MIT-licensed Local mode, Private next dictation, History off/retention, local Ollama Polishing, and custom terminology.", "url": "https://plainsay.app/dictation-for-legal-medical/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-legal-medical/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Private Offline Mac Dictation for Legal, Medical & Regulated Work", "item": "https://plainsay.app/dictation-for-legal-medical/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Plainsay HIPAA certified, SOC 2 certified, or offered with a BAA?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plainsay does not claim HIPAA certification, SOC 2 certification, or a Business Associate Agreement (BAA). Instead, Plainsay provides a 100% on-device Local mode where audio and text never leave your Mac, MIT-licensed Swift source code that security teams can audit, and ephemeral Private next dictation controls so your compliance team can evaluate the architecture directly."}}, {"@type": "Question", "name": "How do I keep legal or clinical dictations 100% offline with zero cloud uploads?", "acceptedAnswer": {"@type": "Answer", "text": "Select Local mode (WhisperKit or NVIDIA Parakeet TDT 0.6B v3) and keep Polishing turned off—or point Polishing at a local OpenAI-compatible server such as Ollama running on localhost. Once your speech model is downloaded and verified, Plainsay transcribes and inserts text entirely on your Apple silicon Mac with zero audio or text uploads."}}, {"@type": "Question", "name": "What does Private next dictation do for privileged or patient-sensitive utterances?", "acceptedAnswer": {"@type": "Answer", "text": "Arm Private next dictation from the Plainsay menu bar (added in v0.2.39) before speaking. That single dictation runs strictly on your already-loaded local model, skips Polishing, writes nothing to local History, crash-recovery audio, or debug audio, never falls back to Cloud, and marks clipboard writes concealed and transient."}}, {"@type": "Question", "name": "Can Plainsay handle legal citations, case names, and medical terminology?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can add custom legal, Latin, drug, and anatomical terms in Settings (and up to 200 extra terms per app in v0.2.39 per-app profiles), plus save recurring misheard phrases as Remembered corrections that run locally after Polishing without being sent to any speech prompt or Polishing endpoint."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Legal, medical &amp; regulated workflows</div>
+      <h1>Private offline Mac dictation for legal, medical, and regulated work.</h1>
+      <p class="sub">Draft case notes, client memos, chart summaries, and privileged correspondence without sending client or patient audio to third-party servers. Plainsay v0.2.39 runs WhisperKit and NVIDIA Parakeet TDT v3 100% on-device in MIT-licensed Local mode, with ephemeral Private next dictation, configurable History, and optional local Ollama Polishing.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free offline Local mode · MIT-licensed auditable source · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Honest compliance boundary: architecture you can audit, not vendor badges</h2>
+      <div class="callout">
+        <div class="t">What Plainsay does — and does not — claim</div>
+        Plainsay does <strong>not</strong> claim formal HIPAA certification, SOC 2 certification, or a Business Associate Agreement (BAA). Instead, it gives legal, medical, and regulated teams an architecture where <strong>nothing has to leave the Mac</strong>: 100% on-device Local mode keeps recorded audio and transcript text on your Apple silicon Mac with zero cloud upload, and the entire Swift client is <strong>MIT-licensed and public</strong> so internal security or IT teams can audit every network, storage, and clipboard path.
+      </div>
+      <div class="flow">
+        <div class="step"><span class="where local">LOCAL MODE</span><span class="what">Whisper (WhisperKit) or NVIDIA Parakeet TDT 0.6B v3 (FluidAudio) runs directly on your Mac via Core ML. With Polishing off, both audio and text remain strictly on your Mac—no account, no cloud API, and no word limit.</span></div>
+        <div class="step"><span class="where local">LOCAL POLISHING</span><span class="what">Need grammar cleanup without external servers? Point optional Polishing at a compatible local OpenAI-compatible endpoint such as <strong>Ollama</strong> running on <code>localhost</code>—zero external network calls leave the machine.</span></div>
+        <div class="step"><span class="where local">PRIVATE MODE</span><span class="what"><strong>Private next dictation</strong> (menu bar, v0.2.39) runs a single utterance on your already-loaded local model, skips Polishing, writes nothing to History, crash-recovery audio, or debug audio, never falls back to Cloud, and marks clipboard writes concealed and transient.</span></div>
+        <div class="step"><span class="where cloud">NETWORK USE</span><span class="what">Local mode uses the network only for the one-time speech-model download and default signed-update checks to <code>api.plainsay.app</code> (automatic checks can be changed or disabled in Settings → General). Optional anonymous usage statistics are off by default.</span></div>
+      </div>
+      <p class="note">Review our <a href="/privacy/">Privacy Policy</a> and <a href="/why-on-device/">Why on-device</a> for the full data-flow breakdown before evaluating Plainsay against your organization’s policies.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Ephemeral controls, History retention &amp; clipboard hygiene</h2>
+      <p>In regulated environments, local persistence matters almost as much as network isolation. Plainsay gives you direct control over what is written to disk and what touches the macOS pasteboard:</p>
+      <ul class="plain">
+        <li><b>Turn History off or shorten retention.</b> By default, local History stores up to 100 raw and final transcripts on your Mac (excluded from backups) for 30 days. You can switch retention to <strong>7 days</strong>, clear History anytime (which also purges pending interrupted recordings), or <strong>turn History off</strong>—turning it off deletes saved transcripts and stops future saves.</li>
+        <li><b>Private next dictation for privileged utterances (v0.2.39).</b> Arm <strong>Private next dictation</strong> from the menu bar before dictating a patient identifier, settlement figure, or privileged note. Nothing is written to History, crash-recovery staging, or debug audio, and the pasteboard write is marked concealed and transient so third-party clipboard managers can ignore it.</li>
+        <li><b>Fresh decoder state per utterance.</b> NVIDIA Parakeet creates a new <code>TdtDecoderState</code> for every dictation so linguistic context from one client or patient note cannot leak into the next.</li>
+        <li><b>No keystroke logging.</b> Input Monitoring is used solely to detect your dictation shortcut, the global translation toggle (<code>⌃⌥⌘T</code>), and <code>Escape</code> while recording. Typed text is never recorded or stored.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Per-app profiles &amp; custom legal or clinical terminology</h2>
+      <p>Legal briefs, EHR chart notes, and internal emails have different formatting and vocabulary needs. Plainsay v0.2.39 handles both without sending your terminology list to the cloud:</p>
+      <div class="table-wrap" role="region" aria-label="Legal and medical workflow controls in Plainsay" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col">How it fits legal &amp; clinical work</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Per-app dictation profiles (v0.2.39)</th>
+              <td>Define up to <strong>20 named profiles</strong> (up to 20 apps per profile) matched by bundle identifier. Bind your EHR, Word, or case-management app to strict local-only settings with Polishing off (or local Ollama), while using separate rules in email.</td>
+            </tr>
+            <tr>
+              <th scope="row">Custom dictionary &amp; profile terms</th>
+              <td>Add Latin phrases, case names, drug names, ICD terms, and anatomical vocabulary in Settings—plus up to <strong>200 extra terms per profile</strong>. When using WhisperKit, Plainsay passes custom vocabulary as decoder prompts; suggestions from saved dictations are never added unless you click <strong>Add</strong>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Remembered corrections (v0.2.39)</th>
+              <td>Save recurring misheard terms (like a hyphenated surname or medication spelling) as exact local replacement rules. Rules run locally after Polishing and are never sent in a speech prompt or Polishing request.</td>
+            </tr>
+            <tr>
+              <th scope="row">10-minute continuous capture</th>
+              <td>Dictate a full clinical encounter summary or legal memo in one continuous recording (up to 10 minutes per session) and insert directly at the cursor in Word, Pages, browser EHRs, or encrypted notes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">MIT-licensed source &amp; compiled-in model verification</h2>
+      <p>Keeping speech on-device only protects sensitive work if you can trust both the client binary and the speech model weights it executes.</p>
+      <div class="callout win">
+        <div class="t">Fail-closed model digest verification</div>
+        Plainsay compiles expected digests—<strong>SHA-256</strong> for large weight files and <strong>git-blob SHA-1</strong> for smaller files—directly into the Apple-signed, notarized app binary. Before loading a downloaded model (including all 23 pinned files in FluidAudio’s Parakeet int8 subset), Plainsay hashes every present pinned file and refuses and deletes any modified copy. Read <a href="/verifying-models/">Nobody was checking the speech models</a>.
+      </div>
+      <p>Because the entire Mac client is <a href="https://github.com/conrader/plainsay">open source under the MIT license</a>, engineering or security teams can inspect the exact Swift code, pin a specific release via notarized DMG or Homebrew, and verify there are no hidden telemetry or upload paths.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Is Plainsay HIPAA certified, SOC 2 certified, or offered with a BAA?</summary>
+          <p>No. Plainsay does not claim HIPAA certification, SOC 2 certification, or a Business Associate Agreement (BAA). Instead, Plainsay provides a 100% on-device Local mode where audio and text never leave your Mac, MIT-licensed Swift source code that security teams can audit, and ephemeral Private next dictation controls so your compliance team can evaluate the architecture directly.</p>
+        </details>
+        <details>
+          <summary>How do I keep legal or clinical dictations 100% offline with zero cloud uploads?</summary>
+          <p>Select Local mode (WhisperKit or NVIDIA Parakeet TDT 0.6B v3) and keep Polishing turned off—or point Polishing at a local OpenAI-compatible server such as Ollama running on <code>localhost</code>. Once your speech model is downloaded and verified, Plainsay transcribes and inserts text entirely on your Apple silicon Mac with zero audio or text uploads.</p>
+        </details>
+        <details>
+          <summary>What does Private next dictation do for privileged or patient-sensitive utterances?</summary>
+          <p>Arm <strong>Private next dictation</strong> from the Plainsay menu bar (added in v0.2.39) before speaking. That single dictation runs strictly on your already-loaded local model, skips Polishing, writes nothing to local History, crash-recovery audio, or debug audio, never falls back to Cloud, and marks clipboard writes concealed and transient.</p>
+        </details>
+        <details>
+          <summary>Can Plainsay handle legal citations, case names, and medical terminology?</summary>
+          <p>Yes. You can add custom legal, Latin, drug, and anatomical terms in Settings (and up to 200 extra terms per app in v0.2.39 per-app profiles), plus save recurring misheard phrases as Remembered corrections that run locally after Polishing without being sent to any speech prompt or Polishing endpoint.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/private-mac-dictation/">Private voice dictation for Mac</a> — deep dive on Private next dictation and network boundaries. <a href="/why-on-device/">Why on-device</a> — exact data-flow breakdown across Local, BYOK, and Cloud. <a href="/verifying-models/">Verifying the speech models</a> — compiled-in SHA-256 and git-blob digest checks. <a href="/offline-mac-dictation/">Offline Mac dictation</a> — Whisper vs. Parakeet benchmarks and zero-account setup. <a href="/dictation-for-email-slack/">Mac dictation for Email, Slack &amp; Messages</a> — per-app profiles and Voice Edit. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Keep privileged and clinical dictation on your Mac.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/private-mac-dictation/">Private guide</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
