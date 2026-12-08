@@ -48,6 +48,13 @@
   @media(max-width:480px){nav.top .links{gap:14px}}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
   .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
   header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
   header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
@@ -84,7 +91,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nobody was checking the speech models", "description": "Neither WhisperKit nor FluidAudio verified downloaded Core ML speech models. Here is the supply-chain gap and how Plainsay pinned model digests.", "url": "https://plainsay.app/verifying-models/", "inLanguage": "en", "datePublished": "2026-08-26", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/verifying-models/", "image": "https://plainsay.app/assets/social-preview.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Nobody was checking the speech models", "description": "Neither WhisperKit nor FluidAudio verified downloaded Core ML speech models. Here is the supply-chain gap and how Plainsay pinned model digests.", "url": "https://plainsay.app/verifying-models/", "inLanguage": "en", "datePublished": "2026-08-26", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/verifying-models/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Verifying models", "item": "https://plainsay.app/verifying-models/"}]}]}</script>
 </head>
 <body>
 <div class="page">
@@ -195,8 +202,15 @@
 
     <div class="final">
       <p class="headline">Dictation you can audit.</p>
-      <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
-      <span class="req">Free · MIT licensed · macOS 14+, Apple silicon</span>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free · MIT licensed · Signed &amp; notarized · No account · macOS 14+, Apple silicon</span>
     </div>
 
   </div>
@@ -218,6 +232,7 @@
     <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
   </footer>
 </div>
+<script src="/assets/home.js" defer></script>
 <script src="/assets/platform-notice.js" defer></script>
 </body>
 </html>
