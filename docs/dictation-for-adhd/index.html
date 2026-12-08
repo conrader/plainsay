@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Voice Dictation for ADHD &amp; Fast-Thinking Workflows — Plainsay</title>
+<meta name="description" content="Capture thoughts at speaking speed on Mac with instant Right ⌘ dictation, 100% local WhisperKit &amp; Parakeet v3, Voice Filter, History recovery, and free MIT Local mode.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Mac Voice Dictation for ADHD &amp; Fast-Thinking Workflows — Plainsay">
+<meta property="og:description" content="Capture thoughts at speaking speed on Mac with instant Right ⌘ dictation, 100% local WhisperKit &amp; Parakeet v3, Voice Filter, History recovery, and free MIT Local mode.">
+<meta property="og:url" content="https://plainsay.app/dictation-for-adhd/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mac Voice Dictation for ADHD &amp; Fast-Thinking Workflows — Plainsay">
+<meta name="twitter:description" content="Capture thoughts at speaking speed on Mac with instant Right ⌘ dictation, 100% local WhisperKit &amp; Parakeet v3, Voice Filter, History recovery, and free MIT Local mode.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/dictation-for-adhd/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 126px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Mac Voice Dictation for ADHD & Fast-Thinking Workflows", "description": "Capture thoughts at speaking speed on Mac with instant Right ⌘ dictation, 100% local WhisperKit & Parakeet v3, Voice Filter, History recovery, and free MIT Local mode.", "url": "https://plainsay.app/dictation-for-adhd/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-adhd/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Mac Dictation for ADHD & Fast-Thinking Workflows", "item": "https://plainsay.app/dictation-for-adhd/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How fast does Plainsay start and transcribe when a thought hits?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay stays resident in your macOS menu bar with your chosen local model kept in memory. Press Right ⌘ (or any configured single-key preset) to start recording immediately at your cursor. Once prepared, NVIDIA Parakeet TDT 0.6B v3 averaged 0.10 seconds on LibriSpeech test-clean on an M4 Mac with zero cloud round-trip."}}, {"@type": "Question", "name": "What happens if I switch windows or get distracted while dictating?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay snapshots your target app and window when you start speaking. If focus moved to a different window before transcription finishes, it refuses to paste into the wrong place and keeps your text on the clipboard and in local History (up to 100 transcripts, 30 days by default). Crash-recovery staging also preserves audio from interrupted recordings."}}, {"@type": "Question", "name": "Can Plainsay turn rambling, non-linear speech into clean prose?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you enable optional Polishing. You can run Polishing through a compatible local endpoint on your Mac, your own API key (Gemini, Anthropic, OpenAI, or OpenRouter) stored in macOS Keychain, or optional Plainsay Cloud (US$4/month or US$40/year, VAT included). With Polishing off, raw transcription stays 100% offline."}}, {"@type": "Question", "name": "Is there a word limit or subscription wall in Local mode?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plainsay's MIT-licensed Local mode is completely free with no account, no weekly word cap, and no trial expiration. Each continuous recording can run up to 10 minutes, and you can install via notarized DMG or Homebrew."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Dictation for ADHD &amp; fast thinkers</div>
+      <h1>Mac voice dictation for ADHD and fast-thinking workflows.</h1>
+      <p class="sub">Get thoughts out of your head before working memory drops them—without opening a separate notes window, fighting cloud lag, or hitting a weekly word cap. Plainsay v0.2.39 is a 12 MB MIT-licensed Swift app with instant <code>Right ⌘</code> capture, 100% local WhisperKit and Parakeet TDT v3 models, on-device Voice Filter, and automatic History recovery.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free offline Local mode · No account or word limit · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Zero context-switching: instant Right ⌘ capture at your cursor</h2>
+      <p>When you have ADHD or think faster than you type, friction kills the thought. Having to open a recorder app, wait for a cloud handshake, or remember a three-key chord is enough to derail momentum. Plainsay lives in your macOS menu bar and inserts straight into whatever field is already focused:</p>
+      <div class="flow">
+        <div class="step"><span class="where local">HOLD OR TAP</span><span class="what"><strong>Default hybrid mode on <code>Right ⌘</code>.</strong> Hold <code>Right ⌘</code> for a quick push-to-talk thought, or tap it once (under 250 ms) to latch hands-free recording for up to 10 minutes while you pace or think out loud.</span></div>
+        <div class="step"><span class="where local">HOLD TO TALK</span><span class="what"><strong>Strict push-to-talk.</strong> Speak a sentence into Slack, a Jira ticket, or a sticky note and release to paste immediately—ideal for rapid back-and-forth with zero mode confusion.</span></div>
+        <div class="step"><span class="where local">TAP TO TOGGLE</span><span class="what"><strong>Hands-free brain dumps.</strong> Tap once to start, talk through a whole idea without holding a key down, and tap again to stop. Press <code>Escape</code> anytime to cancel cleanly.</span></div>
+      </div>
+      <p class="note">Single-key presets include <code>Right ⌘</code>, <code>Right ⌥</code>, <code>Right ⌃</code>, <code>Left ⌥</code>, <code>Fn (Globe)</code>, and <code>F13</code>. Starting in v0.2.39, the compact listening HUD appears across macOS Spaces, so full-screen apps stay undisturbed.</p>
+    </section>
+
+    <section>
+      <h2 class="big">No cloud lag, no subscription wall, no weekly word cap</h2>
+      <p>Waiting for a remote server to spin up—or getting cut off mid-week by a 2,000-word free tier—breaks trust in your capture tool. In Plainsay’s free, MIT-licensed <strong>Local mode</strong>, speech recognition runs directly on your Apple silicon Mac with no account and no word or minute quota:</p>
+      <ul class="plain">
+        <li><b>NVIDIA Parakeet TDT 0.6B v3 (~475 MB, FluidAudio).</b> Once prepared and kept resident in memory, Parakeet averaged <strong>0.10 s</strong> on LibriSpeech <code>test-clean</code> (RTF 0.014) and <strong>0.21 s p90</strong> on FLEURS PL+EN on an M4 Mac across 25 European languages. Words land almost as soon as you let go of the key.</li>
+        <li><b>OpenAI Whisper via WhisperKit (150–632 MB).</b> Four verified Core ML models (Base EN, Small EN, Distil Large v3 Turbo, Large v3 Turbo) covering up to 99 languages, with decoder-level custom vocabulary prompting and automatic forced-language retry.</li>
+        <li><b>10-minute continuous capture.</b> Brain-dump for up to 10 minutes in a single recording without hitting a 60-second OS dictation timeout. See exact benchmarks in <a href="/parakeet-vs-whisper-mac/">Parakeet v3 vs. Whisper on Apple Silicon</a>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Voice Filter &amp; audio muting for noisy environments</h2>
+      <p>Fast capture often happens in less-than-ideal rooms—a busy coffee shop, a shared apartment, or with music playing in the background.</p>
+      <ul class="plain">
+        <li><b>On-device Voice Filter.</b> Included free in Local mode to isolate your voice from ambient background noise before transcription—and tuned in v0.2.38 so it does not clip the final words of long thoughts.</li>
+        <li><b>Mute audio output while dictating (v0.2.39).</b> Turn this on in Settings → General to automatically mute your Mac’s default audio output via CoreAudio the moment you start speaking, then restore it when you stop—helpful when background videos or music compete for your attention.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">History recovery &amp; window-safe paste if focus shifts</h2>
+      <p>It is easy to click into another window, get a notification, or close a tab before a transcript finishes pasting. Plainsay is built so fast thoughts are not silently lost:</p>
+      <div class="callout win">
+        <div class="t">Built-in safety net when paste fails or focus changes</div>
+        Plainsay records the exact app and window focused when you started speaking. If that window closed or you switched apps mid-thought, Plainsay refuses to paste into the wrong place—your transcript stays on your clipboard and in <strong>local History</strong> (up to 100 raw and final transcripts kept for 30 days by default; configurable to 7, 30, 90, or 365 days, or off). Crash-recovery staging also preserves interrupted audio on your Mac.
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Remembered corrections, custom vocabulary &amp; optional Polishing</h2>
+      <p>When you speak at full speed, you should not have to stop and manually fix the same proper noun or turn a stream-of-consciousness ramble into readable sentences by hand:</p>
+      <div class="table-wrap" role="region" aria-label="Cleanup and correction tools in Plainsay" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">How it helps fast thinkers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Custom dictionary &amp; suggestions</th>
+              <td>Add project names, people, and niche terms in Settings (plus up to 200 extra terms per app in v0.2.39 profiles). Plainsay can propose recurring terms from saved dictations—nothing is added unless you click <strong>Add</strong>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Remembered corrections (v0.2.39)</th>
+              <td>Save a recurring misheard phrase as an exact local replacement rule. Rules run locally after Polishing and are never sent in a speech prompt or Polishing request.</td>
+            </tr>
+            <tr>
+              <th scope="row">Quick last-dictation fix (<code>⌃⌥⌘R</code>)</th>
+              <td>Catch a slip right after pasting? Press Control–Option–Command–R and say <em>“change Tuesday to Thursday”</em> or <em>“undo that”</em>—simple replace and undo commands run locally without selecting text.</td>
+            </tr>
+            <tr>
+              <th scope="row">Optional Polishing</th>
+              <td>Turn rambling, non-linear speech with filler words and false starts into clean prose. Keep it off for pure offline speed, point it at a compatible local endpoint, bring your own API key (Gemini, Anthropic, OpenAI, OpenRouter) in macOS Keychain, or use optional Plainsay Cloud (<strong>US$4/month</strong> or <strong>US$40/year</strong>, VAT included).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>How fast does Plainsay start and transcribe when a thought hits?</summary>
+          <p>Plainsay stays resident in your macOS menu bar with your chosen local model kept in memory. Press <code>Right ⌘</code> (or any configured single-key preset) to start recording immediately at your cursor. Once prepared, NVIDIA Parakeet TDT 0.6B v3 averaged 0.10 seconds on LibriSpeech <code>test-clean</code> on an M4 Mac with zero cloud round-trip.</p>
+        </details>
+        <details>
+          <summary>What happens if I switch windows or get distracted while dictating?</summary>
+          <p>Plainsay snapshots your target app and window when you start speaking. If focus moved to a different window before transcription finishes, it refuses to paste into the wrong place and keeps your text on the clipboard and in local History (up to 100 transcripts, 30 days by default). Crash-recovery staging also preserves audio from interrupted recordings.</p>
+        </details>
+        <details>
+          <summary>Can Plainsay turn rambling, non-linear speech into clean prose?</summary>
+          <p>Yes, if you enable optional Polishing. You can run Polishing through a compatible local endpoint on your Mac, your own API key (Gemini, Anthropic, OpenAI, or OpenRouter) stored in macOS Keychain, or optional Plainsay Cloud (US$4/month or US$40/year, VAT included). With Polishing off, raw transcription stays 100% offline.</p>
+        </details>
+        <details>
+          <summary>Is there a word limit or subscription wall in Local mode?</summary>
+          <p>No. Plainsay’s MIT-licensed Local mode is completely free with no account, no weekly word cap, and no trial expiration. Each continuous recording can run up to 10 minutes, and you can install via notarized DMG or Homebrew.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/dictation-for-obsidian-notion/">Voice dictation for Obsidian, Notion &amp; Apple Notes</a> — capture daily notes and PKM thoughts at the cursor. <a href="/dictation-for-email-slack/">Mac dictation for Email, Slack &amp; Messages</a> — per-app profiles and Voice Edit for daily comms. <a href="/dictation-for-writers/">Voice dictation for writers &amp; journalists</a> — 10-minute long-form drafting. <a href="/accessibility-mac-dictation/">Hands-free &amp; RSI-friendly Mac dictation</a> — tap-to-toggle hotkeys and Voice Filter. <a href="/free-mac-dictation/">Free Mac dictation without a subscription</a> — MIT Local mode with no word cap. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Capture every thought before it slips away.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/private-mac-dictation/">Private guide</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
