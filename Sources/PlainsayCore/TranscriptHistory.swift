@@ -28,7 +28,7 @@ public struct TranscriptRecord: Codable, Sendable, Identifiable, Equatable {
         self.text = text
         self.rawText = rawText
         self.outcome = outcome
-        self.durationSeconds = durationSeconds
+        self.durationSeconds = durationSeconds.isFinite ? max(0, durationSeconds) : 0
         self.targetApp = targetApp
     }
 }
@@ -102,6 +102,8 @@ public final class TranscriptHistory {
     /// recovery it exists for: nobody re-pastes last month's dictation.
     public static let defaultMaxAge: TimeInterval = 30 * 24 * 60 * 60
 
+    private var storedMaxAge: TimeInterval?
+
     /// Discard records older than this, alongside the `limit` count cap.
     ///
     /// `PendingAudioStore` already bounds staged audio by age *and* count, and
@@ -109,12 +111,20 @@ public final class TranscriptHistory {
     /// alone is not a retention policy: on a machine used a few times a week,
     /// 100 records is a year of everything that was said.
     ///
-    /// Nil means no age limit.
+    /// Nil means no age limit; non-finite or negative intervals normalize to nil.
     public var maxAge: TimeInterval? {
-        didSet {
-            guard maxAge != oldValue else { return }
+        get { storedMaxAge }
+        set {
+            let normalized = Self.normalizedMaxAge(newValue)
+            guard normalized != storedMaxAge else { return }
+            storedMaxAge = normalized
             if pruneExpired() { save() }
         }
+    }
+
+    private static func normalizedMaxAge(_ value: TimeInterval?) -> TimeInterval? {
+        guard let value, value.isFinite, value >= 0 else { return nil }
+        return value
     }
 
     /// Whether dictations are written to disk at all.
@@ -147,8 +157,8 @@ public final class TranscriptHistory {
         backUp: @escaping (URL, Data, Date) -> URL?,
         protectBackup: @escaping (URL) -> Bool = { HistoryFile.makePrivate($0) }
     ) {
-        self.limit = limit
-        self.maxAge = maxAge
+        self.limit = max(0, limit)
+        self.storedMaxAge = Self.normalizedMaxAge(maxAge)
         self.isEnabled = isEnabled
         self.now = now
         self.backUp = backUp
@@ -191,9 +201,14 @@ public final class TranscriptHistory {
     /// stops regardless, and turning it off again retries the deletion.
     @discardableResult
     public func setEnabled(_ enabled: Bool) -> Bool {
-        guard enabled != isEnabled || (!enabled && purgeFailed) else { return true }
+        guard enabled != isEnabled || (purgeFailed && (!enabled || records.isEmpty)) else { return true }
         isEnabled = enabled
-        guard !enabled else { return true }
+        guard !enabled else {
+            if purgeFailed && records.isEmpty {
+                return purgeFromDisk()
+            }
+            return true
+        }
         records = []
         return purgeFromDisk()
     }

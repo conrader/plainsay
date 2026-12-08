@@ -242,7 +242,8 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
     /// A window element that no longer answers may simply have been
     /// re-created by its app, which is doubt, not a different window.
     private func focusedWindowStillMatches() -> Bool? {
-        guard AXIsProcessTrusted(), let window, let focused = Self.focusedWindow(of: application) else { return nil }
+        guard AXIsProcessTrusted(), !application.isTerminated, let window,
+              let focused = Self.focusedWindow(of: application) else { return nil }
         if CFEqual(window, focused) { return true }
         var role: CFTypeRef?
         guard AXUIElementCopyAttributeValue(window, kAXRoleAttribute as CFString, &role) == .success else { return nil }
@@ -254,7 +255,7 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
         // rather than prompting, which is what we want: a dictation is
         // starting, and a permission dialog would steal the very focus we are
         // trying to remember.
-        guard AXIsProcessTrusted() else { return nil }
+        guard AXIsProcessTrusted(), !application.isTerminated, application.processIdentifier > 0 else { return nil }
         let axApp = AXUIElementCreateApplication(application.processIdentifier)
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(axApp, kAXFocusedWindowAttribute as CFString, &value) == .success,

@@ -36,8 +36,8 @@ public struct TranslationHotkey: Sendable, Equatable {
     /// Whether `flags` holds exactly the chord — all of it, and no other
     /// modifier that would make this a different shortcut.
     func matches(flags: UInt64) -> Bool {
-        let interesting: CGEventFlags = [.maskControl, .maskAlternate, .maskCommand, .maskShift]
+        let interesting = CGEventFlags([.maskControl, .maskAlternate, .maskCommand, .maskShift]).union(requiredFlags)
         let held = CGEventFlags(rawValue: flags).intersection(interesting)
-        return held == requiredFlags.intersection(interesting)
+        return held == requiredFlags
     }
 }
