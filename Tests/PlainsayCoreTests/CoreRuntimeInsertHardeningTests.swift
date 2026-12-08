@@ -30,9 +30,9 @@ struct CoreRuntimeInsertHardeningTests {
         let emojiAndScripts = "Hi 👨‍👩‍👧‍👦 👩‍💻 🏳️‍🌈 🏴󠁧󠁢󠁳󠁣󠁴󠁿 می‌خواهم\tline1\nline2"
         #expect(sanitizeForInsertion(emojiAndScripts) == emojiAndScripts)
 
-        // Strips C0/C1 (except \n and \t), stateful bidi embeddings/overrides/isolates, and BOM.
-        let unsafe = "\u{FEFF}Hello\u{00}\u{1B}[31m\r\u{7F}\u{85} \u{202E}evil\u{202C} \u{2066}iso\u{2069} 👨‍👩‍👧‍👦!"
-        #expect(sanitizeForInsertion(unsafe) == "Hello[31m evil iso 👨‍👩‍👧‍👦!")
+        // Strips C0/C1 (except \n and \t), bidi direction marks/overrides/isolates, and BOM.
+        let unsafe = "\u{FEFF}Hello\u{00}\u{1B}[31m\r\u{7F}\u{85} \u{061C}\u{200E}dir\u{200F} \u{202E}evil\u{202C} \u{2066}iso\u{2069} 👨‍👩‍👧‍👦!"
+        #expect(sanitizeForInsertion(unsafe) == "Hello[31m dir evil iso 👨‍👩‍👧‍👦!")
     }
 
     // MARK: - HotkeyMonitor chord recovery
@@ -92,7 +92,7 @@ struct CoreRuntimeInsertHardeningTests {
         )
         let zeroSegment = TimedSpeakerSegment(
             speakerId: "1", embedding: [0, 0, 0, 0],
-            startTimeSeconds: 0, endTimeSeconds: 10, qualityScore: 1
+            startTimeSeconds: 10, endTimeSeconds: 20, qualityScore: 1
         )
 
         // Zero-energy enrolled embedding must fail open even if threshold > 1.0.
@@ -102,12 +102,13 @@ struct CoreRuntimeInsertHardeningTests {
         #expect(zeroEnrolledOutcome.samples.count == samples.count)
         #expect(zeroEnrolledOutcome.removed.isEmpty)
 
-        // Zero-energy segment embedding must not match a valid enrollment even if threshold > 1.0.
+        // Zero-energy segment embedding must not match a valid enrollment even if threshold > 1.0:
+        // only validOther (0...10s) matches, so zeroSegment (10...20s) is removed.
         let zeroSegmentOutcome = VoiceFilterEngine.filtering(
             samples, segments: [zeroSegment, validOther], matching: [1, 0, 0, 0], threshold: 1.5
         )
-        #expect(zeroSegmentOutcome.samples.count == samples.count)
-        #expect(zeroSegmentOutcome.removed.isEmpty)
+        #expect(zeroSegmentOutcome.samples.count == Int(whisperSampleRate * 10))
+        #expect(zeroSegmentOutcome.removed == [10.0..<20.0])
 
         // Non-positive thresholds fail open.
         for badThreshold: Float in [0, -0.5, -.infinity] {

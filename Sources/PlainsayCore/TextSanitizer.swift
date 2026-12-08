@@ -8,7 +8,9 @@ private func isUnsafeInsertionScalar(_ scalar: Unicode.Scalar) -> Bool {
         return true
     }
     switch scalar.value {
-    case 0x202A...0x202E, // Bidi embeddings and overrides (LRE, RLE, PDF, LRO, RLO)
+    case 0x061C,          // Arabic Letter Mark (ALM)
+         0x200E, 0x200F,  // Bidi direction marks (LRM, RLM)
+         0x202A...0x202E, // Bidi embeddings and overrides (LRE, RLE, PDF, LRO, RLO)
          0x2066...0x2069, // Bidi isolates (LRI, RLI, FSI, PDI)
          0xFEFF:          // Byte order mark / zero-width no-break space
         return true
