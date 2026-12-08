@@ -1,3 +1,8 @@
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import FluidAudio
 import Foundation
 
@@ -158,7 +163,10 @@ public actor VoiceFilterEngine {
     /// speaking alone. A few seconds of natural speech is enough.
     public func enroll(samples: [Float]) throws -> [Float] {
         guard let diarizer else { throw VoiceFilterError.notReady }
-        return try diarizer.extractSpeakerEmbedding(from: samples)
+        guard Self.hasPositiveEnergy(samples) else { throw VoiceFilterError.sampleTooShort }
+        let embedding = try diarizer.extractSpeakerEmbedding(from: samples)
+        guard Self.hasPositiveEnergy(embedding) else { throw VoiceFilterError.sampleTooShort }
+        return embedding
     }
 
     /// Removes the stretches of `samples` attributed to a speaker other than
@@ -205,6 +213,18 @@ public actor VoiceFilterEngine {
         filtering(samples, segments: segments, matching: embedding, threshold: threshold).samples
     }
 
+    /// Returns whether every value is finite and the vector has positive
+    /// squared energy, avoiding division by zero or overflow in cosine distance.
+    static func hasPositiveEnergy(_ values: [Float]) -> Bool {
+        guard !values.isEmpty else { return false }
+        var sumOfSquares = 0.0
+        for value in values {
+            guard value.isFinite else { return false }
+            sumOfSquares += Double(value) * Double(value)
+        }
+        return sumOfSquares.isFinite && sumOfSquares > 0
+    }
+
     /// The decision behind `filter`, apart from the diarizer so it can be
     /// tested without a model.
     ///
@@ -240,15 +260,15 @@ public actor VoiceFilterEngine {
         let untouched = VoiceFilterOutcome(samples: samples, removed: [])
         guard !samples.isEmpty,
               !segments.isEmpty,
-              !embedding.isEmpty,
               threshold.isFinite,
-              embedding.allSatisfy(\.isFinite)
+              threshold > 0,
+              hasPositiveEnergy(embedding)
         else { return untouched }
         let enrolledIDs = Set(
             segments
                 .filter { segment in
                     guard segment.embedding.count == embedding.count,
-                          segment.embedding.allSatisfy(\.isFinite)
+                          hasPositiveEnergy(segment.embedding)
                     else { return false }
                     let distance = SpeakerUtilities.cosineDistance(segment.embedding, embedding)
                     return distance.isFinite && distance < threshold
@@ -374,12 +394,56 @@ enum VoiceFilterDebugAudio {
 
     static func writeDebugAudio(captured: [Float], filtered: [Float], to directory: URL) throws {
         PrivateFiles.makePrivateDirectory(at: directory)
+        guard PrivateFiles.restrictToOwner(directory, isDirectory: true) else {
+            throw POSIXError(.EACCES)
+        }
         let capturedURL = directory.appendingPathComponent("last-captured.wav")
         let filteredURL = directory.appendingPathComponent("last-filtered.wav")
-        try WAVEncoder.encode(samples: captured).write(to: capturedURL, options: .atomic)
-        PrivateFiles.protectWrittenFile(capturedURL)
-        try WAVEncoder.encode(samples: filtered).write(to: filteredURL, options: .atomic)
-        PrivateFiles.protectWrittenFile(filteredURL)
+        try writePrivateAtomically(WAVEncoder.encode(samples: captured), to: capturedURL, in: directory)
+        try writePrivateAtomically(WAVEncoder.encode(samples: filtered), to: filteredURL, in: directory)
+    }
+
+    private static func writePrivateAtomically(_ data: Data, to destinationURL: URL, in directory: URL) throws {
+        var existingInfo = stat()
+        if lstat(destinationURL.path, &existingInfo) == 0,
+           (Int(existingInfo.st_mode) & Int(S_IFMT)) == Int(S_IFLNK) {
+            throw POSIXError(.ELOOP)
+        }
+
+        let stageURL = directory.appendingPathComponent(".\(UUID().uuidString).tmp")
+        do {
+            let fd = open(stageURL.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
+            guard fd >= 0 else {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            var closed = false
+            defer {
+                if !closed { _ = close(fd) }
+            }
+            try data.withUnsafeBytes { rawBuffer in
+                guard let baseAddress = rawBuffer.baseAddress else { return }
+                var written = 0
+                while written < rawBuffer.count {
+                    let count = write(fd, baseAddress.advanced(by: written), rawBuffer.count - written)
+                    if count < 0 {
+                        if errno == EINTR { continue }
+                        throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                    }
+                    written += count
+                }
+            }
+            closed = true
+            if close(fd) != 0 {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            if rename(stageURL.path, destinationURL.path) != 0 {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            PrivateFiles.protectWrittenFile(destinationURL)
+        } catch {
+            try? FileManager.default.removeItem(at: stageURL)
+            throw error
+        }
     }
 }
 
@@ -597,10 +661,16 @@ public final class VoiceEnrollment {
         isRecording = false
         let samples = activeRecorder?.stop() ?? []
         releaseRecorderIfOwned()
-        guard Double(samples.count) / whisperSampleRate >= Self.minimumSampleDuration else {
+        guard Double(samples.count) / whisperSampleRate >= Self.minimumSampleDuration,
+              VoiceFilterEngine.hasPositiveEnergy(samples) else {
             return nil
         }
-        return try await filterEngine.enroll(samples: samples)
+        do {
+            let embedding = try await filterEngine.enroll(samples: samples)
+            return VoiceFilterEngine.hasPositiveEnergy(embedding) ? embedding : nil
+        } catch VoiceFilterError.sampleTooShort {
+            return nil
+        }
     }
 
     /// Stops the recording. It does not stop the model load: `prepare()` runs
