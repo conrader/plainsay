@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hands-Free &amp; RSI-Friendly Voice Dictation on Mac — Plainsay</title>
+<meta name="description" content="Hands-free, RSI-friendly Mac dictation for carpal tunnel and motor accessibility. Tap-to-toggle hotkeys, Voice Filter, local Whisper &amp; Parakeet, MIT free.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Hands-Free &amp; RSI-Friendly Voice Dictation on Mac — Plainsay">
+<meta property="og:description" content="Hands-free, RSI-friendly Mac dictation for carpal tunnel and motor accessibility. Tap-to-toggle hotkeys, Voice Filter, local Whisper &amp; Parakeet, MIT free.">
+<meta property="og:url" content="https://plainsay.app/accessibility-mac-dictation/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hands-Free &amp; RSI-Friendly Voice Dictation on Mac — Plainsay">
+<meta name="twitter:description" content="Hands-free, RSI-friendly Mac dictation for carpal tunnel and motor accessibility. Tap-to-toggle hotkeys, Voice Filter, local Whisper &amp; Parakeet, MIT free.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/accessibility-mac-dictation/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 122px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Hands-Free & RSI-Friendly Voice Dictation on Mac", "description": "Hands-free, RSI-friendly Mac dictation for carpal tunnel and motor accessibility. Tap-to-toggle hotkeys, Voice Filter, local Whisper & Parakeet, MIT free.", "url": "https://plainsay.app/accessibility-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/accessibility-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Hands-Free & RSI-Friendly Mac Dictation", "item": "https://plainsay.app/accessibility-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I have to hold a key down to dictate in Plainsay?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plainsay supports three hotkey modes: Tap to toggle (press once to start, press again to stop with zero sustained finger pressure), Hold or tap (default hybrid mode where a quick tap under 250 ms latches hands-free recording), and Hold to talk."}}, {"@type": "Question", "name": "Can I trigger Plainsay with a foot pedal or single-key accessibility switch?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Plainsay lets you bind single-key presets including F13, Fn (Globe), Right Command, Right Option, Right Control, or Left Option. Any USB foot pedal or accessibility switch programmed to send F13 or a supported modifier key can start and stop dictation without chords."}}, {"@type": "Question", "name": "Does Plainsay replace macOS Voice Control for navigating buttons and menus?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plainsay is a dedicated voice-to-text dictation app, not an OS pointer or UI-control suite. Many RSI and motor-accessibility users pair macOS Voice Control for clicking menus and navigating windows with Plainsay for fast, accurate, long-form offline dictation."}}, {"@type": "Question", "name": "How long can a single hands-free dictation last, and is there a word limit?", "acceptedAnswer": {"@type": "Answer", "text": "Each continuous recording can run up to 10 minutes. Free, MIT-licensed Local mode has no weekly word cap, no monthly minute quota, and no subscription or account requirement."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Accessibility &amp; RSI-friendly dictation</div>
+      <h1>Hands-free &amp; RSI-friendly voice dictation on Mac.</h1>
+      <p class="sub">When carpal tunnel, tendinitis, RSI, or motor fatigue makes typing painful, dictation should not force you to hold down awkward modifier chords or pay a monthly word tax. Plainsay v0.2.39 gives you single-tap hands-free recording, on-device Voice Filter, custom vocabulary, and free MIT-licensed Local mode on Apple silicon Macs.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free Local mode · No account or subscription · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Zero-strain hotkeys: Tap to toggle, Hybrid, or Hold</h2>
+      <p>Holding a key for thirty seconds at a time aggravates wrist and finger strain. Plainsay’s hotkey state machine (<code>HotkeyStateMachine</code>) gives you three recording styles so you never have to maintain sustained finger pressure:</p>
+      <div class="flow">
+        <div class="step"><span class="where local">TAP TO TOGGLE</span><span class="what"><strong>Best for RSI and long-form hands-free writing.</strong> One light tap starts recording; one tap stops it. Your hands can stay completely off the keyboard while you speak for up to 10 minutes per session.</span></div>
+        <div class="step"><span class="where local">HOLD OR TAP</span><span class="what"><strong>Default hybrid mode.</strong> A quick tap (under 250 ms) latches recording hands-free until you tap again. Holding past 250 ms behaves as push-to-talk for short replies.</span></div>
+        <div class="step"><span class="where local">HOLD TO TALK</span><span class="what"><strong>Strict push-to-talk.</strong> Recording lasts only while the key is held down—useful if you prefer a momentary foot pedal or push-switch trigger.</span></div>
+      </div>
+
+      <h3 class="sub">Single-key ergonomic triggers and foot pedals</h3>
+      <p>Plainsay avoids multi-key chords for dictation. Built-in presets in <code>HotkeyBinding</code> include <strong>Right ⌘</strong>, <strong>Right ⌥</strong>, <strong>Right ⌃</strong>, <strong>Left ⌥</strong>, <strong>Fn (Globe)</strong>, and <strong>F13</strong>. Because Plainsay distinguishes left and right modifiers at the hardware flag level, you can place the trigger on whichever side of the keyboard is least strained—or map a USB foot pedal or accessibility switch to <code>F13</code> for completely hands-free toggling.</p>
+      <p>If you start recording by accident, pressing <code>Escape</code> cancels cleanly without pasting anything.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Features that cut down manual keyboard editing</h2>
+      <p>Speech recognition only relieves RSI if you are not immediately back on the keyboard fixing misheard names, fighting background chatter, or re-dictating lost text.</p>
+      <ul class="plain">
+        <li><b>On-device Voice Filter.</b> Plainsay’s optional <code>VoiceFilterEngine</code> runs a local speaker diarizer (via FluidAudio) before transcription. After you enroll your voice, it keeps only audio attributed to you—so a coworker, family member, or television in the room does not pollute your transcript.</li>
+        <li><b>Automatic output muting.</b> Turn on output muting in Settings and Plainsay mutes your Mac’s audio while recording (after a 300 ms grace delay if feedback sounds are enabled) and restores it automatically when you stop.</li>
+        <li><b>Custom vocabulary &amp; per-app profiles (v0.2.39).</b> Add personal names, medical terminology, or technical jargon once. Per-app profiles let you attach extra vocabulary terms to specific apps (for example, your IDE, notes app, or email client) automatically when recording starts.</li>
+        <li><b>Voice corrections &amp; remembered rules.</b> Speak local correction commands like <em>“change X to Y”</em> or <em>“undo”</em> to fix the last dictation without reaching for Backspace, and save recurring fixes as local replacement rules that apply automatically on future dictations.</li>
+        <li><b>Long-form safety net.</b> Each recording can run up to 10 minutes. Local History keeps up to 100 raw and final transcripts on your Mac (30 days by default, configurable to 7, 30, 90, or 365 days, or turned off), and crash-recovery staging protects interrupted recordings so long dictated paragraphs are never lost.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Offline privacy with zero subscription tax</h2>
+      <p>If you rely on dictation every day for accessibility or injury recovery, a 2,000-word weekly limit or a $15/month subscription turns basic computer access into a recurring bill. Plainsay’s Local mode is permanently free and MIT-licensed:</p>
+      <div class="table-wrap" role="region" aria-label="Plainsay accessibility workflow summary" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Need</th>
+              <th scope="col">How Plainsay handles it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Daily word or minute limits</th>
+              <td>None in Local mode (up to 10 minutes per continuous recording; start as many sessions as you need).</td>
+            </tr>
+            <tr>
+              <th scope="row">Account or subscription</th>
+              <td>Not required for Local mode. Optional Plainsay Cloud is US$4/month or US$40/year (VAT included) if you want hosted transcription, Polishing, or Auto-translate.</td>
+            </tr>
+            <tr>
+              <th scope="row">Medical, personal, or legal notes</th>
+              <td>Runs completely offline on Apple silicon with Whisper or NVIDIA Parakeet after one-time verified model download. Use <strong>Private next dictation</strong> (v0.2.39) to keep a single dictation out of History and crash-recovery storage.</td>
+            </tr>
+            <tr>
+              <th scope="row">App compatibility</th>
+              <td>Inserts text at your cursor in any Mac app via macOS Accessibility paste insertion and restores your previous clipboard afterward.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout win">
+        <div class="t">Pair with macOS Voice Control for full hands-free navigation</div>
+        Plainsay focuses exclusively on fast, accurate voice-to-text dictation. It does not replace macOS Voice Control for clicking buttons, scrolling, or navigating numbered UI overlays. If you need full pointer-free control of macOS, you can use Apple’s built-in Voice Control for window and menu navigation while using Plainsay (via a single tap or foot pedal) for long-form writing.
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Quick setup for hands-free dictation</h2>
+      <ol class="plain">
+        <li><b>Install Plainsay.</b> Download the 12 MB notarized DMG or run <code>brew install --cask conrader/plainsay/plainsay</code> on an Apple silicon Mac (macOS 14+).</li>
+        <li><b>Choose Local mode and a speech model.</b> Pick <strong>NVIDIA Parakeet TDT 0.6B v3</strong> (~475 MB, fast across 25 European languages) or <strong>Whisper Large v3 Turbo</strong> (~632 MB, 99 languages and decoder vocabulary prompts). Not sure which fits? Read <a href="/parakeet-vs-whisper-mac/">Parakeet v3 vs. Whisper on Apple Silicon</a>.</li>
+        <li><b>Switch hotkey mode to Tap to toggle.</b> Open Settings, choose <strong>Tap to toggle</strong> (or keep <strong>Hold or tap</strong>), and pick a comfortable single-key preset such as <strong>F13</strong> (for a foot pedal), <strong>Fn (Globe)</strong>, or <strong>Right ⌘</strong>.</li>
+        <li><b>Optional: enable Voice Filter and output muting.</b> Enroll your voice in Voice Filter if you dictate in a shared space, and turn on output muting if you listen to music or podcasts while working.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Do I have to hold a key down to dictate in Plainsay?</summary>
+          <p>No. Switch Settings to <strong>Tap to toggle</strong> to start recording with one press and stop with a second press—zero sustained finger pressure. The default <strong>Hold or tap</strong> mode also latches hands-free recording whenever you tap the key for under 250 ms.</p>
+        </details>
+        <details>
+          <summary>Can I trigger Plainsay with a foot pedal or single-key accessibility switch?</summary>
+          <p>Yes. Plainsay includes single-key presets such as <code>F13</code>, <code>Fn (Globe)</code>, <code>Right ⌘</code>, <code>Right ⌥</code>, <code>Right ⌃</code>, and <code>Left ⌥</code>. Any USB foot pedal or switch mapped to <code>F13</code> or a supported modifier works cleanly without multi-key chords.</p>
+        </details>
+        <details>
+          <summary>Does Plainsay replace macOS Voice Control for navigating buttons and menus?</summary>
+          <p>No. Plainsay is built specifically for voice-to-text dictation at your cursor. For clicking UI elements, scrolling, and window management without a mouse, pair Plainsay with Apple’s built-in macOS Voice Control.</p>
+        </details>
+        <details>
+          <summary>How long can a single hands-free dictation last, and is there a word limit?</summary>
+          <p>Each continuous recording can run up to 10 minutes. Free, MIT-licensed Local mode has no weekly word cap, no monthly minute quota, and no account or subscription requirement.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/parakeet-vs-whisper-mac/">Parakeet v3 vs. Whisper on Apple Silicon</a> — pick the right local speech model. <a href="/offline-mac-dictation/">Offline Mac dictation</a> — zero-account offline setup and privacy boundaries. <a href="/free-mac-dictation/">Free Mac dictation</a> — MIT Local mode with no word limit. <a href="/private-mac-dictation/">Private Mac dictation</a> — Private next dictation and per-app profiles. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Give your hands a break with free local dictation.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/parakeet-vs-whisper-mac/">Parakeet vs Whisper</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
