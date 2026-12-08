@@ -1,3 +1,8 @@
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import CryptoKit
 import Foundation
 import os
@@ -232,22 +237,22 @@ public enum ModelIntegrity {
     }
 
     private static func isSafeRelativePath(_ relativePath: String) -> Bool {
-        guard !relativePath.isEmpty, !relativePath.hasPrefix("/") else { return false }
-        return !relativePath.split(separator: "/").contains("..")
+        guard !relativePath.isEmpty,
+              !relativePath.hasPrefix("/"),
+              !relativePath.contains("\0")
+        else { return false }
+        return !relativePath.split(separator: "/").contains { $0 == "." || $0 == ".." }
     }
 
     private static func verifyFile(_ file: URL, pin: Pin) -> FileOutcome {
-        if let expectedSize = pin.size,
-           let actualSize = try? file.resolvingSymlinksInPath()
-               .resourceValues(forKeys: [.fileSizeKey]).fileSize,
-           actualSize != expectedSize
-        {
-            return .changed
-        }
-        guard let actual = digest(of: file, using: pin.algorithm) else {
+        switch readAndVerify(file: file, algorithm: pin.algorithm, expectedSize: pin.size) {
+        case .unreadable:
             return .unreadable
+        case .sizeMismatch:
+            return .changed
+        case .digest(let actual):
+            return actual == pin.digest ? .verified : .changed
         }
-        return actual == pin.digest ? .verified : .changed
     }
 
     /// Verifies, and removes the model on failure.
@@ -272,32 +277,49 @@ public enum ModelIntegrity {
 
     private static let hashChunkBytes = 1_048_576
 
-    static func digest(of file: URL, using algorithm: Pin.Algorithm) -> String? {
-        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
-        defer { try? handle.close() }
+    private enum ReadOutcome {
+        case unreadable
+        case sizeMismatch
+        case digest(String)
+    }
 
+    static func digest(of file: URL, using algorithm: Pin.Algorithm) -> String? {
+        guard case let .digest(value) = readAndVerify(file: file, algorithm: algorithm, expectedSize: nil) else {
+            return nil
+        }
+        return value
+    }
+
+    private static func readAndVerify(
+        file: URL,
+        algorithm: Pin.Algorithm,
+        expectedSize: Int?
+    ) -> ReadOutcome {
+        // Follows valid symlinks (used by Hugging Face hub snapshots), while
+        // O_NONBLOCK + S_ISREG prevent blocking on FIFOs or reading directories.
+        let fd = open(file.path, O_RDONLY | O_NONBLOCK)
+        guard fd >= 0 else { return .unreadable }
+
+        var info = stat()
+        guard fstat(fd, &info) == 0,
+              (Int(info.st_mode) & Int(S_IFMT)) == Int(S_IFREG),
+              let fileSize = Int(exactly: info.st_size),
+              fileSize >= 0
+        else {
+            close(fd)
+            return .unreadable
+        }
+
+        if let expectedSize, fileSize != expectedSize {
+            close(fd)
+            return .sizeMismatch
+        }
+
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         do {
             switch algorithm {
             case .sha256:
                 var hasher = SHA256()
-                while true {
-                    let chunk = try autoreleasepool {
-                        try handle.read(upToCount: hashChunkBytes)
-                    }
-                    guard let chunk, !chunk.isEmpty else { break }
-                    hasher.update(data: chunk)
-                }
-                return hex(hasher.finalize())
-            case .gitBlobSHA1:
-                // Git hashes "blob <byte count>\0" followed by the contents. This
-                // is the only digest Hugging Face publishes for files stored
-                // outside LFS, so matching it means reproducing that framing
-                // exactly rather than hashing the bytes alone.
-                guard let expectedSize = try? file.resolvingSymlinksInPath()
-                    .resourceValues(forKeys: [.fileSizeKey]).fileSize
-                else { return nil }
-                var hasher = Insecure.SHA1()
-                hasher.update(data: Data("blob \(expectedSize)\0".utf8))
                 var totalRead = 0
                 while true {
                     let chunk = try autoreleasepool {
@@ -307,11 +329,31 @@ public enum ModelIntegrity {
                     totalRead += chunk.count
                     hasher.update(data: chunk)
                 }
-                guard totalRead == expectedSize else { return nil }
-                return hex(hasher.finalize())
+                if let expectedSize, totalRead != expectedSize {
+                    return .sizeMismatch
+                }
+                return .digest(hex(hasher.finalize()))
+            case .gitBlobSHA1:
+                // Git hashes "blob <byte count>\0" followed by the contents. This
+                // is the only digest Hugging Face publishes for files stored
+                // outside LFS, so matching it means reproducing that framing
+                // exactly rather than hashing the bytes alone.
+                var hasher = Insecure.SHA1()
+                hasher.update(data: Data("blob \(fileSize)\0".utf8))
+                var totalRead = 0
+                while true {
+                    let chunk = try autoreleasepool {
+                        try handle.read(upToCount: hashChunkBytes)
+                    }
+                    guard let chunk, !chunk.isEmpty else { break }
+                    totalRead += chunk.count
+                    hasher.update(data: chunk)
+                }
+                guard totalRead == fileSize else { return .unreadable }
+                return .digest(hex(hasher.finalize()))
             }
         } catch {
-            return nil
+            return .unreadable
         }
     }
 

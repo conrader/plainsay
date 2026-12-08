@@ -167,7 +167,7 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
     }
 
     private func validatedEndpointURL() throws -> URL {
-        guard !apiKey.isEmpty else {
+        guard HTTPTransport.hasValidHeaderToken(apiKey) else {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.noApiKey", fallback: "No API key for the transcription service")
             )
@@ -177,11 +177,9 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
                 Localization.coreString("engine.noModelSelected", fallback: "No transcription model selected")
             )
         }
-        guard let url = URL(string: "\(baseURL)/audio/transcriptions"),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty
-        else {
+        guard let url = HTTPTransport.validatedBaseURL(
+            baseURL, appending: "/audio/transcriptions", security: .httpOrHTTPS
+        ) else {
             throw TranscriptionError.failed(
                 Localization.coreFormat(
                     "engine.invalidEndpoint", fallback: "Invalid transcription endpoint: %@", baseURL
@@ -233,30 +231,37 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
             contentType: format.mimeType
         )
 
+        let statusCode: Int
         let data: Data
-        let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
-        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            (statusCode, data) = try await HTTPTransport.send(request, via: session)
+        } catch HTTPTransport.TransportError.cancelled {
             throw CancellationError()
-        } catch let error as URLError where error.code == .timedOut {
+        } catch HTTPTransport.TransportError.timedOut {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.timedOut", fallback: "Transcription service timed out")
             )
-        }
-
-        guard let http = response as? HTTPURLResponse else {
+        } catch HTTPTransport.TransportError.nonHTTPResponse {
             throw TranscriptionError.failed(
                 Localization.coreString(
                     "engine.noResponse", fallback: "No response from the transcription service"
                 )
             )
+        } catch HTTPTransport.TransportError.responseTooLarge {
+            throw TranscriptionError.failed(
+                Localization.coreString(
+                    "engine.unexpectedResponse", fallback: "Unexpected response from the transcription service"
+                )
+            )
+        } catch HTTPTransport.TransportError.network(let error) {
+            throw error
         }
-        guard (200..<300).contains(http.statusCode) else {
+
+        guard (200..<300).contains(statusCode) else {
             let body = String(data: data, encoding: .utf8) ?? ""
             throw TranscriptionError.failed(
                 Localization.coreFormat(
-                    "engine.httpError", fallback: "HTTP %d: %@", http.statusCode, String(body.prefix(200))
+                    "engine.httpError", fallback: "HTTP %d: %@", statusCode, String(body.prefix(200))
                 )
             )
         }
@@ -289,6 +294,7 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
             value
                 .replacingOccurrences(of: "\r", with: "")
                 .replacingOccurrences(of: "\n", with: "")
+                .replacingOccurrences(of: "\\", with: "\\\\")
                 .replacingOccurrences(of: "\"", with: "\\\"")
         }
         func sanitizeHeaderValue(_ value: String) -> String {
@@ -322,9 +328,13 @@ public enum WAVEncoder {
     public static func encode(samples: [Float], sampleRate: Int = Int(whisperSampleRate)) -> Data {
         let channels = 1
         let bitsPerSample = 16
-        let byteRate = sampleRate * channels * bitsPerSample / 8
         let blockAlign = channels * bitsPerSample / 8
-        let dataSize = samples.count * bitsPerSample / 8
+        let maxSampleRate = Int(UInt32.max) / blockAlign
+        let safeSampleRate = (sampleRate > 0 && sampleRate <= maxSampleRate) ? sampleRate : Int(whisperSampleRate)
+        let byteRate = safeSampleRate * blockAlign
+        let maxSamples = (Int(UInt32.max) - 36) / blockAlign
+        let boundedSamples = samples.count > maxSamples ? samples.prefix(maxSamples) : samples[...]
+        let dataSize = boundedSamples.count * blockAlign
 
         var data = Data(capacity: 44 + dataSize)
         func ascii(_ s: String) { data.append(contentsOf: s.utf8) }
@@ -338,14 +348,14 @@ public enum WAVEncoder {
         u32(16)                     // PCM header size
         u16(1)                      // PCM, uncompressed
         u16(UInt16(channels))
-        u32(UInt32(sampleRate))
+        u32(UInt32(safeSampleRate))
         u32(UInt32(byteRate))
         u16(UInt16(blockAlign))
         u16(UInt16(bitsPerSample))
         ascii("data")
         u32(UInt32(dataSize))
 
-        for sample in samples {
+        for sample in boundedSamples {
             // Clamp before scaling: values slightly outside -1...1 would wrap
             // around and turn a loud passage into noise. Treat non-finite
             // samples (NaN/±Inf) as silence rather than full-scale clicks.

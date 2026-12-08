@@ -6,6 +6,11 @@ import Foundation
 /// anything else speaking the same dialect — the differences between them are
 /// a base URL, a key, and a model name.
 public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
+    /// Safe upper bound accepted across OpenAI-compatible model families so very
+    /// long transcripts cannot exceed a model's output-token limit or fail
+    /// preflight affordability checks.
+    static let maxOutputTokensCeiling = 8_192
+
     private let baseURL: String
     private let apiKey: String
     private let model: String
@@ -52,12 +57,11 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
     }
 
     private func generate(system: String, user: String, outputCharacterCount: Int) async throws -> String {
-        guard !apiKey.isEmpty else { throw CleanupError.missingAPIKey }
+        guard HTTPTransport.hasValidHeaderToken(apiKey) else { throw CleanupError.missingAPIKey }
         guard !model.isEmpty else { throw CleanupError.missingModel }
-        guard let url = URL(string: "\(baseURL)/chat/completions"),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty else {
+        guard let url = HTTPTransport.validatedBaseURL(
+            baseURL, appending: "/chat/completions", security: .httpOrHTTPS
+        ) else {
             throw CleanupError.invalidEndpoint(baseURL)
         }
 
@@ -66,8 +70,14 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
         request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        if let refererHeader { request.setValue(refererHeader, forHTTPHeaderField: "HTTP-Referer") }
-        if let titleHeader { request.setValue(titleHeader, forHTTPHeaderField: "X-Title") }
+        if let refererHeader {
+            let safe = HTTPTransport.sanitizedHeaderValue(refererHeader)
+            if !safe.isEmpty { request.setValue(safe, forHTTPHeaderField: "HTTP-Referer") }
+        }
+        if let titleHeader {
+            let safe = HTTPTransport.sanitizedHeaderValue(titleHeader)
+            if !safe.isEmpty { request.setValue(safe, forHTTPHeaderField: "X-Title") }
+        }
 
         let body: [String: Any] = [
             "model": model,
@@ -75,8 +85,9 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
             // Without this, OpenRouter defaults to the model's full context
             // (tens of thousands of tokens) and its preflight affordability
             // check rejects that against a capped key, even though the actual
-            // output is a small fraction of it.
-            "max_tokens": max(1024, outputCharacterCount),
+            // output is a small fraction of it. Clamp the ceiling so long
+            // transcripts cannot exceed a model's output-token limit either.
+            "max_tokens": min(Self.maxOutputTokensCeiling, max(1024, outputCharacterCount)),
             "messages": [
                 ["role": "system", "content": system],
                 ["role": "user", "content": user],
@@ -84,22 +95,23 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        try Task.checkCancellation()
-
+        let statusCode: Int
         let data: Data
-        let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
-        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            (statusCode, data) = try await HTTPTransport.send(request, via: session)
+        } catch HTTPTransport.TransportError.cancelled {
             throw CancellationError()
-        } catch let error as URLError where error.code == .timedOut {
+        } catch HTTPTransport.TransportError.timedOut {
             throw CleanupError.timedOut
+        } catch HTTPTransport.TransportError.nonHTTPResponse, HTTPTransport.TransportError.responseTooLarge {
+            throw CleanupError.emptyResponse
+        } catch HTTPTransport.TransportError.network(let error) {
+            throw error
         }
 
-        guard let http = response as? HTTPURLResponse else { throw CleanupError.emptyResponse }
-        guard (200..<300).contains(http.statusCode) else {
+        guard (200..<300).contains(statusCode) else {
             throw CleanupError.http(
-                status: http.statusCode,
+                status: statusCode,
                 body: String(data: data, encoding: .utf8) ?? ""
             )
         }
@@ -135,7 +147,12 @@ public struct OpenAICompatibleCleanupService: TextCleaning, TextEditing {
         if let string = message["content"] as? String {
             text = string
         } else if let parts = message["content"] as? [[String: Any]] {
-            text = parts.compactMap { $0["text"] as? String }.joined()
+            text = parts.compactMap { part -> String? in
+                if let type = part["type"] as? String, type != "text", type != "output_text" {
+                    return nil
+                }
+                return part["text"] as? String
+            }.joined()
         } else {
             return nil
         }

@@ -30,11 +30,10 @@ public struct CloudCleanupService: TextCleaning {
     public func clean(_ transcript: String, dictionary: TermDictionary, style: CleanupStyle) async throws -> String {
         let trimmed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return trimmed }
-        guard !sessionToken.isEmpty else { throw CleanupError.missingAPIKey }
-        guard let url = URL(string: "\(baseURL)/v1/cleanup"),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty else {
+        guard HTTPTransport.hasValidHeaderToken(sessionToken) else { throw CleanupError.missingAPIKey }
+        guard let url = HTTPTransport.validatedBaseURL(
+            baseURL, appending: "/v1/cleanup", security: .httpsOrLoopback
+        ) else {
             throw CleanupError.invalidEndpoint(baseURL)
         }
 
@@ -61,22 +60,23 @@ public struct CloudCleanupService: TextCleaning {
         if let target = style.translateTo { body["translateTo"] = target }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        try Task.checkCancellation()
-
+        let statusCode: Int
         let data: Data
-        let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
-        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            (statusCode, data) = try await HTTPTransport.send(request, via: session)
+        } catch HTTPTransport.TransportError.cancelled {
             throw CancellationError()
-        } catch let error as URLError where error.code == .timedOut {
+        } catch HTTPTransport.TransportError.timedOut {
             throw CleanupError.timedOut
+        } catch HTTPTransport.TransportError.nonHTTPResponse, HTTPTransport.TransportError.responseTooLarge {
+            throw CleanupError.emptyResponse
+        } catch HTTPTransport.TransportError.network(let error) {
+            throw error
         }
 
-        guard let http = response as? HTTPURLResponse else { throw CleanupError.emptyResponse }
-        guard (200..<300).contains(http.statusCode) else {
+        guard (200..<300).contains(statusCode) else {
             throw CleanupError.http(
-                status: http.statusCode,
+                status: statusCode,
                 body: String(data: data, encoding: .utf8) ?? ""
             )
         }

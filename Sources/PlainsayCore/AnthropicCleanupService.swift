@@ -8,6 +8,9 @@ import Foundation
 /// field rather than a message.
 public struct AnthropicCleanupService: TextCleaning, TextEditing {
     public static let defaultModel = "claude-haiku-4-5"
+    /// Safe upper bound accepted across Claude model families so very long
+    /// transcripts cannot exceed a model's output-token limit and trigger HTTP 400.
+    static let maxOutputTokensCeiling = 8_192
 
     private let apiKey: String
     private let model: String
@@ -43,7 +46,7 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
     }
 
     private func generate(system: String, user: String, outputCharacterCount: Int) async throws -> String {
-        guard !apiKey.isEmpty else { throw CleanupError.missingAPIKey }
+        guard HTTPTransport.hasValidHeaderToken(apiKey) else { throw CleanupError.missingAPIKey }
 
         var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         request.httpMethod = "POST"
@@ -54,7 +57,7 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
 
         let body: [String: Any] = [
             "model": model,
-            "max_tokens": max(1024, outputCharacterCount / 2),
+            "max_tokens": min(Self.maxOutputTokensCeiling, max(1024, outputCharacterCount / 2)),
             "temperature": 0,
             "system": system,
             "messages": [
@@ -63,21 +66,22 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        try Task.checkCancellation()
-
+        let statusCode: Int
         let data: Data
-        let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
-        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            (statusCode, data) = try await HTTPTransport.send(request, via: session)
+        } catch HTTPTransport.TransportError.cancelled {
             throw CancellationError()
-        } catch let error as URLError where error.code == .timedOut {
+        } catch HTTPTransport.TransportError.timedOut {
             throw CleanupError.timedOut
+        } catch HTTPTransport.TransportError.nonHTTPResponse, HTTPTransport.TransportError.responseTooLarge {
+            throw CleanupError.emptyResponse
+        } catch HTTPTransport.TransportError.network(let error) {
+            throw error
         }
 
-        guard let http = response as? HTTPURLResponse else { throw CleanupError.emptyResponse }
-        guard (200..<300).contains(http.statusCode) else {
-            throw CleanupError.http(status: http.statusCode, body: String(data: data, encoding: .utf8) ?? "")
+        guard (200..<300).contains(statusCode) else {
+            throw CleanupError.http(status: statusCode, body: String(data: data, encoding: .utf8) ?? "")
         }
 
         if Self.wasTruncated(data) { throw CleanupError.truncated }
@@ -103,7 +107,12 @@ public struct AnthropicCleanupService: TextCleaning, TextEditing {
             let blocks = root["content"] as? [[String: Any]]
         else { return nil }
 
-        let text = blocks.compactMap { $0["text"] as? String }.joined()
+        let text = blocks
+            .compactMap { block -> String? in
+                guard (block["type"] as? String ?? "text") == "text" else { return nil }
+                return block["text"] as? String
+            }
+            .joined()
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }

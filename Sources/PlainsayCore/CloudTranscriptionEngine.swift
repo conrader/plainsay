@@ -44,18 +44,16 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
     }
 
     private func validatedEndpointURL() throws -> URL {
-        guard !sessionToken.isEmpty else {
+        guard HTTPTransport.hasValidHeaderToken(sessionToken) else {
             throw TranscriptionError.failed(
                 Localization.coreString(
                     "cloud.signInRequired", fallback: "Sign in to Plainsay Cloud in Settings › Speech."
                 )
             )
         }
-        guard let url = URL(string: "\(baseURL)/v1/transcribe"),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty
-        else {
+        guard let url = HTTPTransport.validatedBaseURL(
+            baseURL, appending: "/v1/transcribe", security: .httpsOrLoopback
+        ) else {
             throw TranscriptionError.failed(
                 Localization.coreFormat(
                     "engine.invalidEndpoint", fallback: "Invalid transcription endpoint: %@", baseURL
@@ -108,39 +106,46 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
         request.setValue(encodedMetadata, forHTTPHeaderField: "X-Plainsay-Metadata")
         request.httpBody = audio
 
+        let statusCode: Int
         let data: Data
-        let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
-        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            (statusCode, data) = try await HTTPTransport.send(request, via: session)
+        } catch HTTPTransport.TransportError.cancelled {
             throw CancellationError()
-        } catch let error as URLError where error.code == .timedOut {
+        } catch HTTPTransport.TransportError.timedOut {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.cloud.timedOut", fallback: "Plainsay Cloud timed out")
             )
-        }
-
-        guard let http = response as? HTTPURLResponse else {
+        } catch HTTPTransport.TransportError.nonHTTPResponse {
             throw TranscriptionError.failed(
                 Localization.coreString("engine.cloud.noResponse", fallback: "No response from Plainsay Cloud")
             )
+        } catch HTTPTransport.TransportError.responseTooLarge {
+            throw TranscriptionError.failed(
+                Localization.coreString(
+                    "engine.cloud.unexpectedResponse", fallback: "Unexpected response from Plainsay Cloud"
+                )
+            )
+        } catch HTTPTransport.TransportError.network(let error) {
+            throw error
         }
-        guard (200..<300).contains(http.statusCode) else {
-            if http.statusCode == 401 {
+
+        guard (200..<300).contains(statusCode) else {
+            if statusCode == 401 {
                 throw TranscriptionError.failed(
                     Localization.coreString(
                         "cloud.signInRequired", fallback: "Sign in to Plainsay Cloud in Settings › Speech."
                     )
                 )
             }
-            if http.statusCode == 402 {
+            if statusCode == 402 {
                 throw TranscriptionError.failed(
                     Localization.coreString(
                         "engine.cloud.subscriptionInactive", fallback: "Plainsay Cloud subscription is not active"
                     )
                 )
             }
-            if http.statusCode == 429 {
+            if statusCode == 429 {
                 throw TranscriptionError.failed(
                     Localization.coreString(
                         "engine.cloud.limitReached",
@@ -159,7 +164,7 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
             }
             throw TranscriptionError.failed(
                 Localization.coreFormat(
-                    "engine.cloud.httpError", fallback: "Plainsay Cloud HTTP %d: %@", http.statusCode,
+                    "engine.cloud.httpError", fallback: "Plainsay Cloud HTTP %d: %@", statusCode,
                     detail
                 )
             )
