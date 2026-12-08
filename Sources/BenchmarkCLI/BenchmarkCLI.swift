@@ -61,11 +61,7 @@ func loadSamples(path: String) throws -> [Float] {
         throw NSError(domain: "BenchmarkCLI", code: 3, userInfo: [NSLocalizedDescriptionKey: "no input buffer"])
     }
 
-    let outChunkCapacityRaw = (Double(chunkFrames) * whisperSampleRate / sourceFormat.sampleRate).rounded(.up) + 1024
-    guard outChunkCapacityRaw.isFinite, outChunkCapacityRaw > 0, outChunkCapacityRaw <= Double(UInt32.max) else {
-        throw NSError(domain: "BenchmarkCLI", code: 7, userInfo: [NSLocalizedDescriptionKey: "audio format out of range"])
-    }
-    let outChunkCapacity = AVAudioFrameCount(outChunkCapacityRaw)
+    let outChunkCapacity: AVAudioFrameCount = 65_536
     guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: outChunkCapacity) else {
         throw NSError(domain: "BenchmarkCLI", code: 4, userInfo: [NSLocalizedDescriptionKey: "no output buffer"])
     }
@@ -76,7 +72,7 @@ func loadSamples(path: String) throws -> [Float] {
         outputBuffer.frameLength = 0
         var readError: Error?
         var conversionError: NSError?
-        let status = converter.convert(to: outputBuffer, error: &conversionError) { _, outStatus in
+        let status = converter.convert(to: outputBuffer, error: &conversionError) { inNumPackets, outStatus in
             if reachedEOF {
                 outStatus.pointee = .endOfStream
                 return nil
@@ -87,7 +83,8 @@ func loadSamples(path: String) throws -> [Float] {
                 outStatus.pointee = .endOfStream
                 return nil
             }
-            let toRead = AVAudioFrameCount(min(Int64(chunkFrames), remaining))
+            let requested = inNumPackets > 0 ? Int64(inNumPackets) : Int64(chunkFrames)
+            let toRead = AVAudioFrameCount(min(requested, Int64(chunkFrames), remaining))
             inputBuffer.frameLength = 0
             do {
                 try file.read(into: inputBuffer, frameCount: toRead)

@@ -154,9 +154,43 @@ struct ToolsHardeningTests {
             try writeReport([["engine": "test"]], to: badReportURL)
         }
     }
+
+    @Test("Low-sample-rate WAV upsamples cleanly across multiple bounded output chunks and enforces maxOutputSamples")
+    func lowSampleRateUpsamplingAndMaxOutputSamples() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("plainsay-lowrate-tests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        // 1. 6 seconds at 2,000 Hz -> ~96,000 samples at 16,000 Hz, spanning multiple 65,536-frame output chunks.
+        let lowRateWav = dir.appendingPathComponent("lowrate_6s.wav")
+        let sourceRate: UInt32 = 2_000
+        let sourceFrames = 12_000
+        try writePCM16WAV(to: lowRateWav, sampleRate: sourceRate, channels: 1, frameCount: sourceFrames)
+
+        let serverSamples = try MiniTranscribeServer.loadSamples(fileURL: lowRateWav)
+        let cliSamples = try loadSamples(path: lowRateWav.path)
+        let expected16kCount = Int((Double(sourceFrames) * whisperSampleRate / Double(sourceRate)).rounded())
+        #expect(expected16kCount == 96_000)
+        #expect(abs(serverSamples.count - expected16kCount) <= 64)
+        #expect(serverSamples.count == cliSamples.count)
+
+        // 2. Low-sample-rate WAV exceeding maxOutputSamples (35 min @ 16 kHz) is rejected.
+        let oversizedWav = dir.appendingPathComponent("lowrate_oversized.wav")
+        let ratio = Int(whisperSampleRate / Double(sourceRate))
+        let oversizedSourceFrames = (MiniTranscribeServer.maxOutputSamples / ratio) + Int(sourceRate) * 2
+        try writePCM16WAV(
+            to: oversizedWav, sampleRate: sourceRate, channels: 1, frameCount: oversizedSourceFrames, silent: true
+        )
+        #expect(throws: HTTPError.self) {
+            _ = try MiniTranscribeServer.loadSamples(fileURL: oversizedWav)
+        }
+    }
 }
 
-private func writePCM16WAV(to url: URL, sampleRate: UInt32, channels: UInt16, frameCount: Int) throws {
+private func writePCM16WAV(
+    to url: URL, sampleRate: UInt32, channels: UInt16, frameCount: Int, silent: Bool = false
+) throws {
     let dataSize = UInt32(frameCount * Int(channels) * 2)
     var data = Data()
     data.reserveCapacity(44 + Int(dataSize))
@@ -181,11 +215,15 @@ private func writePCM16WAV(to url: URL, sampleRate: UInt32, channels: UInt16, fr
     data.append(contentsOf: "data".utf8)
     var ds = dataSize
     data.append(Data(bytes: &ds, count: 4))
-    for i in 0..<frameCount {
-        let sample = Int16(sin(Double(i) * 0.02) * 8000)
-        for _ in 0..<channels {
-            var le = sample.littleEndian
-            data.append(Data(bytes: &le, count: 2))
+    if silent {
+        data.append(Data(count: Int(dataSize)))
+    } else {
+        for i in 0..<frameCount {
+            let sample = Int16(sin(Double(i) * 0.02) * 8000)
+            for _ in 0..<channels {
+                var le = sample.littleEndian
+                data.append(Data(bytes: &le, count: 2))
+            }
         }
     }
     try data.write(to: url)

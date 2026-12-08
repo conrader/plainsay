@@ -559,11 +559,7 @@ struct MiniTranscribeServer {
         guard let inputBuffer = AVAudioPCMBuffer(pcmFormat: sourceFormat, frameCapacity: chunkFrames) else {
             throw HTTPError(status: 500, message: "no input buffer")
         }
-        let outChunkCapacityRaw = (Double(chunkFrames) * whisperSampleRate / sourceFormat.sampleRate).rounded(.up) + 1024
-        guard outChunkCapacityRaw.isFinite, outChunkCapacityRaw > 0, outChunkCapacityRaw <= Double(UInt32.max) else {
-            throw HTTPError(status: 400, message: "audio too long or invalid")
-        }
-        let outChunkCapacity = AVAudioFrameCount(outChunkCapacityRaw)
+        let outChunkCapacity: AVAudioFrameCount = 65_536
         guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: outChunkCapacity) else {
             throw HTTPError(status: 500, message: "no output buffer")
         }
@@ -575,7 +571,7 @@ struct MiniTranscribeServer {
             outputBuffer.frameLength = 0
             var readError: Error?
             var conversionError: NSError?
-            let status = converter.convert(to: outputBuffer, error: &conversionError) { _, outStatus in
+            let status = converter.convert(to: outputBuffer, error: &conversionError) { inNumPackets, outStatus in
                 if reachedEOF {
                     outStatus.pointee = .endOfStream
                     return nil
@@ -586,7 +582,8 @@ struct MiniTranscribeServer {
                     outStatus.pointee = .endOfStream
                     return nil
                 }
-                let toRead = AVAudioFrameCount(min(Int64(chunkFrames), remaining))
+                let requested = inNumPackets > 0 ? Int64(inNumPackets) : Int64(chunkFrames)
+                let toRead = AVAudioFrameCount(min(requested, Int64(chunkFrames), remaining))
                 inputBuffer.frameLength = 0
                 do {
                     try file.read(into: inputBuffer, frameCount: toRead)
