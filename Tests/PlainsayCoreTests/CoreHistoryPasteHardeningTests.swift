@@ -6,6 +6,7 @@ import Glibc
 import AppKit
 import CoreGraphics
 import Foundation
+import Observation
 import Testing
 @testable import PlainsayCore
 
@@ -122,8 +123,18 @@ struct CoreHistoryPasteHardeningTests {
             #expect(history.records.map(\.text) == ["keep me"])
             #expect(!FileManager.default.fileExists(atPath: stage.path))
 
-            for invalid: TimeInterval in [.infinity, -.infinity, -10] {
+            final class ObservationFlag: @unchecked Sendable {
+                var fired = false
+            }
+            for invalid: TimeInterval in [.infinity, -.infinity, -10, .nan] {
+                let flag = ObservationFlag()
+                withObservationTracking {
+                    _ = history.maxAge
+                } onChange: {
+                    flag.fired = true
+                }
                 history.maxAge = invalid
+                #expect(!flag.fired)
                 #expect(history.maxAge == nil)
                 #expect(history.records.map(\.text) == ["keep me"])
             }
@@ -190,6 +201,13 @@ struct CoreHistoryPasteHardeningTests {
             #expect(history.deletionFailed)
             #expect(FileManager.default.fileExists(atPath: fileURL.path))
 
+            // Even if re-enabling initially fails to purge while dir is still read-only,
+            // calling setEnabled(true) / applyPolicy again after recovery must retry the purge.
+            #expect(!history.setEnabled(true))
+            #expect(history.isEnabled)
+            #expect(history.deletionFailed)
+            #expect(FileManager.default.fileExists(atPath: fileURL.path))
+
             #expect(chmod(dir.path, 0o700) == 0)
             #expect(history.applyPolicy(isEnabled: true, maxAge: nil))
             #expect(history.isEnabled)
@@ -226,8 +244,9 @@ struct CoreHistoryPasteHardeningTests {
         for badTimeout in [Float(0), -1, .nan, .infinity, -.infinity] {
             #expect(FocusedWindow.accessibilityFrame(of: current, messagingTimeout: badTimeout) == nil)
         }
-        #expect(FocusedWindow.title(of: current) == nil)
-        #expect(FocusedWindow.accessibilityFrame(of: current, messagingTimeout: 0.25) == nil)
+        // Valid calls on the current process must never crash regardless of AX state.
+        _ = FocusedWindow.title(of: current)
+        _ = FocusedWindow.accessibilityFrame(of: current, messagingTimeout: 0.25)
     }
 
     // MARK: - TranslationHotkey modifier matching

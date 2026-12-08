@@ -21,12 +21,19 @@ enum PrivateFiles {
     static func restrictToOwner(_ url: URL, isDirectory: Bool) -> Bool {
         let expectedType = Int(isDirectory ? S_IFDIR : S_IFREG)
         let mode: mode_t = isDirectory ? 0o700 : 0o600
-        guard let info = linkStatus(url.path),
+        let flags = O_RDONLY | O_NOFOLLOW | O_NONBLOCK | (isDirectory ? O_DIRECTORY : 0)
+        let fd = open(url.path, flags)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+
+        var info = stat()
+        guard fstat(fd, &info) == 0,
               Int(info.st_mode) & Int(S_IFMT) == expectedType else { return false }
         if (info.st_mode & 0o777) != mode {
-            _ = chmod(url.path, mode)
+            _ = fchmod(fd, mode)
         }
-        guard let after = linkStatus(url.path),
+        var after = stat()
+        guard fstat(fd, &after) == 0,
               Int(after.st_mode) & Int(S_IFMT) == expectedType,
               Int(after.st_mode) & 0o077 == 0 else { return false }
         return true
