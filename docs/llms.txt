@@ -79,7 +79,7 @@ compare active recording time with the samples actually captured.
 - [Hands-free & RSI-friendly voice dictation on Mac](https://plainsay.app/accessibility-mac-dictation/): tap-to-toggle and hybrid hotkey modes, single-key foot-pedal presets (including F13), on-device Voice Filter, output muting, custom vocabulary, remembered corrections, and free MIT-licensed Local mode for carpal tunnel, RSI, and motor accessibility
 - [NVIDIA Parakeet v3 vs. Whisper on Apple Silicon Mac](https://plainsay.app/parakeet-vs-whisper-mac/): exact comparison of all 5 on-device models shipped in Plainsay (FluidAudio Parakeet TDT 0.6B v3 int8 vs. WhisperKit Large v3 Turbo, Distil Large v3 Turbo, Small EN, and Base EN), download sizes, 25 vs. 99 languages, decoder prompt support, wrong-language retry, M4 benchmarks, and compiled-in SHA-256 + git-blob SHA-1 digest verification
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
-- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation — including which cases we recommend a competitor for
+- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation, macOS Voice Control, Talon Voice — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
 - [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
 - [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
@@ -96,6 +96,8 @@ compare active recording time with the samples actually captured.
 - [vs Monologue](https://plainsay.app/vs/monologue/): Free account-free local Mac dictation, or Monologue’s subscription workflow with Voice Notes, iOS, and MCP.
 - [vs Hex](https://plainsay.app/vs/hex/): Two free MIT-licensed local dictation apps—Plainsay’s focused macOS 14+ app, or Hex’s cross-platform suite with meetings and MCP.
 - [vs BetterDictation](https://plainsay.app/vs/betterdictation/): Free MIT-licensed local Whisper and Parakeet dictation, or BetterDictation’s $39 lifetime license with optional $2/month Pro cleanup.
+- [vs macOS Voice Control](https://plainsay.app/vs/voice-control/): Built-in hands-free Mac navigation and commands, or Plainsay’s dedicated Whisper and Parakeet dictation workflow.
+- [vs Talon Voice](https://plainsay.app/vs/talon/): Zero-config MIT-licensed Mac menu-bar dictation, or Talon’s scriptable hands-free voice-coding platform.
 
 ## Translations
 
