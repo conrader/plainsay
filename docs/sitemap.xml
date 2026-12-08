@@ -1,32 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://plainsay.app/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/pl/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/de/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/fr/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/es/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/it/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/pt/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/de/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://plainsay.app/fr/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://plainsay.app/es/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://plainsay.app/it/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://plainsay.app/pt/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/nl/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/ja/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/ko/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/ko/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/zh/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/ru/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/uk/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/uk/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/privacy/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/terms/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/compare/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/guides/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/about/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/how-it-works/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://plainsay.app/why-on-device/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/why-on-device/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/verifying-models/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/offline-mac-dictation/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/dictation-for-developers/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/multilingual-mac-dictation/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/free-mac-dictation/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://plainsay.app/whisper-mac-dictation/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/whisper-mac-dictation/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/private-mac-dictation/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://plainsay.app/accessibility-mac-dictation/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://plainsay.app/parakeet-vs-whisper-mac/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/vs/macos-dictation/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/vs/superwhisper/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/vs/voiceink/</loc><lastmod>2026-12-08</lastmod></url>

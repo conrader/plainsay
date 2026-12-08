@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA Parakeet v3 vs Whisper on Apple Silicon Mac — Plainsay</title>
+<meta name="description" content="Compare NVIDIA Parakeet TDT 0.6B v3 (FluidAudio) vs OpenAI Whisper (WhisperKit) on Apple silicon Macs: sizes, 25 vs 99 languages, speed, WER, and SHA-256.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="NVIDIA Parakeet v3 vs Whisper on Apple Silicon Mac — Plainsay">
+<meta property="og:description" content="Compare NVIDIA Parakeet TDT 0.6B v3 (FluidAudio) vs OpenAI Whisper (WhisperKit) on Apple silicon Macs: sizes, 25 vs 99 languages, speed, WER, and SHA-256.">
+<meta property="og:url" content="https://plainsay.app/parakeet-vs-whisper-mac/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NVIDIA Parakeet v3 vs Whisper on Apple Silicon Mac — Plainsay">
+<meta name="twitter:description" content="Compare NVIDIA Parakeet TDT 0.6B v3 (FluidAudio) vs OpenAI Whisper (WhisperKit) on Apple silicon Macs: sizes, 25 vs 99 languages, speed, WER, and SHA-256.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/parakeet-vs-whisper-mac/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 128px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "NVIDIA Parakeet v3 vs Whisper on Apple Silicon Mac: Which On-Device Dictation Model to Pick", "description": "Compare NVIDIA Parakeet TDT 0.6B v3 (FluidAudio) vs OpenAI Whisper (WhisperKit) on Apple silicon Macs: sizes, 25 vs 99 languages, speed, WER, and SHA-256.", "url": "https://plainsay.app/parakeet-vs-whisper-mac/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/parakeet-vs-whisper-mac/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Parakeet v3 vs Whisper on Mac", "item": "https://plainsay.app/parakeet-vs-whisper-mac/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which on-device model is faster on Apple silicon: Parakeet v3 or Whisper?", "acceptedAnswer": {"@type": "Answer", "text": "NVIDIA Parakeet TDT 0.6B v3 (int8 via FluidAudio) is roughly 5x to 7x faster in Plainsay's published M4 benchmarks: 0.10 s average latency (RTF 0.014) on LibriSpeech test-clean and 0.21 s p90 on FLEURS PL+EN, compared with 0.68 s average (RTF 0.095) and 1.08 s p90 for Whisper Large v3 Turbo."}}, {"@type": "Question", "name": "When should I choose Whisper instead of NVIDIA Parakeet v3?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Whisper Large v3 Turbo or Distil Large v3 Turbo when you dictate in languages outside Parakeet's 25 European languages (such as Japanese, Korean, Chinese, Arabic, or Hindi), when you want decoder-level vocabulary prompt conditioning, or when you need automatic forced-language retry."}}, {"@type": "Question", "name": "Does Plainsay verify downloaded Parakeet and Whisper model files with SHA-256?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Plainsay compiles SHA-256 digests for weight files and git-blob SHA-1 digests for metadata and config files directly into the Apple-signed, notarized binary. Before loading any model, Plainsay hashes every pinned file (23 files for Parakeet v3, 19 to 22 for Whisper models) and deletes the download on any mismatch."}}, {"@type": "Question", "name": "Can I switch between Parakeet and Whisper later without losing settings?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both runtimes are built into Plainsay's free MIT-licensed Local mode. You can switch models anytime in Settings > Speech, and Plainsay releases the previous engine's memory when switching."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">On-device model comparison</div>
+      <h1>NVIDIA Parakeet v3 vs. Whisper on Apple Silicon Macs.</h1>
+      <p class="sub">Plainsay v0.2.39 ships five verified on-device speech models across two Core ML runtimes—<strong>NVIDIA Parakeet TDT 0.6B v3</strong> via FluidAudio and four <strong>OpenAI Whisper</strong> models via WhisperKit. Here is every exact model size, language count, benchmark number, and architectural tradeoff so you can pick the right one for your Mac.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free MIT Local mode · Switch models anytime · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">All 5 on-device models shipped in Plainsay</h2>
+      <p>Every model below runs locally on Core ML and the Apple Neural Engine with no account or subscription. Exact file counts and download sizes come directly from <code>OnDeviceModel</code> and <code>ModelDigests.swift</code>:</p>
+      <div class="table-wrap" role="region" aria-label="All five on-device speech models in Plainsay" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Runtime</th>
+              <th scope="col">Languages</th>
+              <th scope="col" class="num">Pinned files</th>
+              <th scope="col" class="num">Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">NVIDIA Parakeet TDT 0.6B v3 (int8)<br><span class="note"><code>nvidia_parakeet-tdt-0.6b-v3</code></span></th>
+              <td>FluidAudio (Apple silicon only)</td>
+              <td>25 European languages (recommended default for Polish + English and European languages)</td>
+              <td class="num">23</td>
+              <td class="num">~475 MB</td>
+            </tr>
+            <tr>
+              <th scope="row">Whisper Large v3 Turbo<br><span class="note"><code>openai_whisper-large-v3-v20240930_turbo_632MB</code></span></th>
+              <td>WhisperKit</td>
+              <td>99 languages (global coverage)</td>
+              <td class="num">22</td>
+              <td class="num">632 MB</td>
+            </tr>
+            <tr>
+              <th scope="row">Whisper Distil Large v3 Turbo<br><span class="note"><code>distil-whisper_distil-large-v3_turbo_600MB</code></span></th>
+              <td>WhisperKit</td>
+              <td>99 languages (faster distilled Whisper)</td>
+              <td class="num">22</td>
+              <td class="num">600 MB</td>
+            </tr>
+            <tr>
+              <th scope="row">Whisper Small (English)<br><span class="note"><code>openai_whisper-small.en</code></span></th>
+              <td>WhisperKit</td>
+              <td>English only (no language detection)</td>
+              <td class="num">19</td>
+              <td class="num">480 MB</td>
+            </tr>
+            <tr>
+              <th scope="row">Whisper Base (English)<br><span class="note"><code>openai_whisper-base.en</code></span></th>
+              <td>WhisperKit</td>
+              <td>English only (smallest footprint)</td>
+              <td class="num">19</td>
+              <td class="num">150 MB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>You do not have to guess during onboarding: <code>OnDeviceModel.recommended(for:)</code> checks every spoken language you configure against FluidAudio’s live <code>Language.allCases</code> set. If all of your languages are inside Parakeet’s 25 European languages (or you leave the list empty), Plainsay recommends <strong>Parakeet TDT 0.6B v3</strong>. If you add Japanese, Korean, Chinese, Arabic, Hindi, or any language outside that set, Plainsay automatically recommends <strong>Whisper Large v3 Turbo</strong>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Measured speed and accuracy on Apple Silicon</h2>
+      <p>Both engines take 16 kHz mono Float32 PCM audio directly from memory. Here are Plainsay’s reproducible on-device benchmarks (full harness in <a href="https://github.com/conrader/plainsay/blob/main/BENCHMARK.md">BENCHMARK.md</a> and <a href="https://github.com/conrader/plainsay/blob/main/DATA.md">DATA.md</a>):</p>
+      <div class="table-wrap" role="region" aria-label="Parakeet v3 vs Whisper Large v3 Turbo measured benchmarks" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Dataset &amp; hardware</th>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">WER</th>
+              <th scope="col" class="num">Latency</th>
+              <th scope="col" class="num">RTF</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" rowspan="2">LibriSpeech <code>test-clean</code><br><span class="note">50 English clips · MacBook Air M4 (16 GB)</span></th>
+              <td>Parakeet TDT 0.6B v3 (int8)</td>
+              <td class="num">2.50%</td>
+              <td class="num">0.10 s avg</td>
+              <td class="num">0.014 (~73× RT)</td>
+            </tr>
+            <tr>
+              <td>Whisper Large v3 Turbo</td>
+              <td class="num">2.89%</td>
+              <td class="num">0.68 s avg</td>
+              <td class="num">0.095 (~10.5× RT)</td>
+            </tr>
+            <tr>
+              <th scope="row" rowspan="2">Google FLEURS held-out<br><span class="note">40 PL + 40 EN clips · Mac mini M4</span></th>
+              <td>Parakeet TDT 0.6B v3 (int8, tuned)</td>
+              <td class="num">5.68%</td>
+              <td class="num">0.21 s p90</td>
+              <td class="num">—</td>
+            </tr>
+            <tr>
+              <td>Whisper Large v3 Turbo</td>
+              <td class="num">5.88%</td>
+              <td class="num">1.08 s p90</td>
+              <td class="num">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Timings include the first inference with no hidden warm-up, once the model is compiled and resident. Core ML one-time preparation for Parakeet was measured at 23 seconds on an M4 (under a minute on Apple silicon). Both benchmarks are clean read speech under 30 seconds; live microphone audio, background noise, and longer recordings will have higher WER.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Architectural tradeoffs under the hood</h2>
+      <p>Speed and download size are only half the picture. <code>ParakeetEngine.swift</code> and <code>WhisperKitEngine.swift</code> behave differently in four practical ways:</p>
+      <div class="flow">
+        <div class="step"><span class="where local">DECODER PROMPTS</span><span class="what"><strong>WhisperKit only.</strong> Whisper models accept tokenized custom vocabulary (<code>options.promptTokens</code>) directly in the decoder, biasing recognition toward your names and technical terms. Parakeet has no decoder prompt input—your vocabulary still applies locally through Plainsay’s local replacement rules and optional Polishing pass.</span></div>
+        <div class="step"><span class="where local">LANGUAGE GUARD</span><span class="what"><strong>Whisper retries; Parakeet isolates.</strong> When Whisper detects a language or script outside your configured <code>spokenLanguages</code>, Plainsay automatically retries forced to your primary language (and also retries with relaxed silence heuristics if audible audio returns empty). Parakeet exposes neither a detected language nor forced-language retry—Plainsay creates a fresh <code>TdtDecoderState</code> per utterance, sets <code>melChunkContext: false</code> to stop long-window drift, and logs high-confidence script mismatches in diagnostics.</span></div>
+        <div class="step"><span class="where local">COMPILE &amp; RAM</span><span class="what"><strong>Resident after first load.</strong> Core ML compiles the downloaded model once on your Mac (about 23 s for Parakeet on M4), then keeps the engine resident between dictations so subsequent pastes feel instant. Switching models calls <code>shutdown()</code> to release the previous engine’s memory.</span></div>
+        <div class="step"><span class="where local">APPLE SILICON</span><span class="what"><strong>Parakeet is arm64-only.</strong> <code>OnDeviceModel.isSupportedOnCurrentHardware</code> restricts Parakeet to Apple silicon, while WhisperKit models target Core ML on Apple silicon Macs running macOS 14+.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Compiled-in SHA-256 &amp; git-blob SHA-1 verification</h2>
+      <p>Neither WhisperKit nor FluidAudio hashes a freshly downloaded Core ML model against an independent digest before executing it. Asking the download host for a hash over the same connection only checks transfer integrity, not upstream tampering.</p>
+      <div class="callout win">
+        <div class="t">Verified before Core ML ever loads the model</div>
+        Plainsay compiles a lockfile of expected digests (<code>ModelDigests.swift</code>) directly into the Apple-signed, notarized app binary: <strong>SHA-256</strong> for large weight files (<code>weight.bin</code> and Core ML binary data) and <strong>git-blob SHA-1</strong> for smaller metadata, MIL, and config files. Before <code>AsrModels.load</code> or <code>WhisperKit(config)</code> runs, <code>ModelIntegrity.verifyOrDiscard</code> hashes every pinned file (23 files for Parakeet v3; 19–22 files for Whisper models). If any file differs or is missing, Plainsay fails closed and deletes the downloaded directory so a corrupted or altered copy is never loaded.
+      </div>
+      <p>Read the full security write-up in <a href="/verifying-models/">Nobody was checking the speech models</a>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Which model should you pick?</h2>
+      <ul class="plain">
+        <li><b>Pick NVIDIA Parakeet TDT 0.6B v3 (~475 MB)</b> if you dictate in English or any of its 25 supported European languages (including Polish, German, French, Spanish, Italian, Dutch, Portuguese, Ukrainian, and Russian) and want the fastest turnaround (~0.10–0.21 s on M4) with strong accuracy.</li>
+        <li><b>Pick Whisper Large v3 Turbo (632 MB)</b> if you speak Japanese, Korean, Chinese, Arabic, Hindi, or any language outside Parakeet’s 25 European languages—or if you rely heavily on Whisper’s decoder-level custom vocabulary prompting and automatic wrong-language retry.</li>
+        <li><b>Pick Whisper Distil Large v3 Turbo (600 MB)</b> if you want Whisper’s multilingual coverage and decoder prompts with slightly lower latency than full Large v3 Turbo.</li>
+        <li><b>Pick Whisper Base (150 MB) or Small (480 MB)</b> if you dictate strictly in English on a Mac with tight disk or memory headroom and want the smallest local footprint.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Which on-device model is faster on Apple silicon: Parakeet v3 or Whisper?</summary>
+          <p>NVIDIA Parakeet TDT 0.6B v3 (int8 via FluidAudio) is roughly 5× to 7× faster in Plainsay’s published M4 benchmarks: 0.10 s average latency (RTF 0.014) on LibriSpeech <code>test-clean</code> and 0.21 s p90 on FLEURS PL+EN, compared with 0.68 s average (RTF 0.095) and 1.08 s p90 for Whisper Large v3 Turbo.</p>
+        </details>
+        <details>
+          <summary>When should I choose Whisper instead of NVIDIA Parakeet v3?</summary>
+          <p>Choose Whisper Large v3 Turbo or Distil Large v3 Turbo when you dictate in languages outside Parakeet’s 25 European languages (such as Japanese, Korean, Chinese, Arabic, or Hindi), when you want decoder-level vocabulary prompt conditioning, or when you need automatic forced-language retry.</p>
+        </details>
+        <details>
+          <summary>Does Plainsay verify downloaded Parakeet and Whisper model files with SHA-256?</summary>
+          <p>Yes. Plainsay compiles SHA-256 digests for weight files and git-blob SHA-1 digests for metadata and config files directly into the Apple-signed, notarized binary. Before loading any model, Plainsay hashes every pinned file (23 files for Parakeet v3, 19 to 22 for Whisper models) and deletes the download on any mismatch.</p>
+        </details>
+        <details>
+          <summary>Can I switch between Parakeet and Whisper later without losing settings?</summary>
+          <p>Yes. Both runtimes are built into Plainsay’s free MIT-licensed Local mode. You can switch models anytime in Settings &gt; Speech, and Plainsay releases the previous engine’s memory when switching.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/whisper-mac-dictation/">Local Whisper &amp; Parakeet dictation for Mac</a> — overview of both runtimes and setup. <a href="/multilingual-mac-dictation/">Multilingual &amp; bilingual Mac dictation</a> — FLEURS benchmarks, wrong-language guard, and Auto-translate. <a href="/verifying-models/">Verifying the speech models</a> — compiled-in digest architecture. <a href="/accessibility-mac-dictation/">Hands-free &amp; RSI-friendly Mac dictation</a> — tap-to-toggle hotkeys and Voice Filter. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Try Parakeet v3 and Whisper side by side on your Mac.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/whisper-mac-dictation/">Whisper guide</a>
+      <a href="/verifying-models/">Model verification</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
