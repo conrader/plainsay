@@ -36,8 +36,41 @@ public enum StructuredDetails {
         return regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { match in
             let kind: Kind = match.range(at: 1).location != NSNotFound ? .url
                 : match.range(at: 2).location != NSNotFound ? .email : .number
-            let value = ns.substring(with: match.range).trimmingCharacters(in: CharacterSet(charactersIn: ".,;!?"))
+            let raw = ns.substring(with: match.range)
+            if kind == .url {
+                let value = trimURLTrailingPunctuation(raw)
+                let range = NSRange(location: match.range.location, length: (value as NSString).length)
+                return Span(kind: kind, range: range, value: value)
+            }
+            let value = raw.trimmingCharacters(in: CharacterSet(charactersIn: ".,;!?"))
             return Span(kind: kind, range: match.range, value: value)
+        }
+    }
+
+    /// Strips trailing sentence punctuation, quotes, and unmatched closing
+    /// delimiters from a URL match while preserving balanced parentheses or
+    /// brackets that belong to the URL itself (e.g. Wikipedia paths).
+    private static func trimURLTrailingPunctuation(_ raw: String) -> String {
+        var trimmed = raw
+        while let last = trimmed.last {
+            if ".,;!?:".contains(last) || last == "\"" || last == "'" {
+                trimmed.removeLast()
+            } else if last == ")", count(of: ")", in: trimmed) > count(of: "(", in: trimmed) {
+                trimmed.removeLast()
+            } else if last == "]", count(of: "]", in: trimmed) > count(of: "[", in: trimmed) {
+                trimmed.removeLast()
+            } else if last == "}", count(of: "}", in: trimmed) > count(of: "{", in: trimmed) {
+                trimmed.removeLast()
+            } else {
+                break
+            }
+        }
+        return trimmed
+    }
+
+    private static func count(of character: Character, in string: String) -> Int {
+        string.reduce(into: 0) { count, c in
+            if c == character { count += 1 }
         }
     }
 

@@ -12,6 +12,9 @@ public enum CleanupPrompt {
     // guards against is the model *acting on* the transcript instead of
     // rewriting it.
     public static func systemInstruction(dictionaryHint: String?, style: CleanupStyle = .plain) -> String {
+        let translationTarget = style.translateTo?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .nonEmpty
         var text = """
         You clean up voice dictation transcripts.
 
@@ -19,7 +22,7 @@ public enum CleanupPrompt {
         - Remove filler words, stutters, repetitions, and false starts.
         - Apply correct punctuation, capitalization, and paragraph breaks.
         - Fix obvious speech-to-text mishearings.
-        \(keepLanguageRule(style))
+        \(keepLanguageRule(isTranslating: translationTarget != nil))
         - If the speaker corrects themselves ("no wait, make that Tuesday"), \
         apply the correction and drop the retraction.
         - If the transcript stops mid-sentence, leave it stopped mid-sentence. \
@@ -57,19 +60,20 @@ public enum CleanupPrompt {
                 """
         }
 
-        if let target = style.translateTo {
+        if let target = translationTarget {
+            let languageName = promptLanguageName(for: target)
             text += """
 
 
-                Translate the result into \(SupportedLanguage.named(target)). This \
+                Translate the result into \(languageName). This \
                 overrides the instruction to keep the speaker's language, and \
                 nothing else: everything above still holds, and the result must \
                 still be what they said rather than a summary of it.
 
                 Translate meaning, not words. Idioms become the natural \
-                equivalent in \(SupportedLanguage.named(target)), not a literal \
+                equivalent in \(languageName), not a literal \
                 rendering. Names of people, companies, and products stay as \
-                they are. Anything already in \(SupportedLanguage.named(target)) \
+                they are. Anything already in \(languageName) \
                 is left alone rather than paraphrased.
 
                 Output only the translation. Never include the original, and \
@@ -77,7 +81,7 @@ public enum CleanupPrompt {
                 """
         }
 
-        if let dictionaryHint {
+        if let dictionaryHint = dictionaryHint?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty {
             text += """
 
 
@@ -88,6 +92,15 @@ public enum CleanupPrompt {
         return text
     }
 
+    /// Always uses canonical English language names inside the English LLM
+    /// system prompt rather than `SupportedLanguage.named(_:)`, which follows
+    /// Plainsay's UI locale and would otherwise inject localized names like
+    /// "niemiecki" mid-sentence when the interface is non-English.
+    private static func promptLanguageName(for code: String) -> String {
+        let primary = SupportedLanguage.primaryCode(code)
+        return SupportedLanguage.all.first { $0.code == primary }?.name ?? code
+    }
+
     /// The clause about keeping the speaker's language.
     ///
     /// Translation is the one thing the base prompt forbids outright, so
@@ -95,8 +108,8 @@ public enum CleanupPrompt {
     /// exception on afterwards — leaving "do not translate" in place and then
     /// asking for a translation lower down is how a prompt gets ignored in
     /// whichever direction the model feels like.
-    private static func keepLanguageRule(_ style: CleanupStyle) -> String {
-        if style.isTranslating {
+    private static func keepLanguageRule(isTranslating: Bool) -> String {
+        if isTranslating {
             return """
                 - Keep the speaker's own words, meaning, and tone. Do not \
                 summarize, expand, or editorialize. Their language is handled \
@@ -113,4 +126,8 @@ public enum CleanupPrompt {
     public static func userMessage(_ transcript: String) -> String {
         "<transcript>\n\(transcript)\n</transcript>"
     }
+}
+
+private extension String {
+    var nonEmpty: String? { isEmpty ? nil : self }
 }

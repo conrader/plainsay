@@ -106,10 +106,45 @@ public struct VoiceEditDiff: Sendable {
         after = b.enumerated().map { Part(text: $0.element, changed: inserted.contains($0.offset)) }
     }
 
-    private static let tokenRegex = try! NSRegularExpression(pattern: #"\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]"#)
-
+    /// Splits text into runs of whitespace, word characters, and individual
+    /// extended grapheme clusters so decomposed Unicode (e.g. NFD accents) and
+    /// multi-scalar emoji (flags, skin tones, ZWJ sequences) are never torn
+    /// apart across diff spans.
     static func tokens(_ text: String) -> [String] {
-        let ns = text as NSString
-        return tokenRegex.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
+        guard !text.isEmpty else { return [] }
+        enum Kind { case whitespace, word }
+        var result: [String] = []
+        var current = ""
+        var currentKind: Kind?
+
+        func flush() {
+            if !current.isEmpty {
+                result.append(current)
+                current = ""
+            }
+            currentKind = nil
+        }
+
+        for character in text {
+            if character.isWhitespace {
+                if currentKind != .whitespace { flush(); currentKind = .whitespace }
+                current.append(character)
+            } else if isWordCharacter(character) {
+                if currentKind != .word { flush(); currentKind = .word }
+                current.append(character)
+            } else {
+                flush()
+                result.append(String(character))
+            }
+        }
+        flush()
+        return result
+    }
+
+    private static func isWordCharacter(_ character: Character) -> Bool {
+        // Keycap emoji (e.g. "1️⃣") start with a digit scalar; keep them as
+        // individual symbol tokens rather than merging with adjacent words.
+        guard !character.unicodeScalars.contains("\u{20E3}") else { return false }
+        return character.isLetter || character.isNumber || character == "_"
     }
 }

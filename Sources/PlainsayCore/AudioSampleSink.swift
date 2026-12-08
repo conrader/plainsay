@@ -26,7 +26,17 @@ public final class AudioSampleSink: @unchecked Sendable {
     ///   stop capture and process every sample retained by the sink instead of
     ///   silently continuing a truncated recording.
     public init(seconds: Double = 600, sampleRate: Double = 16_000) {
-        let requestedCapacity = max(0, Int(seconds * sampleRate))
+        let requestedCapacity: Int
+        if seconds.isFinite, sampleRate.isFinite, seconds > 0, sampleRate > 0 {
+            let raw = seconds * sampleRate
+            if raw.isFinite, raw < Double(Int.max / MemoryLayout<Float>.stride) {
+                requestedCapacity = Int(raw)
+            } else {
+                requestedCapacity = 0
+            }
+        } else {
+            requestedCapacity = 0
+        }
         let allocationCount = max(1, requestedCapacity)
         guard let rawStorage = calloc(allocationCount, MemoryLayout<Float>.stride) else {
             fatalError("AudioSampleSink failed to allocate \(allocationCount) Float samples via calloc")
@@ -74,7 +84,8 @@ public final class AudioSampleSink: @unchecked Sendable {
         for i in 0..<n { sumOfSquares += samples[i] * samples[i] }
         rms = (sumOfSquares / Float(n)).squareRoot()
         #endif
-        levelBitsValue = rms.bitPattern
+        let safeRMS = rms.isFinite ? rms : 0
+        levelBitsValue = safeRMS.bitPattern
 
         os_unfair_lock_unlock(lock)
     }
@@ -113,8 +124,9 @@ public final class AudioSampleSink: @unchecked Sendable {
     /// -50 dBFS...0 dBFS onto the full range.
     public var normalizedLevel: Float {
         let rms = level
-        guard rms > 0 else { return 0 }
+        guard rms.isFinite, rms > 0 else { return 0 }
         let db = 20 * log10(rms)
+        guard db.isFinite else { return 0 }
         return min(1, max(0, (db + 50) / 50))
     }
 

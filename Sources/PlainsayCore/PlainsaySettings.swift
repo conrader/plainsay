@@ -88,12 +88,18 @@ public final class PlainsaySettings {
     /// it away.
     public var translationTargetLanguage: String? {
         didSet {
-            defaults.set(translationTargetLanguage, forKey: Key.translationTargetLanguage.rawValue)
+            let trimmed = translationTargetLanguage?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let normalized = (trimmed?.isEmpty == false) ? trimmed : nil
+            if translationTargetLanguage != normalized {
+                translationTargetLanguage = normalized
+                return
+            }
+            defaults.set(normalized, forKey: Key.translationTargetLanguage.rawValue)
             // Remembered so the toggle has somewhere to go back to. Switching
             // translation off and on again should not silently change which
             // language it was going to.
-            if let translationTargetLanguage {
-                lastTranslationTarget = translationTargetLanguage
+            if let normalized {
+                lastTranslationTarget = normalized
             }
         }
     }
@@ -171,14 +177,14 @@ public final class PlainsaySettings {
     public var primaryLanguage: String? { spokenLanguages.first }
 
     public var geminiAPIKey: String {
-        get { Keychain.get(account: Keychain.geminiKeyAccount) ?? "" }
+        get { cleanupKeyLookup(.gemini) }
         set {
             accountKeyStore(newValue, Keychain.geminiKeyAccount)
             refreshCredentialPresence()
         }
     }
 
-    public var hasGeminiKey: Bool { !geminiAPIKey.isEmpty }
+    public var hasGeminiKey: Bool { !geminiAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     // Keys are stored per provider, so switching back and forth does not make
     // you paste them in again.
@@ -214,7 +220,7 @@ public final class PlainsaySettings {
     /// recording starts and again just before it builds the cleaner.
     public func hasAPIKey(for provider: CleanupProvider) -> Bool {
         if let known = cleanupKeyPresence[provider] { return known }
-        let present = !apiKey(for: provider).isEmpty
+        let present = !apiKey(for: provider).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         cleanupKeyPresence[provider] = present
         return present
     }
@@ -282,7 +288,7 @@ public final class PlainsaySettings {
     public var cleanupIsConfigured: Bool {
         guard cleanupEnabled else { return false }
         if cleanupProvider == .plainsay { return true }
-        return !apiKey(for: cleanupProvider).isEmpty
+        return !apiKey(for: cleanupProvider).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && !resolvedCleanupModel.isEmpty
             && !resolvedCleanupBaseURL.isEmpty
     }
@@ -407,10 +413,14 @@ public final class PlainsaySettings {
         emailModeEnabled = defaults.object(forKey: Key.emailModeEnabled.rawValue) as? Bool ?? false
         // Lossy and logged, unlike `decode`: one bad profile drops alone.
         appProfiles = DictationProfile.decodeList(defaults.data(forKey: Key.appProfiles.rawValue))
-        translationTargetLanguage = defaults.string(forKey: Key.translationTargetLanguage.rawValue)
+        let rawTranslationTarget = defaults.string(forKey: Key.translationTargetLanguage.rawValue)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        translationTargetLanguage = (rawTranslationTarget?.isEmpty == false) ? rawTranslationTarget : nil
         // English by default: the common target, and often not something
         // people list among the languages they speak.
-        lastTranslationTarget = defaults.string(forKey: Key.lastTranslationTarget.rawValue) ?? "en"
+        let rawLastTranslationTarget = defaults.string(forKey: Key.lastTranslationTarget.rawValue)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        lastTranslationTarget = (rawLastTranslationTarget?.isEmpty == false) ? rawLastTranslationTarget! : "en"
         // 30 days by default rather than "for ever": a transcript older than
         // that has outlived the recovery it exists for. Existing installs get
         // the same window — `integer(forKey:)` returns 0 for an absent key,

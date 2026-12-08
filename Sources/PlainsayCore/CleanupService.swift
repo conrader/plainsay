@@ -101,8 +101,12 @@ public struct GeminiCleanupService: TextCleaning, TextEditing {
         guard !apiKey.isEmpty else { throw CleanupError.missingAPIKey }
         let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedModel.isEmpty else { throw CleanupError.missingModel }
-        guard !trimmedModel.contains(where: { $0.isWhitespace || $0 == "/" || $0 == "?" || $0 == "#" }),
-              let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(trimmedModel):generateContent")
+        guard !trimmedModel.contains(where: {
+            $0.isWhitespace || $0 == "/" || $0 == "?" || $0 == "#" || $0 == ":" || $0 == "%" || $0 == "\\"
+                || $0.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
+        }),
+              let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(trimmedModel):generateContent"),
+              url.host == "generativelanguage.googleapis.com"
         else {
             throw CleanupError.invalidEndpoint(trimmedModel)
         }
@@ -124,8 +128,10 @@ public struct GeminiCleanupService: TextCleaning, TextEditing {
             "generationConfig": [
                 "temperature": 0,
                 "candidateCount": 1,
-                // Generous headroom: cleanup output is never longer than input by much.
-                "maxOutputTokens": max(1024, outputCharacterCount / 2),
+                // Generous headroom: matches OpenAICompatibleCleanupService so
+                // longer Polish/CJK transcripts, Voice Edit expansions, or
+                // reasoning tokens do not trip MAX_TOKENS prematurely.
+                "maxOutputTokens": max(1024, outputCharacterCount),
             ],
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
