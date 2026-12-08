@@ -86,35 +86,40 @@ struct DictationQualityEval {
         let formatters = Dictionary(uniqueKeysWithValues: LocaleID.allCases.map { ($0, $0.spellOutFormatter) })
         let clock = ContinuousClock()
         var results: [ClipResult] = []
-        for (index, clip) in clips.enumerated() {
-            let path = root.appending(path: "clips").appending(path: clip.locale.rawValue)
-            let audio = path.appending(path: clip.clipID + ".wav")
-            let reference = path.appending(path: clip.clipID + ".txt")
-            _ = try checkedBytes(at: audio, hash: clip.audioHash)
-            let referenceText = String(decoding: try checkedBytes(at: reference, hash: clip.referenceHash), as: UTF8.self)
-            let samples = try loadSamples(path: audio.path)
-            guard !samples.isEmpty else { throw EvalError("no decoded samples for \(clip.clipID)") }
+        do {
+            for (index, clip) in clips.enumerated() {
+                let path = root.appending(path: "clips").appending(path: clip.locale.rawValue)
+                let audio = path.appending(path: clip.clipID + ".wav")
+                let reference = path.appending(path: clip.clipID + ".txt")
+                _ = try checkedBytes(at: audio, hash: clip.audioHash)
+                let referenceText = String(decoding: try checkedBytes(at: reference, hash: clip.referenceHash), as: UTF8.self)
+                let samples = try loadSamples(path: audio.path)
+                guard !samples.isEmpty else { throw EvalError("no decoded samples for \(clip.clipID)") }
 
-            let started = clock.now
-            let raw = try await engine.transcribe(samples: samples, prompt: dictionary.asrPrompt())
-            var final = raw
-            if !raw.isEmpty {
-                let corrected = dictionary.applyCorrections(to: raw)
-                let cleaned = try await cleaner.clean(corrected, dictionary: dictionary, style: .plain)
-                final = finalizeDictationText(cleaned, rules: rules)
-            }
-            let elapsed = started.duration(to: clock.now).components
-            let seconds = Double(elapsed.seconds) + Double(elapsed.attoseconds) * 1e-18
+                let started = clock.now
+                let raw = try await engine.transcribe(samples: samples, prompt: dictionary.asrPrompt())
+                var final = raw
+                if !raw.isEmpty {
+                    let corrected = dictionary.applyCorrections(to: raw)
+                    let cleaned = try await cleaner.clean(corrected, dictionary: dictionary, style: .plain)
+                    final = finalizeDictationText(cleaned, rules: rules)
+                }
+                let elapsed = started.duration(to: clock.now).components
+                let seconds = Double(elapsed.seconds) + Double(elapsed.attoseconds) * 1e-18
 
-            guard let formatter = formatters[clip.locale] else { throw EvalError("missing locale formatter") }
-            let words = scoringWords(referenceText, formatter: formatter)
-            guard !words.isEmpty else { throw EvalError("empty reference for \(clip.clipID)") }
-            let (errors, count) = wordErrorRate(reference: words, hypothesis: scoringWords(final, formatter: formatter))
-            results.append(ClipResult(locale: clip.locale, clipID: clip.clipID, reference: referenceText,
-                                      hypothesis: final, errors: errors, referenceWords: count, latencySeconds: seconds))
-            if (index + 1).isMultiple(of: 20) {
-                progress("Scored \(index + 1)/\(clips.count) clips")
+                guard let formatter = formatters[clip.locale] else { throw EvalError("missing locale formatter") }
+                let words = scoringWords(referenceText, formatter: formatter)
+                guard !words.isEmpty else { throw EvalError("empty reference for \(clip.clipID)") }
+                let (errors, count) = wordErrorRate(reference: words, hypothesis: scoringWords(final, formatter: formatter))
+                results.append(ClipResult(locale: clip.locale, clipID: clip.clipID, reference: referenceText,
+                                          hypothesis: final, errors: errors, referenceWords: count, latencySeconds: seconds))
+                if (index + 1).isMultiple(of: 20) {
+                    progress("Scored \(index + 1)/\(clips.count) clips")
+                }
             }
+        } catch {
+            await engine.shutdown()
+            throw error
         }
         await engine.shutdown()
 

@@ -11,26 +11,27 @@ final class SetupAssistantWindowController: NSObject, NSWindowDelegate {
     private let permissionStatus: PermissionStatus
     private let voiceEnrollment: VoiceEnrollment
     private let onSpeechConfirmed: @MainActor (Bool) -> Void
-    private var window: NSWindow?
+    private let makeWindow: @MainActor (@escaping @MainActor () -> Void) -> any ManagedWindow
+    private let activateApp: @MainActor () -> Void
+    private let restoreAccessoryPolicy: @MainActor () -> Void
+    private(set) var window: (any ManagedWindow)?
 
     init(
         settings: PlainsaySettings,
         coordinator: DictationCoordinator,
         permissionStatus: PermissionStatus,
         voiceEnrollment: VoiceEnrollment,
-        onSpeechConfirmed: @escaping @MainActor (Bool) -> Void
+        onSpeechConfirmed: @escaping @MainActor (Bool) -> Void,
+        makeWindow: (@MainActor (@escaping @MainActor () -> Void) -> any ManagedWindow)? = nil,
+        activateApp: @escaping @MainActor () -> Void = { NSApp?.activate(ignoringOtherApps: true) },
+        restoreAccessoryPolicy: @escaping @MainActor () -> Void = { _ = NSApp?.setActivationPolicy(.accessory) }
     ) {
         self.settings = settings
         self.coordinator = coordinator
         self.permissionStatus = permissionStatus
         self.voiceEnrollment = voiceEnrollment
         self.onSpeechConfirmed = onSpeechConfirmed
-    }
-
-    func show() {
-        settings.onboardingWasPresented = true
-
-        if window == nil {
+        self.makeWindow = makeWindow ?? { onFinish in
             // What used to be one crowded Speech step (plan cards, the
             // on-device model list, languages, and editing all on one page,
             // forcing scrolling no other step needed) is now three steps —
@@ -51,32 +52,47 @@ final class SetupAssistantWindowController: NSObject, NSWindowDelegate {
                     permissionStatus: permissionStatus,
                     voiceEnrollment: voiceEnrollment,
                     onSpeechConfirmed: onSpeechConfirmed,
-                    onFinish: { [weak self] in self?.finish() }
+                    onFinish: onFinish
                 )
             )
             window.minSize = NSSize(width: 700, height: 660)
             window.setContentSize(NSSize(width: 760, height: 780))
             window.isReleasedWhenClosed = false
             window.center()
+            return window
+        }
+        self.activateApp = activateApp
+        self.restoreAccessoryPolicy = restoreAccessoryPolicy
+    }
+
+    func show() {
+        settings.onboardingWasPresented = true
+
+        if window == nil {
+            let window = makeWindow { [weak self] in self?.finish() }
             window.delegate = self
             self.window = window
         }
 
-        NSApp.activate(ignoringOtherApps: true)
+        activateApp()
+        if let window, window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
         window?.makeKeyAndOrderFront(nil)
     }
 
-    private func finish() {
+    func finish() {
         settings.onboardingVersion = PlainsaySettings.currentOnboardingVersion
         window?.close()
     }
 
     func windowWillClose(_ notification: Notification) {
-        guard (notification.object as? NSWindow) === window else { return }
+        guard let closing = notification.object as AnyObject?, closing === window else { return }
         // Closing before the final page remains incomplete. Reaching Ready or
         // pressing Done persists the version, so the assistant will not come
         // back merely because its red window control was used.
+        window?.delegate = nil
         window = nil
-        NSApp.setActivationPolicy(.accessory)
+        restoreAccessoryPolicy()
     }
 }

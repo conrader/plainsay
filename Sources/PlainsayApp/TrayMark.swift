@@ -49,13 +49,15 @@ enum TrayMark {
     /// no machine here. Handing over an image that is already a bitmap takes
     /// that conversion out of the equation entirely.
     private static func draw(height: CGFloat) -> NSImage? {
+        guard height.isFinite, height > 0, height <= 1024 else { return nil }
         let scale = height / viewBox.height
         let size = NSSize(width: viewBox.width * scale, height: height)
-        guard size.width > 0, size.height > 0 else { return nil }
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return nil }
 
         // Backing scale of the widest display, so the glyph stays crisp on
         // Retina without assuming which screen the menu bar is on.
         let backing = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+        guard backing.isFinite, backing > 0 else { return nil }
         let pixelsWide = Int((size.width * backing).rounded())
         let pixelsHigh = Int((size.height * backing).rounded())
         guard pixelsWide > 0, pixelsHigh > 0,

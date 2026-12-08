@@ -35,6 +35,17 @@ func loadSamples(path: String) throws -> [Float] {
     let url = URL(fileURLWithPath: path)
     let file = try AVAudioFile(forReading: url)
     let sourceFormat = file.processingFormat
+    guard sourceFormat.sampleRate.isFinite, sourceFormat.sampleRate > 0,
+          sourceFormat.channelCount > 0
+    else {
+        throw NSError(domain: "BenchmarkCLI", code: 5, userInfo: [NSLocalizedDescriptionKey: "invalid audio format"])
+    }
+    guard file.length >= 0 else {
+        throw NSError(domain: "BenchmarkCLI", code: 6, userInfo: [NSLocalizedDescriptionKey: "invalid audio length"])
+    }
+    if file.length == 0 {
+        return []
+    }
     guard let targetFormat = AVAudioFormat(
         commonFormat: .pcmFormatFloat32, sampleRate: whisperSampleRate, channels: 1, interleaved: false
     ) else {
@@ -45,32 +56,70 @@ func loadSamples(path: String) throws -> [Float] {
         throw NSError(domain: "BenchmarkCLI", code: 2, userInfo: [NSLocalizedDescriptionKey: "no converter"])
     }
 
-    let frameCount = AVAudioFrameCount(file.length)
-    guard let inputBuffer = AVAudioPCMBuffer(pcmFormat: sourceFormat, frameCapacity: frameCount) else {
+    let chunkFrames: AVAudioFrameCount = 65_536
+    guard let inputBuffer = AVAudioPCMBuffer(pcmFormat: sourceFormat, frameCapacity: chunkFrames) else {
         throw NSError(domain: "BenchmarkCLI", code: 3, userInfo: [NSLocalizedDescriptionKey: "no input buffer"])
     }
-    try file.read(into: inputBuffer)
 
-    let outCapacity = AVAudioFrameCount(Double(frameCount) * whisperSampleRate / sourceFormat.sampleRate) + 1024
-    guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: outCapacity) else {
+    let outChunkCapacity: AVAudioFrameCount = 65_536
+    guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: outChunkCapacity) else {
         throw NSError(domain: "BenchmarkCLI", code: 4, userInfo: [NSLocalizedDescriptionKey: "no output buffer"])
     }
 
-    var error: NSError?
-    var consumed = false
-    converter.convert(to: outputBuffer, error: &error) { _, outStatus in
-        if consumed {
-            outStatus.pointee = .noDataNow
-            return nil
+    var samples: [Float] = []
+    var reachedEOF = false
+    while true {
+        outputBuffer.frameLength = 0
+        var readError: Error?
+        var conversionError: NSError?
+        let status = converter.convert(to: outputBuffer, error: &conversionError) { inNumPackets, outStatus in
+            if reachedEOF {
+                outStatus.pointee = .endOfStream
+                return nil
+            }
+            let remaining = file.length - file.framePosition
+            guard remaining > 0 else {
+                reachedEOF = true
+                outStatus.pointee = .endOfStream
+                return nil
+            }
+            let requested = inNumPackets > 0 ? Int64(inNumPackets) : Int64(chunkFrames)
+            let toRead = AVAudioFrameCount(min(requested, Int64(chunkFrames), remaining))
+            inputBuffer.frameLength = 0
+            do {
+                try file.read(into: inputBuffer, frameCount: toRead)
+            } catch {
+                readError = error
+                reachedEOF = true
+                outStatus.pointee = .endOfStream
+                return nil
+            }
+            if inputBuffer.frameLength == 0 {
+                reachedEOF = true
+                outStatus.pointee = .endOfStream
+                return nil
+            }
+            outStatus.pointee = .haveData
+            return inputBuffer
         }
-        consumed = true
-        outStatus.pointee = .haveData
-        return inputBuffer
+        if let readError { throw readError }
+        if let conversionError { throw conversionError }
+        if status == .error {
+            throw NSError(domain: "BenchmarkCLI", code: 8, userInfo: [NSLocalizedDescriptionKey: "audio conversion failed"])
+        }
+        if outputBuffer.frameLength > 0, let channelData = outputBuffer.floatChannelData {
+            samples.append(contentsOf: UnsafeBufferPointer(start: channelData[0], count: Int(outputBuffer.frameLength)))
+        }
+        if status == .endOfStream || (reachedEOF && outputBuffer.frameLength == 0) {
+            break
+        }
     }
-    if let error { throw error }
+    return samples
+}
 
-    guard let channelData = outputBuffer.floatChannelData else { return [] }
-    return Array(UnsafeBufferPointer(start: channelData[0], count: Int(outputBuffer.frameLength)))
+func writeReport(_ report: [[String: Any]], to outURL: URL) throws {
+    let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+    try data.write(to: outURL)
 }
 
 /// Normalizes text the way ASR benchmarks conventionally do before scoring:
@@ -245,9 +294,12 @@ struct BenchmarkCLI {
         }
 
         let outURL = manifestDir.appendingPathComponent("results.json")
-        if let data = try? JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]) {
-            try? data.write(to: outURL)
+        do {
+            try writeReport(report, to: outURL)
             print("\nWrote \(outURL.path)")
+        } catch {
+            FileHandle.standardError.write(Data("Failed to write \(outURL.path): \(error.localizedDescription)\n".utf8))
+            exit(1)
         }
     }
 }
