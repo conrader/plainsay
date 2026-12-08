@@ -123,16 +123,25 @@ extension HistoryFile {
         return makePrivate(url, fd: fd, initialInfo: info)
     }
 
-    private static func makePrivate(_ url: URL, fd: Int32, initialInfo: stat) -> Bool {
+    static func makePrivate(_ url: URL, fd: Int32, initialInfo: stat) -> Bool {
         if Int(initialInfo.st_mode) & 0o077 != 0 {
             _ = fchmod(fd, privateMode)
         }
         var after = stat()
         guard fstat(fd, &after) == 0,
               Int(after.st_mode) & Int(S_IFMT) == Int(S_IFREG),
-              Int(after.st_mode) & 0o077 == 0 else { return false }
+              Int(after.st_mode) & 0o077 == 0,
+              pathMatchesDescriptor(url.path, descriptorStat: after) else { return false }
         PrivateFiles.excludeFromBackup(url)
-        return PrivateFiles.isExcludedFromBackup(url)
+        guard PrivateFiles.isExcludedFromBackup(url) else { return false }
+        return pathMatchesDescriptor(url.path, descriptorStat: after)
+    }
+
+    private static func pathMatchesDescriptor(_ path: String, descriptorStat: stat) -> Bool {
+        guard let current = linkStatus(path) else { return false }
+        return Int(current.st_mode) & Int(S_IFMT) == Int(S_IFREG)
+            && current.st_dev == descriptorStat.st_dev
+            && current.st_ino == descriptorStat.st_ino
     }
 
     // MARK: - Deleting

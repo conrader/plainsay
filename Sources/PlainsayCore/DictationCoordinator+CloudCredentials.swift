@@ -40,7 +40,14 @@ extension DictationCoordinator {
 
             do {
                 let account = try await cloud.refreshAccount()
-                guard isCurrentModelLoad() else { return nil }
+                guard isCurrentModelLoad() else {
+                    if cloud.sessionToken == nil { setCloudSessionToken(nil) }
+                    return nil
+                }
+                guard let currentToken = cloud.sessionToken else {
+                    setCloudSessionToken(nil)
+                    return CloudError.notSignedIn.errorDescription
+                }
                 if refreshGeneration != cloudCredentialRefreshGeneration {
                     if generation == nil { return nil }
                     continue
@@ -48,10 +55,6 @@ extension DictationCoordinator {
                 guard needsCloudAccount else {
                     setCloudSessionToken(nil)
                     return nil
-                }
-                guard let currentToken = cloud.sessionToken else {
-                    setCloudSessionToken(nil)
-                    return CloudError.notSignedIn.errorDescription
                 }
                 if currentToken != requestToken {
                     continue
@@ -65,14 +68,17 @@ extension DictationCoordinator {
                 Log.model.info("Plainsay Cloud session token loaded into memory")
                 return nil
             } catch {
-                guard isCurrentModelLoad() else { return nil }
-                if refreshGeneration != cloudCredentialRefreshGeneration {
-                    if generation == nil { return nil }
-                    continue
+                guard isCurrentModelLoad() else {
+                    if cloud.sessionToken == nil { setCloudSessionToken(nil) }
+                    return nil
                 }
                 guard let currentToken = cloud.sessionToken else {
                     setCloudSessionToken(nil)
                     return CloudError.notSignedIn.errorDescription
+                }
+                if refreshGeneration != cloudCredentialRefreshGeneration {
+                    if generation == nil { return nil }
+                    continue
                 }
                 if currentToken != requestToken {
                     continue

@@ -236,6 +236,32 @@ struct CoreFinalSweepHardeningTests {
         }
     }
 
+    @Test("HistoryFile.makePrivate rejects a path renamed or replaced while its descriptor is open")
+    func makePrivateRejectsReplacedPath() throws {
+        try withDirectory { dir in
+            PrivateFiles.excludeFromBackup(dir)
+
+            let original = dir.appendingPathComponent("history.json.damaged-20270115T080004Z")
+            try Data("original".utf8).write(to: original)
+            #expect(chmod(original.path, 0o600) == 0)
+
+            let fd = open(original.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+            #expect(fd >= 0)
+            defer { close(fd) }
+            var info = stat()
+            #expect(fstat(fd, &info) == 0)
+
+            // Replace the path with a different world-readable regular file before validation completes.
+            let replacement = dir.appendingPathComponent("replacement.json")
+            try Data("tampered".utf8).write(to: replacement)
+            #expect(chmod(replacement.path, 0o644) == 0)
+            #expect(rename(replacement.path, original.path) == 0)
+
+            #expect(!HistoryFile.makePrivate(original, fd: fd, initialInfo: info))
+            #expect(try mode(original) == 0o644)
+        }
+    }
+
     @Test("HistoryFile.applyRetention skips non-regular backups without blocking and trims regular ones")
     func retentionSkipsRecentFIFOAndSymlink() throws {
         try withDirectory { dir in
@@ -316,6 +342,99 @@ struct CoreFinalSweepHardeningTests {
             releaseFirst.signal()
             await slowFirst.value
             #expect(observedToken == "psk_valid")
+        }
+    }
+
+    @Test("Superseded 401 clears factory token when client loses its session but preserves a later sign-in token")
+    func superseded401ClearsRevokedTokenWithoutWipingLaterSignIn() async throws {
+        try await withAsyncDirectory { dir in
+            let host = "cloud-race-401-\(UUID().uuidString).plainsay.test"
+            defer { FinalSweepURLProtocol.clear(host: host) }
+
+            let tokenStore = FinalSweepTokenStore(token: "psk_revoked")
+            var observedToken: String?
+            let (coordinator, settings, _) = makeCoordinator(
+                dir: dir,
+                host: host,
+                tokenStore: tokenStore,
+                onTokenUpdate: { observedToken = $0 }
+            )
+            settings.emailModeEnabled = true
+
+            let firstEntered = AsyncStream.makeStream(of: Void.self)
+            let releaseFirst = FinalSweepGate()
+            let calls = FinalSweepCounter()
+
+            FinalSweepURLProtocol.register(host: host) { request in
+                switch calls.next() {
+                case 1:
+                    firstEntered.continuation.yield()
+                    releaseFirst.wait()
+                    return (
+                        HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!,
+                        Data(#"{"error":"session expired"}"#.utf8)
+                    )
+                default:
+                    return (
+                        HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                        Data(#"{"email":"a@b.co","status":"active","usage":{"usedSeconds":0,"limitSeconds":100}}"#.utf8)
+                    )
+                }
+            }
+
+            let slowRevoked = Task { @MainActor in
+                await coordinator.refreshCloudCleanupIfNeeded()
+            }
+            for await _ in firstEntered.stream { break }
+
+            // Newer refresh succeeds and installs the same token before the older 401 arrives.
+            await coordinator.refreshCloudCleanupIfNeeded()
+            #expect(observedToken == "psk_revoked")
+
+            // When the superseded 401 returns, PlainsayCloudClient clears `tokenStore.token` to nil;
+            // the coordinator must reconcile and clear the revoked factory token.
+            releaseFirst.signal()
+            await slowRevoked.value
+            #expect(tokenStore.token == nil)
+            #expect(observedToken == nil)
+
+            // Now verify a superseded 401 does NOT clear a different token installed by a later sign-in.
+            tokenStore.token = "psk_old_session"
+            let secondEntered = AsyncStream.makeStream(of: Void.self)
+            let releaseSecond = FinalSweepGate()
+            let calls2 = FinalSweepCounter()
+            FinalSweepURLProtocol.register(host: host) { request in
+                switch calls2.next() {
+                case 1:
+                    secondEntered.continuation.yield()
+                    releaseSecond.wait()
+                    return (
+                        HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!,
+                        Data(#"{"error":"old session expired"}"#.utf8)
+                    )
+                default:
+                    return (
+                        HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                        Data(#"{"email":"b@b.co","status":"active","usage":{"usedSeconds":0,"limitSeconds":100}}"#.utf8)
+                    )
+                }
+            }
+
+            let slowOld = Task { @MainActor in
+                await coordinator.refreshCloudCleanupIfNeeded()
+            }
+            for await _ in secondEntered.stream { break }
+
+            // User signs in with a new token and completes a newer refresh.
+            tokenStore.token = "psk_new_session"
+            await coordinator.refreshCloudCleanupIfNeeded()
+            #expect(observedToken == "psk_new_session")
+
+            // Old 401 returns; PlainsayCloudClient won't clear a mismatched token, and coordinator keeps it.
+            releaseSecond.signal()
+            await slowOld.value
+            #expect(tokenStore.token == "psk_new_session")
+            #expect(observedToken == "psk_new_session")
         }
     }
 
