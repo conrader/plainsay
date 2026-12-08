@@ -93,6 +93,11 @@
   .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
   .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
   .final .req{font-size:12px;color:var(--slate)}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
   footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
   footer .text{font-size:12px;color:var(--slate)}
   footer .spacer{flex:1}
@@ -102,7 +107,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Local Mac Voice Dictation for Developers", "description": "Local Mac voice dictation for coding prompts, PR reviews, docs, and commits across terminals and IDEs. Per-app profiles, custom vocabulary, MIT source.", "url": "https://plainsay.app/dictation-for-developers/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-developers/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Local Mac Voice Dictation for Developers", "item": "https://plainsay.app/dictation-for-developers/"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Local Mac Voice Dictation for Developers", "description": "Local Mac voice dictation for coding prompts, PR reviews, docs, and commits across terminals and IDEs. Per-app profiles, custom vocabulary, MIT source.", "url": "https://plainsay.app/dictation-for-developers/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-developers/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Local Mac Voice Dictation for Developers", "item": "https://plainsay.app/dictation-for-developers/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Plainsay work reliably in terminals, VS Code, Cursor, and JetBrains IDEs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Plainsay is a native Swift (AppKit and SwiftUI) app for Apple silicon Macs running macOS 14+ that inserts transcribed text via Accessibility and clipboard fallback across Ghostty, iTerm2, Terminal, VS Code, Cursor, Xcode, and JetBrains IDEs. If you switch windows before transcription finishes, Plainsay skips insertion and keeps the text on your clipboard and in local History."}}, {"@type": "Question", "name": "How do per-app profiles help with coding prompts and technical jargon?", "acceptedAnswer": {"@type": "Answer", "text": "In v0.2.39, each app profile can store up to 200 custom terms, a preferred speech language, a Polishing style, and app-specific Remembered corrections. You can keep raw literal phrasing in Terminal while using cleaner prose formatting in Slack, GitHub, or Linear."}}, {"@type": "Question", "name": "Can I run AI Polishing against a local Ollama model instead of a cloud API?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can leave Polishing off, connect a local OpenAI-compatible endpoint such as Ollama, or bring your own API key (stored in macOS Keychain) for OpenAI, Anthropic, Gemini, or OpenRouter. Optional Plainsay Cloud is US$4/month or US$40/year (VAT included) if you prefer hosted transcription and Polishing."}}, {"@type": "Question", "name": "How do I install Plainsay via Homebrew or build it from source?", "acceptedAnswer": {"@type": "Answer", "text": "Install the signed and notarized release with brew install --cask conrader/plainsay/plainsay or download the DMG directly. Because the Mac client is MIT-licensed Swift source, you can also clone the GitHub repository and run swift build and swift test locally."}}]}]}</script>
 </head>
 <body>
 <div class="page">
@@ -212,6 +217,28 @@ cd plainsay
 swift build
 swift test</pre>
       <p>Automatic signed updates are enabled by default in v0.2.39 (and can be set to ask first or disabled in <strong>Settings → General</strong>). When debugging microphone, permission, or model issues, <strong>Settings → About → Copy Diagnostics Command</strong> copies a Terminal command that compares active recording time against captured audio samples.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Does Plainsay work reliably in terminals, VS Code, Cursor, and JetBrains IDEs?</summary>
+          <p>Yes. Plainsay is a native Swift (AppKit and SwiftUI) app for Apple silicon Macs running macOS 14+ that inserts transcribed text via Accessibility and clipboard fallback across Ghostty, iTerm2, Terminal, VS Code, Cursor, Xcode, and JetBrains IDEs. If you switch windows before transcription finishes, Plainsay skips insertion and keeps the text on your clipboard and in local History.</p>
+        </details>
+        <details>
+          <summary>How do per-app profiles help with coding prompts and technical jargon?</summary>
+          <p>In v0.2.39, each app profile can store up to 200 custom terms, a preferred speech language, a Polishing style, and app-specific Remembered corrections. You can keep raw literal phrasing in Terminal while using cleaner prose formatting in Slack, GitHub, or Linear.</p>
+        </details>
+        <details>
+          <summary>Can I run AI Polishing against a local Ollama model instead of a cloud API?</summary>
+          <p>Yes. You can leave Polishing off, connect a local OpenAI-compatible endpoint such as Ollama, or bring your own API key (stored in macOS Keychain) for OpenAI, Anthropic, Gemini, or OpenRouter. Optional Plainsay Cloud is US$4/month or US$40/year (VAT included) if you prefer hosted transcription and Polishing.</p>
+        </details>
+        <details>
+          <summary>How do I install Plainsay via Homebrew or build it from source?</summary>
+          <p>Install the signed and notarized release with <code>brew install --cask conrader/plainsay/plainsay</code> or download the DMG directly. Because the Mac client is MIT-licensed Swift source, you can also clone the GitHub repository and run <code>swift build</code> and <code>swift test</code> locally.</p>
+        </details>
+      </div>
     </section>
 
     <section>

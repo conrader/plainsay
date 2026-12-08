@@ -94,6 +94,11 @@
   .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
   .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
   .final .req{font-size:12px;color:var(--slate)}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
   footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
   footer .text{font-size:12px;color:var(--slate)}
   footer .spacer{flex:1}
@@ -103,7 +108,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Multilingual & Bilingual Mac Dictation on Apple Silicon", "description": "Local multilingual Mac dictation on Apple silicon with Parakeet and Whisper, wrong-language retry, FLEURS PL+EN benchmarks, and optional Auto-translate.", "url": "https://plainsay.app/multilingual-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/multilingual-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Multilingual & Bilingual Mac Dictation", "item": "https://plainsay.app/multilingual-mac-dictation/"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Multilingual & Bilingual Mac Dictation on Apple Silicon", "description": "Local multilingual Mac dictation on Apple silicon with Parakeet and Whisper, wrong-language retry, FLEURS PL+EN benchmarks, and optional Auto-translate.", "url": "https://plainsay.app/multilingual-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/multilingual-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Multilingual & Bilingual Mac Dictation", "item": "https://plainsay.app/multilingual-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Should I choose Parakeet TDT 0.6B v3 or WhisperKit for multilingual dictation?", "acceptedAnswer": {"@type": "Answer", "text": "NVIDIA Parakeet TDT 0.6B v3 covers 25 European languages in a single fast model with strong bilingual accuracy, while WhisperKit supports up to 99 languages. If Whisper outputs a language outside your configured spoken-language list, Plainsay automatically retries transcription in your primary language."}}, {"@type": "Question", "name": "How does Plainsay handle switching between two languages in one workday?", "acceptedAnswer": {"@type": "Answer", "text": "You set one primary language and add any secondary languages you speak. App profiles (introduced in v0.2.39) also let you bind a specific language and up to 200 custom terms to each Mac app—for example, English in your IDE and Polish, German, or Japanese in Mail or Slack."}}, {"@type": "Question", "name": "What does Auto-translate (⌃⌥⌘T) require?", "acceptedAnswer": {"@type": "Answer", "text": "Auto-translate lets you dictate in your spoken language and insert polished text in a chosen target language using ⌃⌥⌘T. It requires an active Plainsay Cloud subscription (US$4/month or US$40/year, VAT included) and Polishing to be enabled; once unlocked, it works with Plainsay Cloud Polishing as well as style-aware BYOK or compatible local Polishing providers."}}, {"@type": "Question", "name": "Is multilingual on-device dictation free and offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Once you download a WhisperKit or Parakeet TDT 0.6B v3 model on your Apple silicon Mac (macOS 14+), multilingual Local dictation is free, account-free, and works completely offline. Install via signed & notarized DMG or brew install --cask conrader/plainsay/plainsay."}}]}]}</script>
 </head>
 <body>
 <div class="page">
@@ -257,6 +262,28 @@
       <p><strong>Local mode is free and MIT-licensed</strong> with no account, no subscription, and no word or minute quota (each recording can run up to 10 minutes). You get both Whisper and NVIDIA Parakeet on your Mac after a one-time verified model download.</p>
       <p>If you want hosted transcription and Polishing without managing a local model or API key — or want Auto-translate and automatic email layout — optional <strong>Plainsay Cloud</strong> is <strong>US$4/month</strong> or <strong>US$40/year</strong> (VAT included), with up to 900 transcription minutes per rolling 30 days.</p>
       <pre>brew install --cask conrader/plainsay/plainsay</pre>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Should I choose Parakeet TDT 0.6B v3 or WhisperKit for multilingual dictation?</summary>
+          <p>NVIDIA Parakeet TDT 0.6B v3 covers 25 European languages in a single fast model with strong bilingual accuracy, while WhisperKit supports up to 99 languages. If Whisper outputs a language outside your configured spoken-language list, Plainsay automatically retries transcription in your primary language.</p>
+        </details>
+        <details>
+          <summary>How does Plainsay handle switching between two languages in one workday?</summary>
+          <p>You set one primary language and add any secondary languages you speak. App profiles (introduced in v0.2.39) also let you bind a specific language and up to 200 custom terms to each Mac app—for example, English in your IDE and Polish, German, or Japanese in Mail or Slack.</p>
+        </details>
+        <details>
+          <summary>What does Auto-translate (⌃⌥⌘T) require?</summary>
+          <p>Auto-translate lets you dictate in your spoken language and insert polished text in a chosen target language using <code>⌃⌥⌘T</code>. It requires an active Plainsay Cloud subscription (US$4/month or US$40/year, VAT included) and Polishing to be enabled; once unlocked, it works with Plainsay Cloud Polishing as well as style-aware BYOK or compatible local Polishing providers.</p>
+        </details>
+        <details>
+          <summary>Is multilingual on-device dictation free and offline?</summary>
+          <p>Yes. Once you download a WhisperKit or Parakeet TDT 0.6B v3 model on your Apple silicon Mac (macOS 14+), multilingual Local dictation is free, account-free, and works completely offline. Install via signed & notarized DMG or <code>brew install --cask conrader/plainsay/plainsay</code>.</p>
+        </details>
+      </div>
     </section>
 
     <section>
