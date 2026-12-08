@@ -93,6 +93,11 @@
   .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
   .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
   .final .req{font-size:12px;color:var(--slate)}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
   footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
   footer .text{font-size:12px;color:var(--slate)}
   footer .spacer{flex:1}
@@ -102,7 +107,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Private Voice Dictation for Mac — On-Device & Confidential Notes", "description": "Private on-device Mac dictation for confidential notes. Free MIT-licensed Local mode, Private next dictation, per-app profiles, and verified models.", "url": "https://plainsay.app/private-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/private-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Private Voice Dictation for Mac", "item": "https://plainsay.app/private-mac-dictation/"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Private Voice Dictation for Mac — On-Device & Confidential Notes", "description": "Private on-device Mac dictation for confidential notes. Free MIT-licensed Local mode, Private next dictation, per-app profiles, and verified models.", "url": "https://plainsay.app/private-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/private-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Private Voice Dictation for Mac", "item": "https://plainsay.app/private-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does any recorded audio leave my Mac in Local mode?", "acceptedAnswer": {"@type": "Answer", "text": "No. In Local mode, microphone audio is processed entirely on your Apple silicon Mac by WhisperKit or NVIDIA Parakeet TDT 0.6B v3 and never sent to Plainsay or third-party servers. Audio is only sent externally if you explicitly choose Plainsay Cloud or a BYOK remote transcription provider."}}, {"@type": "Question", "name": "Can I disable telemetry, update checks, and local transcript History?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Usage statistics are off by default, automatic update checks can be switched to manual or disabled in Settings → General, and History can be turned off or cleared at any time. API keys for optional BYOK providers are stored in macOS Keychain rather than plain config files."}}, {"@type": "Question", "name": "Can I use AI cleanup privately without sending text to cloud LLMs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can disable Polishing altogether so raw verified transcripts are inserted directly, or connect Polishing to a local OpenAI-compatible server such as Ollama running on your own Mac or local network."}}, {"@type": "Question", "name": "How can I verify Plainsay’s privacy claims myself?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay’s Mac client is MIT-licensed native Swift (AppKit and SwiftUI) source code on GitHub, distributed as a signed and notarized DMG or via brew install --cask conrader/plainsay/plainsay. Model downloads are also verified against compiled-in SHA-256 digests."}}]}]}</script>
 </head>
 <body>
 <div class="page">
@@ -179,6 +184,28 @@
       <p>Download the Apple-signed, notarized 12 MB DMG directly or install through Homebrew:</p>
       <pre>brew install --cask conrader/plainsay/plainsay</pre>
       <p class="note">Requires an Apple Silicon Mac running macOS 14 (Sonoma) or newer. Free Local mode has no account, no word limit, and no trial expiration.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Does any recorded audio leave my Mac in Local mode?</summary>
+          <p>No. In Local mode, microphone audio is processed entirely on your Apple silicon Mac by WhisperKit or NVIDIA Parakeet TDT 0.6B v3 and never sent to Plainsay or third-party servers. Audio is only sent externally if you explicitly choose Plainsay Cloud or a BYOK remote transcription provider.</p>
+        </details>
+        <details>
+          <summary>Can I disable telemetry, update checks, and local transcript History?</summary>
+          <p>Yes. Usage statistics are off by default, automatic update checks can be switched to manual or disabled in Settings → General, and History can be turned off or cleared at any time. API keys for optional BYOK providers are stored in macOS Keychain rather than plain config files.</p>
+        </details>
+        <details>
+          <summary>Can I use AI cleanup privately without sending text to cloud LLMs?</summary>
+          <p>Yes. You can disable Polishing altogether so raw verified transcripts are inserted directly, or connect Polishing to a local OpenAI-compatible server such as Ollama running on your own Mac or local network.</p>
+        </details>
+        <details>
+          <summary>How can I verify Plainsay’s privacy claims myself?</summary>
+          <p>Plainsay’s Mac client is MIT-licensed native Swift (AppKit and SwiftUI) source code on GitHub, distributed as a signed and notarized DMG or via <code>brew install --cask conrader/plainsay/plainsay</code>. Model downloads are also verified against compiled-in SHA-256 digests.</p>
+        </details>
+      </div>
     </section>
 
     <section>

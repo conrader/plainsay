@@ -156,9 +156,8 @@
   }
   .brew-install code {
     font-family: var(--font-mono); font-size: 12px; color: var(--bone);
-    overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+    min-width: 0; white-space: normal; overflow-wrap: anywhere;
   }
-  .brew-install code::-webkit-scrollbar { display: none; }
   .brew-copy {
     flex-shrink: 0; border: 1px solid var(--hairline); background: rgba(255,255,255,0.08);
     color: var(--bone); border-radius: 5px; padding: 4px 10px;
