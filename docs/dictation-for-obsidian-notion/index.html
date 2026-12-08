@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Dictation for Obsidian, Notion &amp; Apple Notes on Mac — Plainsay</title>
+<meta name="description" content="Local Mac voice dictation for Obsidian, Notion, and Apple Notes. Direct cursor capture, per-app profiles, fast Parakeet v3 &amp; WhisperKit, optional Cloud.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Voice Dictation for Obsidian, Notion &amp; Apple Notes on Mac — Plainsay">
+<meta property="og:description" content="Local Mac voice dictation for Obsidian, Notion, and Apple Notes. Direct cursor capture, per-app profiles, fast Parakeet v3 &amp; WhisperKit, optional Cloud.">
+<meta property="og:url" content="https://plainsay.app/dictation-for-obsidian-notion/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Voice Dictation for Obsidian, Notion &amp; Apple Notes on Mac — Plainsay">
+<meta name="twitter:description" content="Local Mac voice dictation for Obsidian, Notion, and Apple Notes. Direct cursor capture, per-app profiles, fast Parakeet v3 &amp; WhisperKit, optional Cloud.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/dictation-for-obsidian-notion/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 126px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Voice Dictation for Obsidian, Notion & Apple Notes on Mac", "description": "Local Mac voice dictation for Obsidian, Notion, and Apple Notes. Direct cursor capture, per-app profiles, fast Parakeet v3 & WhisperKit, optional Cloud.", "url": "https://plainsay.app/dictation-for-obsidian-notion/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-obsidian-notion/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Voice Dictation for Obsidian, Notion & Apple Notes", "item": "https://plainsay.app/dictation-for-obsidian-notion/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need an Obsidian plugin or Notion integration to dictate with Plainsay?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plainsay runs in the macOS menu bar and inserts transcripts directly at your cursor in Obsidian, Notion (desktop or browser), and Apple Notes via Accessibility paste insertion, restoring your previous clipboard afterward. There are no community plugins, webhooks, or audio-file exports to maintain."}}, {"@type": "Question", "name": "Can I use different dictation settings for Obsidian, Notion, and Apple Notes?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Per-app dictation profiles (v0.2.39) match the frontmost app's bundle identifier when recording starts. You can define up to 20 named profiles—attaching up to 200 extra vocabulary terms, toggling Polishing off for raw notes, or using copy-only output per app."}}, {"@type": "Question", "name": "How fast is local transcription for quick daily-note capture on Apple silicon?", "acceptedAnswer": {"@type": "Answer", "text": "Once prepared and resident in memory, NVIDIA Parakeet TDT 0.6B v3 (int8 via FluidAudio) averaged 0.10 seconds on LibriSpeech test-clean and 0.21 seconds p90 on FLEURS PL+EN on an M4 Mac. WhisperKit Large v3 Turbo averaged 0.68 seconds and covers 99 languages."}}, {"@type": "Question", "name": "Do I have to pay for Cloud Polishing to dictate into my notes?", "acceptedAnswer": {"@type": "Answer", "text": "No. Local mode is permanently free, MIT-licensed, and requires no account. You can leave Polishing off, connect a compatible local endpoint, bring your own API key in macOS Keychain, or subscribe to optional Plainsay Cloud (US$4/month or US$40/year, VAT included, 900 minutes per rolling 30 days) for hosted transcription and Polishing."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Dictation for PKM &amp; note-taking</div>
+      <h1>Voice dictation for Obsidian, Notion, and Apple Notes on Mac.</h1>
+      <p class="sub">Capture daily notes, meeting takeaways, and Markdown thoughts directly at your cursor—without switching windows, installing community plugins, or exporting audio files. Plainsay v0.2.39 is a 12 MB MIT-licensed Swift app with fast local Parakeet v3 and WhisperKit transcription, per-app dictation profiles, and optional Cloud Polishing.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free offline Local mode · No plugins or account · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Capture at the cursor without switching windows or exporting audio</h2>
+      <p>Personal knowledge management breaks down when capturing a thought takes three extra steps—opening a voice-memo app, waiting for an export, and pasting into a Markdown file. Plainsay sits in your macOS menu bar and drops text straight into the note already open in front of you:</p>
+      <ul class="plain">
+        <li><b>Obsidian (Electron Markdown editor).</b> Click into a Daily Note or canvas card, tap or hold your dictation key, speak, and keep writing. Because Plainsay inserts via pasteboard snapshot + synthetic <code>⌘V</code> and restores your prior clipboard afterward, it works reliably in Electron editors without needing an Obsidian community plugin.</li>
+        <li><b>Notion (desktop app or browser).</b> Dictate into page blocks, meeting templates, or database text fields with the same global hotkey—no separate workspace integration or OAuth access to your Notion pages.</li>
+        <li><b>Apple Notes (native macOS).</b> Jot down quick ideas, checklists, or journal entries in a Quick Note or main window. Plainsay’s HUD appears across macOS Spaces (v0.2.39) so full-screen and Split View workspaces stay intact.</li>
+        <li><b>Window-aware safety.</b> Plainsay remembers the exact app and window focused when you started speaking. If you switched to a different window before transcription finishes, it holds the text on your clipboard and in local History rather than pasting into the wrong note.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Per-app profiles &amp; custom vocabularies (v0.2.39)</h2>
+      <p>Obsidian vaults, shared Notion wikis, and personal Apple Notes rarely share the same terminology or cleanup preferences. Plainsay v0.2.39 lets you define up to <strong>20 named per-app profiles</strong> (up to 20 apps per profile) matched automatically to the frontmost app’s bundle identifier when recording starts:</p>
+      <div class="table-wrap" role="region" aria-label="Example per-app dictation profiles for PKM apps" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">App</th>
+              <th scope="col">Example profile setup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Obsidian</th>
+              <td>Attach up to <strong>200 extra vocabulary terms</strong> for your vault’s project names, people, and research topics (placed ahead of your Default vocabulary). Keep Polishing off for pure offline capture into local Markdown files.</td>
+            </tr>
+            <tr>
+              <th scope="row">Notion</th>
+              <td>Keep optional Polishing enabled to tidy filler words and punctuation for shared team specs, meeting notes, and project updates—or switch a sensitive workspace to copy-only output.</td>
+            </tr>
+            <tr>
+              <th scope="row">Apple Notes</th>
+              <td>Use your Default vocabulary with fast tap-to-toggle capture for quick personal notes, or arm <strong>Private next dictation</strong> (v0.2.39) from the menu bar so a confidential entry is never written to local History or crash-recovery storage.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Settings can also suggest recurring names and terms from your saved dictations—nothing is added unless you click <strong>Add</strong>. And v0.2.39 <strong>Remembered corrections</strong> let you save exact local replacement rules (such as project acronyms or consistent spellings) that run locally after Polishing and are never sent to a speech prompt or Polishing provider.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Fast local WhisperKit &amp; Parakeet v3 transcription</h2>
+      <p>Daily-note capture feels natural only when text appears almost immediately after you stop talking. Plainsay’s free, MIT-licensed Local mode compiles your chosen Core ML model once on Apple silicon and keeps it resident in memory between dictations:</p>
+      <div class="flow">
+        <div class="step"><span class="where local">PARAKEET V3</span><span class="what"><strong>NVIDIA Parakeet TDT 0.6B v3 (int8 via FluidAudio, ~475 MB).</strong> Averaged <strong>0.10 s</strong> on LibriSpeech <code>test-clean</code> (RTF 0.014) and <strong>0.21 s p90</strong> on FLEURS PL+EN on an M4 Mac across 25 European languages—ideal for snappy daily-note capture.</span></div>
+        <div class="step"><span class="where local">WHISPERKIT</span><span class="what"><strong>OpenAI Whisper via WhisperKit (150–632 MB).</strong> Four verified models (Base EN, Small EN, Distil Large v3 Turbo, Large v3 Turbo) covering up to 99 languages, with decoder-level custom vocabulary prompting and automatic forced-language retry.</span></div>
+        <div class="step"><span class="where local">VERIFIED FILES</span><span class="what"><strong>Compiled-in digest checks.</strong> Every downloaded model file is hashed against SHA-256 (weights) and git-blob SHA-1 (metadata/config) digests compiled into the signed binary before Core ML loads it.</span></div>
+      </div>
+      <p>Each recording can run up to <strong>10 minutes</strong> continuously, with no word or minute quota in Local mode—long enough to talk through a full meeting debrief or journal entry in one pass. Compare all five local models in <a href="/parakeet-vs-whisper-mac/">Parakeet v3 vs. Whisper on Apple Silicon</a>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Raw local capture, BYOK, or optional Cloud Polishing</h2>
+      <p>Obsidian users often choose local Markdown files specifically because they want local-first control. Plainsay lets you match your cleanup pipeline to your privacy model:</p>
+      <div class="table-wrap" role="region" aria-label="Cleanup and Polishing options in Plainsay" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Option</th>
+              <th scope="col">Data flow &amp; cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Local mode + Polishing off</th>
+              <td><strong>Free, MIT-licensed, 100% offline</strong> after one-time model download. Audio and transcript text never leave your Mac. Local vocabulary matching and remembered corrections still run on-device.</td>
+            </tr>
+            <tr>
+              <th scope="row">Local mode + local endpoint or BYOK</th>
+              <td><strong>Free client</strong> (provider charges apply if hosted). Point Polishing at a compatible local endpoint on your Mac, or store a Gemini, Anthropic, OpenAI, or OpenRouter API key in macOS Keychain. Also enables <strong>Voice Edit selected text</strong> (<code>⌃⌥⌘E</code>).</td>
+            </tr>
+            <tr>
+              <th scope="row">Optional Plainsay Cloud</th>
+              <td><strong>US$4/month or US$40/year</strong> (VAT included, 900 transcription minutes per rolling 30 days). Hosted transcription and Polishing without downloading a local model or managing API keys, plus Auto-translate (<code>⌃⌥⌘T</code>) and automatic email layout.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout win">
+        <div class="t">Local-first editing shortcut</div>
+        Even with Polishing turned off, pressing <code>⌃⌥⌘R</code> (Correct last dictation) lets you say <em>“change Tuesday to Thursday”</em> or <em>“undo that”</em> to fix your last note locally without touching the mouse.
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Do I need an Obsidian plugin or Notion integration to dictate with Plainsay?</summary>
+          <p>No. Plainsay runs in the macOS menu bar and inserts transcripts directly at your cursor in Obsidian, Notion (desktop or browser), and Apple Notes via Accessibility paste insertion, restoring your previous clipboard afterward. There are no community plugins, webhooks, or audio-file exports to maintain.</p>
+        </details>
+        <details>
+          <summary>Can I use different dictation settings for Obsidian, Notion, and Apple Notes?</summary>
+          <p>Yes. Per-app dictation profiles (v0.2.39) match the frontmost app’s bundle identifier when recording starts. You can define up to 20 named profiles—attaching up to 200 extra vocabulary terms, toggling Polishing off for raw notes, or using copy-only output per app.</p>
+        </details>
+        <details>
+          <summary>How fast is local transcription for quick daily-note capture on Apple silicon?</summary>
+          <p>Once prepared and resident in memory, NVIDIA Parakeet TDT 0.6B v3 (int8 via FluidAudio) averaged 0.10 seconds on LibriSpeech <code>test-clean</code> and 0.21 seconds p90 on FLEURS PL+EN on an M4 Mac. WhisperKit Large v3 Turbo averaged 0.68 seconds and covers 99 languages.</p>
+        </details>
+        <details>
+          <summary>Do I have to pay for Cloud Polishing to dictate into my notes?</summary>
+          <p>No. Local mode is permanently free, MIT-licensed, and requires no account. You can leave Polishing off, connect a compatible local endpoint, bring your own API key in macOS Keychain, or subscribe to optional Plainsay Cloud (US$4/month or US$40/year, VAT included, 900 minutes per rolling 30 days) for hosted transcription and Polishing.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/dictation-for-writers/">Voice dictation for writers, authors &amp; journalists</a> — long-form drafting in Scrivener, Ulysses, iA Writer, Google Docs, Pages, and Word. <a href="/dictation-for-developers/">Local Mac dictation for developers</a> — terminals, IDEs, and per-app profiles. <a href="/parakeet-vs-whisper-mac/">Parakeet v3 vs. Whisper on Apple Silicon</a> — exact model sizes, benchmarks, and language coverage. <a href="/offline-mac-dictation/">Offline Mac dictation</a> — zero-account offline setup and privacy boundaries. <a href="/private-mac-dictation/">Private Mac dictation</a> — Private next dictation and exact network boundaries. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Capture notes at your cursor without leaving your vault.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/parakeet-vs-whisper-mac/">Parakeet vs Whisper</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
