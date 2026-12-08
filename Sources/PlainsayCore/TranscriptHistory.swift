@@ -28,7 +28,7 @@ public struct TranscriptRecord: Codable, Sendable, Identifiable, Equatable {
         self.text = text
         self.rawText = rawText
         self.outcome = outcome
-        self.durationSeconds = durationSeconds
+        self.durationSeconds = durationSeconds.isFinite ? max(0, durationSeconds) : 0
         self.targetApp = targetApp
     }
 }
@@ -109,12 +109,19 @@ public final class TranscriptHistory {
     /// alone is not a retention policy: on a machine used a few times a week,
     /// 100 records is a year of everything that was said.
     ///
-    /// Nil means no age limit.
+    /// Nil means no age limit; non-finite or negative intervals normalize to nil.
     public var maxAge: TimeInterval? {
         didSet {
-            guard maxAge != oldValue else { return }
+            let normalized = Self.normalizedMaxAge(maxAge)
+            if maxAge != normalized { maxAge = normalized }
+            guard normalized != oldValue else { return }
             if pruneExpired() { save() }
         }
+    }
+
+    private static func normalizedMaxAge(_ value: TimeInterval?) -> TimeInterval? {
+        guard let value, value.isFinite, value >= 0 else { return nil }
+        return value
     }
 
     /// Whether dictations are written to disk at all.
@@ -147,8 +154,8 @@ public final class TranscriptHistory {
         backUp: @escaping (URL, Data, Date) -> URL?,
         protectBackup: @escaping (URL) -> Bool = { HistoryFile.makePrivate($0) }
     ) {
-        self.limit = limit
-        self.maxAge = maxAge
+        self.limit = max(0, limit)
+        self.maxAge = Self.normalizedMaxAge(maxAge)
         self.isEnabled = isEnabled
         self.now = now
         self.backUp = backUp
@@ -193,7 +200,12 @@ public final class TranscriptHistory {
     public func setEnabled(_ enabled: Bool) -> Bool {
         guard enabled != isEnabled || (!enabled && purgeFailed) else { return true }
         isEnabled = enabled
-        guard !enabled else { return true }
+        guard !enabled else {
+            if purgeFailed && records.isEmpty {
+                return purgeFromDisk()
+            }
+            return true
+        }
         records = []
         return purgeFromDisk()
     }

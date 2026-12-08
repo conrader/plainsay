@@ -57,7 +57,12 @@ public enum FocusedWindow {
         // rather than prompting, which is what we want here — a dictation is in
         // flight and a permission dialog would steal the focus we are about to
         // paste into.
-        guard AXIsProcessTrusted() else { return nil }
+        guard AXIsProcessTrusted(),
+              !application.isTerminated,
+              application.processIdentifier > 0 else { return nil }
+        if let messagingTimeout, !(messagingTimeout.isFinite && messagingTimeout > 0) {
+            return nil
+        }
         let app = AXUIElementCreateApplication(application.processIdentifier)
         if let messagingTimeout { AXUIElementSetMessagingTimeout(app, messagingTimeout) }
         var windowRef: CFTypeRef?

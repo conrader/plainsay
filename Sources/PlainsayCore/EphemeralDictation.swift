@@ -37,14 +37,21 @@ public final class EphemeralDictation {
 
     public var hasText: Bool { text != nil }
 
+    /// Maximum `Task.sleep` duration to keep `Duration.seconds` within `Int64` bounds.
+    private nonisolated static let maxSleepSeconds: TimeInterval = 365 * 24 * 60 * 60 * 100
+
     public func set(_ text: String) {
         guard !text.isEmpty else { return }
+        guard lifetime.isFinite, lifetime > 0 else {
+            wipe()
+            return
+        }
         stored = text
         expiresAt = now().addingTimeInterval(lifetime)
         expiryTask?.cancel()
-        let lifetime = lifetime
+        let sleepSeconds = min(lifetime, Self.maxSleepSeconds)
         expiryTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(lifetime))
+            try? await Task.sleep(for: .seconds(sleepSeconds))
             guard !Task.isCancelled else { return }
             self?.wipe()
         }

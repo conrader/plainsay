@@ -1,3 +1,8 @@
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import Foundation
 
 /// Keeps on-disk dictation data readable only by its owner, and out of backups.
@@ -10,19 +15,29 @@ import Foundation
 /// backup. Raised in an external review (#1).
 enum PrivateFiles {
     /// 0700 for a directory, 0600 for a file — owner only, no group, no other.
-    /// Returns whether the mode was set.
+    /// Refuses symlinks so we never chmod a link target. Returns whether the
+    /// entry exists with the expected type and owner-only mode.
     @discardableResult
     static func restrictToOwner(_ url: URL, isDirectory: Bool) -> Bool {
-        let perms: NSNumber = isDirectory ? 0o700 : 0o600
-        return (try? FileManager.default.setAttributes(
-            [.posixPermissions: perms], ofItemAtPath: url.path
-        )) != nil
+        let expectedType = Int(isDirectory ? S_IFDIR : S_IFREG)
+        let mode: mode_t = isDirectory ? 0o700 : 0o600
+        guard let info = linkStatus(url.path),
+              Int(info.st_mode) & Int(S_IFMT) == expectedType else { return false }
+        if (info.st_mode & 0o777) != mode {
+            _ = chmod(url.path, mode)
+        }
+        guard let after = linkStatus(url.path),
+              Int(after.st_mode) & Int(S_IFMT) == expectedType,
+              Int(after.st_mode) & 0o077 == 0 else { return false }
+        return true
     }
 
-    /// Marks the item so Time Machine and iCloud skip it. Returns whether that
-    /// took; trivially true where there is no such backup to skip.
+    /// Marks the item so Time Machine and iCloud skip it. Refuses symlinks so
+    /// we never mutate a link target. Returns whether that took; trivially true
+    /// where there is no such backup to skip.
     @discardableResult
     static func excludeFromBackup(_ url: URL) -> Bool {
+        guard isRealFileOrDirectory(url) else { return false }
         #if canImport(Darwin)
         var url = url
         var values = URLResourceValues()
@@ -36,7 +51,9 @@ enum PrivateFiles {
     }
 
     /// Whether Time Machine and iCloud skip the item, itself or via its folder.
+    /// Symlinks always return false.
     static func isExcludedFromBackup(_ url: URL) -> Bool {
+        guard isRealFileOrDirectory(url) else { return false }
         #if canImport(Darwin)
         func excluded(_ url: URL) -> Bool {
             var url = url
@@ -47,6 +64,17 @@ enum PrivateFiles {
         #else
         return true
         #endif
+    }
+
+    private static func linkStatus(_ path: String) -> stat? {
+        var info = stat()
+        return lstat(path, &info) == 0 ? info : nil
+    }
+
+    private static func isRealFileOrDirectory(_ url: URL) -> Bool {
+        guard let info = linkStatus(url.path) else { return false }
+        let kind = Int(info.st_mode) & Int(S_IFMT)
+        return kind == Int(S_IFREG) || kind == Int(S_IFDIR)
     }
 
     /// Creates a directory that only the owner can enter, and that backups skip.
