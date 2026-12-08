@@ -56,6 +56,9 @@ public enum CleanupError: LocalizedError, Equatable {
 /// Turns spoken language into written language via Gemini Flash Lite.
 public struct GeminiCleanupService: TextCleaning, TextEditing {
     public static let defaultModel = "gemini-3.1-flash-lite"
+    /// Safe upper bound accepted across Gemini model families so very long
+    /// transcripts cannot exceed a model's output-token limit and trigger HTTP 400.
+    static let maxOutputTokensCeiling = 8_192
 
     private let apiKey: String
     private let model: String
@@ -101,8 +104,14 @@ public struct GeminiCleanupService: TextCleaning, TextEditing {
         guard !apiKey.isEmpty else { throw CleanupError.missingAPIKey }
         let trimmedModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedModel.isEmpty else { throw CleanupError.missingModel }
-        guard !trimmedModel.contains(where: { $0.isWhitespace || $0 == "/" || $0 == "?" || $0 == "#" }),
-              let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(trimmedModel):generateContent")
+        guard !trimmedModel.contains(where: {
+            $0.isWhitespace || $0 == "/" || $0 == "?" || $0 == "#" || $0 == ":" || $0 == "%" || $0 == "\\"
+                || $0.unicodeScalars.contains {
+                    $0.properties.generalCategory == .control || CharacterSet.controlCharacters.contains($0)
+                }
+        }),
+              let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(trimmedModel):generateContent"),
+              url.host == "generativelanguage.googleapis.com"
         else {
             throw CleanupError.invalidEndpoint(trimmedModel)
         }
@@ -124,8 +133,10 @@ public struct GeminiCleanupService: TextCleaning, TextEditing {
             "generationConfig": [
                 "temperature": 0,
                 "candidateCount": 1,
-                // Generous headroom: cleanup output is never longer than input by much.
-                "maxOutputTokens": max(1024, outputCharacterCount / 2),
+                // Generous headroom matching OpenAICompatibleCleanupService while
+                // clamping to a safe cross-model ceiling so very long inputs
+                // never trigger an API 400 from exceeding model output limits.
+                "maxOutputTokens": min(Self.maxOutputTokensCeiling, max(1024, outputCharacterCount)),
             ],
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)

@@ -101,7 +101,7 @@ public enum DictionaryProposer {
         func flush() {
             let raw = word
             word = ""
-            let current = raw.trimmingCharacters(in: CharacterSet(charactersIn: "'-"))
+            let current = raw.trimmingCharacters(in: CharacterSet(charactersIn: "'’-"))
             guard !current.isEmpty else { return }
             let wasSentenceStart = atSentenceStart
             atSentenceStart = false
@@ -114,7 +114,7 @@ public enum DictionaryProposer {
                 word.append(character)
             } else {
                 flush()
-                if character == "." || character == "!" || character == "?" || character == "\n" {
+                if character == "." || character == "!" || character == "?" || character == "\n" || character == "\r" {
                     atSentenceStart = true
                 }
             }
@@ -131,7 +131,7 @@ public enum DictionaryProposer {
     }
 
     static func isWordCharacter(_ character: Character) -> Bool {
-        character.isLetter || character == "'" || character == "-"
+        character.isLetter || character.isNumber || character == "'" || character == "’" || character == "-"
     }
 
     static func isCandidate(_ word: String, atSentenceStart: Bool) -> Bool {
@@ -145,7 +145,10 @@ public enum DictionaryProposer {
         return hasInnerCapital || !atSentenceStart
     }
 
+    /// Shares `TermDictionary.foldedKey` so Polish `ł`/`Ł` (and `ø`, `đ`, `ı`)
+    /// and hyphen/apostrophe variants deduplicate consistently with the
+    /// vocabulary and replacement-rule matching.
     private static func fold(_ text: String) -> String {
-        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+        TermDictionary.foldedKey(text)
     }
 }

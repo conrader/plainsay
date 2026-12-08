@@ -21,6 +21,12 @@ public enum RememberCorrectionOffer: Sendable, Equatable {
         guard applied, !isUndo, rules.isEnabled,
               case .replace(_, let to) = command, let matched else { return nil }
         if let rule = rules.inverse(of: matched, to) { return .inverse(rule) }
+        // Don't nag to remember a rule that is already active with the same target.
+        if let existing = rules.rule(forFrom: matched),
+           existing.isEnabled,
+           ReplacementRuleValidator.normalized(existing.to) == ReplacementRuleValidator.normalized(to) {
+            return nil
+        }
         switch ReplacementRuleValidator.assess(from: matched, to: to, rules: rules, vocabulary: vocabulary) {
         case .offer: return .remember(from: matched, to: to, warning: nil)
         case .offerWithWarning(let warning): return .remember(from: matched, to: to, warning: warning)

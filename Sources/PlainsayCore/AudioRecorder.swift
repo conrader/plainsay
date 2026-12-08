@@ -42,17 +42,22 @@ public let whisperSampleRate: Double = 16_000
 ///
 /// Unchecked `Sendable` because it is only ever touched from CoreAudio's tap
 /// callback, which is serial. Nothing else may call `process`.
-private final class AudioTapProcessor: @unchecked Sendable {
+final class AudioTapProcessor: @unchecked Sendable {
     private let converter: AVAudioConverter
     private let outputBuffer: AVAudioPCMBuffer
     private let sink: AudioSampleSink
 
     init?(inputFormat: AVAudioFormat, targetFormat: AVAudioFormat, sink: AudioSampleSink, maxInputFrames: AVAudioFrameCount) {
-        guard let converter = AVAudioConverter(from: inputFormat, to: targetFormat) else { return nil }
+        guard inputFormat.sampleRate.isFinite, inputFormat.sampleRate > 0,
+              targetFormat.sampleRate.isFinite, targetFormat.sampleRate > 0,
+              let converter = AVAudioConverter(from: inputFormat, to: targetFormat)
+        else { return nil }
         // Downsampling only shrinks the frame count, but reserve the input size
         // anyway so an upsampling input device cannot overrun the buffer.
         let ratio = targetFormat.sampleRate / inputFormat.sampleRate
-        let capacity = AVAudioFrameCount(Double(maxInputFrames) * max(1, ratio)) + 1024
+        let scaled = Double(maxInputFrames) * max(1, ratio)
+        guard scaled.isFinite, scaled + 1024 <= Double(AVAudioFrameCount.max) else { return nil }
+        let capacity = AVAudioFrameCount(scaled) + 1024
         guard let output = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: capacity) else { return nil }
 
         self.converter = converter
@@ -60,27 +65,71 @@ private final class AudioTapProcessor: @unchecked Sendable {
         self.sink = sink
     }
 
+    /// Upper bounds on converter drain iterations so a misbehaving CoreAudio
+    /// converter can never spin forever on the realtime audio thread.
+    private static let maxProcessDrainIterations = 1024
+    private static let maxFinishDrainIterations = 64
+
     func process(_ input: AVAudioPCMBuffer) {
-        outputBuffer.frameLength = 0
+        guard input.frameLength > 0 else { return }
 
         var consumed = false
-        var error: NSError?
-        let status = converter.convert(to: outputBuffer, error: &error) { _, outStatus in
-            if consumed {
-                outStatus.pointee = .noDataNow
+        for _ in 0..<Self.maxProcessDrainIterations {
+            outputBuffer.frameLength = 0
+
+            var error: NSError?
+            let status = converter.convert(to: outputBuffer, error: &error) { _, outStatus in
+                if consumed {
+                    outStatus.pointee = .noDataNow
+                    return nil
+                }
+                consumed = true
+                outStatus.pointee = .haveData
+                return input
+            }
+
+            if status == .error || error != nil {
+                return
+            }
+
+            if let channel = outputBuffer.floatChannelData?[0], outputBuffer.frameLength > 0 {
+                sink.append(channel, count: Int(outputBuffer.frameLength))
+            }
+
+            // CoreAudio treats `installTap`'s bufferSize as a hint and may deliver
+            // larger buffers than `maxInputFrames` (or upsampling may exceed
+            // `outputBuffer.frameCapacity`). Drain every remaining chunk from the
+            // converter without allocating on the realtime thread.
+            guard status == .haveData, outputBuffer.frameLength > 0 else {
+                return
+            }
+        }
+    }
+
+    /// Flushes any tail frames buffered inside `AVAudioConverter` at stop time.
+    /// Must only be called after the tap has been removed and the engine stopped.
+    func finish() {
+        for _ in 0..<Self.maxFinishDrainIterations {
+            outputBuffer.frameLength = 0
+
+            var error: NSError?
+            let status = converter.convert(to: outputBuffer, error: &error) { _, outStatus in
+                outStatus.pointee = .endOfStream
                 return nil
             }
-            consumed = true
-            outStatus.pointee = .haveData
-            return input
+
+            if status == .error || error != nil {
+                return
+            }
+
+            if let channel = outputBuffer.floatChannelData?[0], outputBuffer.frameLength > 0 {
+                sink.append(channel, count: Int(outputBuffer.frameLength))
+            }
+
+            guard status == .haveData, outputBuffer.frameLength > 0 else {
+                return
+            }
         }
-
-        guard status != .error, error == nil,
-              let channel = outputBuffer.floatChannelData?[0],
-              outputBuffer.frameLength > 0
-        else { return }
-
-        sink.append(channel, count: Int(outputBuffer.frameLength))
     }
 }
 
@@ -136,8 +185,9 @@ public final class AudioRecorder: AudioRecording {
     private var engine = AVAudioEngine()
     private let sink = AudioSampleSink(seconds: AudioRecorder.maximumDuration)
     private var processor: AudioTapProcessor?
-    private var startedAt: Date?
+    private var startedAtUptime: TimeInterval?
     private let defaultInputDeviceID: @MainActor () -> AudioDeviceID?
+    private let uptime: @MainActor () -> TimeInterval
     private var boundInputDeviceID: AudioDeviceID?
     private var engineWasTouched = false
     // Written once in `init()` and only read in `deinit` after all references are gone.
@@ -149,11 +199,18 @@ public final class AudioRecorder: AudioRecording {
     private static let tapBufferSize: AVAudioFrameCount = 4096
 
     public convenience init() {
-        self.init(defaultInputDeviceID: { Self.systemDefaultInputDeviceID() })
+        self.init(
+            defaultInputDeviceID: { Self.systemDefaultInputDeviceID() },
+            uptime: { ProcessInfo.processInfo.systemUptime }
+        )
     }
 
-    init(defaultInputDeviceID: @escaping @MainActor () -> AudioDeviceID?) {
+    init(
+        defaultInputDeviceID: @escaping @MainActor () -> AudioDeviceID?,
+        uptime: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+    ) {
         self.defaultInputDeviceID = defaultInputDeviceID
+        self.uptime = uptime
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
             object: nil,
@@ -280,8 +337,8 @@ public final class AudioRecorder: AudioRecording {
     public var hasReachedMaximumDuration: Bool { sink.isAtCapacity }
 
     public var elapsed: TimeInterval {
-        guard let startedAt else { return 0 }
-        return Date().timeIntervalSince(startedAt)
+        guard let startedAtUptime else { return 0 }
+        return max(0, uptime() - startedAtUptime)
     }
 
     public static func microphoneAuthorized() -> Bool {
@@ -327,7 +384,7 @@ public final class AudioRecorder: AudioRecording {
         engineWasTouched = true
         let input = engine.inputNode
         let inputFormat = input.outputFormat(forBus: 0)
-        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
+        guard inputFormat.sampleRate.isFinite, inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
             needsEngineRebuild = true
             throw AudioRecorderError.noInputDevice
         }
@@ -366,13 +423,14 @@ public final class AudioRecorder: AudioRecording {
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
+            engine.stop()
             self.processor = nil
             needsEngineRebuild = true
             throw AudioRecorderError.engineFailed(error.localizedDescription)
         }
 
         boundInputDeviceID = currentDeviceID
-        startedAt = Date()
+        startedAtUptime = uptime()
         isRecording = true
     }
 
@@ -388,11 +446,13 @@ public final class AudioRecorder: AudioRecording {
         let heldFor = elapsed
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
+        processor?.finish()
         processor = nil
         isRecording = false
-        startedAt = nil
+        startedAtUptime = nil
 
         let samples = sink.drain()
+        sink.reset()
         let shortfall = Self.captureShortfall(heldFor: heldFor, capturedSamples: samples.count)
 
         // Peak amplitude is the one number that separates "the model heard
@@ -512,7 +572,14 @@ public final class AudioRecorder: AudioRecording {
 
     /// Stops and discards — used when a dictation is cancelled.
     public func cancel() {
-        _ = stop()
+        if isRecording {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+            processor = nil
+            isRecording = false
+            startedAtUptime = nil
+        }
+        captureWasInterrupted = false
         sink.reset()
     }
 
