@@ -26,6 +26,7 @@ final class DictationCorrectionModel {
     /// The running hosted Preview, on the live gate (the window may predate arming).
     private let previewRequest: HostedEditSlot
     private let applyAction: @MainActor (DictationCorrectionProposal, LastDictation) async throws -> Void
+    private let makeEditor: @MainActor () throws -> any TextEditing
     private let isCurrentDictation: @MainActor () -> Bool
     private let activateApp: @MainActor () -> Void
 
@@ -34,14 +35,16 @@ final class DictationCorrectionModel {
         coordinator: DictationCoordinator,
         settings: PlainsaySettings,
         applyAction: (@MainActor (DictationCorrectionProposal, LastDictation) async throws -> Void)? = nil,
+        makeEditor: (@MainActor () throws -> any TextEditing)? = nil,
         isCurrentDictation: (@MainActor () -> Bool)? = nil,
-        activateApp: @escaping @MainActor () -> Void = { NSApp.activate(ignoringOtherApps: true) }
+        activateApp: @escaping @MainActor () -> Void = { NSApp?.activate(ignoringOtherApps: true) }
     ) {
         self.dictation = dictation
         self.coordinator = coordinator
         self.settings = settings
         self.previewRequest = HostedEditSlot(gate: coordinator.privateDictation.hostedEdits)
         self.applyAction = applyAction ?? { try await coordinator.applyCorrection($0, to: $1) }
+        self.makeEditor = makeEditor ?? { try ProviderFactory.makeEditor(settings) }
         self.isCurrentDictation = isCurrentDictation ?? { coordinator.lastDictation === dictation }
         self.activateApp = activateApp
         remember = RememberCorrectionModel(settings: settings)
@@ -56,6 +59,7 @@ final class DictationCorrectionModel {
 
     private func clearPreview() {
         work?.cancel()
+        work = nil
         previewRequest.cancel()
         busy = false
         proposal = nil
@@ -123,7 +127,7 @@ final class DictationCorrectionModel {
                 show(replacement, isUndo: isUndo)
                 return
             }
-            let editor = try ProviderFactory.makeEditor(settings)
+            let editor = try makeEditor()
             let request = VoiceEditRequest(original: dictation.text, instruction: instruction)
             try request.validate()
             let revision = dictation.revision
@@ -134,9 +138,12 @@ final class DictationCorrectionModel {
                 guard self.isCurrentDictation(), self.dictation.revision == revision else {
                     throw DictationCorrectionError.stale
                 }
-                guard !replacement.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CleanupError.emptyResponse }
                 guard replacement.count <= 24_000 else { throw CleanupError.truncated }
-                self.show(replacement, isUndo: false)
+                let sanitized = sanitizeForInsertion(replacement)
+                guard !sanitized.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    throw CleanupError.emptyResponse
+                }
+                self.show(sanitized, isUndo: false)
                 self.busy = false
             }, onFailure: { [weak self] error in
                 self?.message = error.localizedDescription
@@ -185,6 +192,7 @@ final class DictationCorrectionModel {
     }
 
     func undoPreview() {
+        guard !busy, !ownsCapture else { return }
         instruction = "Undo that"
         preview()
     }
@@ -210,45 +218,69 @@ final class DictationCorrectionModel {
 final class DictationCorrectionWindow: NSObject, NSWindowDelegate {
     private let coordinator: DictationCoordinator
     private let settings: PlainsaySettings
-    private var window: NSWindow?
-    private var model: DictationCorrectionModel?
+    private let currentDictation: @MainActor () -> LastDictation?
+    private let makeWindow: @MainActor (DictationCorrectionModel) -> any ManagedWindow
+    private let activateApp: @MainActor () -> Void
+    private(set) var window: (any ManagedWindow)?
+    private(set) var model: DictationCorrectionModel?
 
-    init(coordinator: DictationCoordinator, settings: PlainsaySettings) {
+    init(
+        coordinator: DictationCoordinator,
+        settings: PlainsaySettings,
+        currentDictation: (@MainActor () -> LastDictation?)? = nil,
+        makeWindow: (@MainActor (DictationCorrectionModel) -> any ManagedWindow)? = nil,
+        activateApp: @escaping @MainActor () -> Void = { NSApp?.activate(ignoringOtherApps: true) }
+    ) {
         self.coordinator = coordinator
         self.settings = settings
-    }
-
-    func show(record: Bool = false) {
-        // Private armed or in flight: corrections may call a hosted editor.
-        guard !coordinator.refuseEditingIfPrivate() else { return }
-        guard let dictation = coordinator.lastDictation, !coordinator.isApplyingCorrection else { return }
-        if coordinator.phase.isBusy && model?.ownsCapture != true { return }
-        if model?.dictation !== dictation {
-            window?.close()
-            model = nil
-        }
-        if window == nil {
-            let model = DictationCorrectionModel(dictation: dictation, coordinator: coordinator, settings: settings)
+        self.currentDictation = currentDictation ?? { coordinator.lastDictation }
+        self.makeWindow = makeWindow ?? { model in
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 680),
                 styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
             window.title = "Correct Last Dictation — Plainsay"
             window.contentMinSize = NSSize(width: 660, height: 620)
             window.contentView = NSHostingView(rootView: DictationCorrectionView(model: model))
             window.isReleasedWhenClosed = false
-            window.delegate = self
             window.center()
+            return window
+        }
+        self.activateApp = activateApp
+    }
+
+    func show(record: Bool = false) {
+        // Private armed or in flight: corrections may call a hosted editor.
+        guard !coordinator.refuseEditingIfPrivate() else { return }
+        guard let dictation = currentDictation(), !coordinator.isApplyingCorrection else { return }
+        if coordinator.phase.isBusy && model?.ownsCapture != true { return }
+        if model?.dictation !== dictation {
+            model?.cancel()
+            model = nil
+            if let existing = window {
+                existing.delegate = nil
+                existing.close()
+                window = nil
+            }
+        }
+        if window == nil {
+            let model = DictationCorrectionModel(dictation: dictation, coordinator: coordinator, settings: settings)
+            let window = makeWindow(model)
+            window.delegate = self
             self.model = model
             self.window = window
         }
-        NSApp.activate(ignoringOtherApps: true)
+        activateApp()
+        if let window, window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
         window?.makeKeyAndOrderFront(nil)
         if record { model?.toggleRecording() }
     }
 
     func windowWillClose(_ notification: Notification) {
-        guard (notification.object as? NSWindow) === window else { return }
+        guard let closing = notification.object as AnyObject?, closing === window else { return }
         model?.cancel()
         model = nil
+        window?.delegate = nil
         window = nil
     }
 }

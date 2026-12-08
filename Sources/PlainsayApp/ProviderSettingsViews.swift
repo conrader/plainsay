@@ -147,7 +147,7 @@ struct SpokenLanguagesField: View {
             }
 
             Menu {
-                ForEach(SupportedLanguage.all.filter { !languages.contains($0.code) }) { language in
+                ForEach(Self.availableLanguages(excluding: languages)) { language in
                     Button(language.localizedName) { languages.append(language.code) }
                 }
             } label: {
@@ -156,6 +156,11 @@ struct SpokenLanguagesField: View {
             .menuStyle(.borderlessButton)
             .fixedSize()
         }
+    }
+
+    nonisolated static func availableLanguages(excluding selected: [String]) -> [SupportedLanguage] {
+        let selectedPrimary = Set(selected.map(SupportedLanguage.primaryCode))
+        return SupportedLanguage.all.filter { !selectedPrimary.contains($0.code) }
     }
 }
 

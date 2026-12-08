@@ -143,10 +143,11 @@ enum ProfileApps {
 
     /// Rejects missing IDs and Plainsay itself (which never matches a profile).
     nonisolated static func selectableBundleIdentifier(_ bundleIdentifier: String?) -> String? {
-        guard let bundleIdentifier, !bundleIdentifier.isEmpty,
-              bundleIdentifier.lowercased() != DictationProfile.ownBundleIdentifier
+        guard let trimmed = bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty,
+              trimmed.lowercased() != DictationProfile.ownBundleIdentifier
         else { return nil }
-        return bundleIdentifier
+        return trimmed
     }
 
     /// "Choose app…": any installed app, running or not.

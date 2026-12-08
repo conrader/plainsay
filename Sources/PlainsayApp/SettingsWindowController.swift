@@ -2,6 +2,21 @@ import AppKit
 import SwiftUI
 import PlainsayCore
 
+/// Minimal seam over `NSWindow` so window-controller lifecycle (deminiaturize,
+/// close teardown, dictation replacement) can be tested headless without a
+/// WindowServer session.
+@MainActor
+protocol ManagedWindow: AnyObject {
+    var isMiniaturized: Bool { get }
+    var isVisible: Bool { get }
+    var delegate: (any NSWindowDelegate)? { get set }
+    func deminiaturize(_ sender: Any?)
+    func makeKeyAndOrderFront(_ sender: Any?)
+    func close()
+}
+
+extension NSWindow: ManagedWindow {}
+
 /// Owns the settings window directly rather than using SwiftUI's `Settings`
 /// scene.
 ///
@@ -16,24 +31,27 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let permissionStatus: PermissionStatus
     private let updates: UpdateController
     private let voiceEnrollment: VoiceEnrollment
-    private var window: NSWindow?
+    private let makeWindow: @MainActor () -> any ManagedWindow
+    private let activateApp: @MainActor () -> Void
+    private let restoreAccessoryPolicy: @MainActor () -> Void
+    private(set) var window: (any ManagedWindow)?
 
     init(
         settings: PlainsaySettings,
         coordinator: DictationCoordinator,
         permissionStatus: PermissionStatus,
         updates: UpdateController,
-        voiceEnrollment: VoiceEnrollment
+        voiceEnrollment: VoiceEnrollment,
+        makeWindow: (@MainActor () -> any ManagedWindow)? = nil,
+        activateApp: @escaping @MainActor () -> Void = { NSApp?.activate(ignoringOtherApps: true) },
+        restoreAccessoryPolicy: @escaping @MainActor () -> Void = { _ = NSApp?.setActivationPolicy(.accessory) }
     ) {
         self.settings = settings
         self.coordinator = coordinator
         self.permissionStatus = permissionStatus
         self.updates = updates
         self.voiceEnrollment = voiceEnrollment
-    }
-
-    func show() {
-        if window == nil {
+        self.makeWindow = makeWindow ?? {
             let window = NSWindow(
                 // Five tabs need the width; below ~600pt the toolbar collapses
                 // them into an overflow menu. Resizable so the history list is
@@ -56,23 +74,37 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             )
             window.isReleasedWhenClosed = false
             window.center()
+            return window
+        }
+        self.activateApp = activateApp
+        self.restoreAccessoryPolicy = restoreAccessoryPolicy
+    }
+
+    func show() {
+        if window == nil {
+            let window = makeWindow()
             window.delegate = self
             self.window = window
         }
 
         // An accessory app has to ask for focus explicitly, or the window opens
-        // behind whatever the user is looking at.
-        NSApp.activate(ignoringOtherApps: true)
+        // behind whatever the user is looking at. If the window was minimized,
+        // `makeKeyAndOrderFront` alone leaves it in the Dock.
+        activateApp()
+        if let window, window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
         window?.makeKeyAndOrderFront(nil)
     }
 
     func windowWillClose(_ notification: Notification) {
-        guard (notification.object as? NSWindow) === window else { return }
+        guard let closing = notification.object as AnyObject?, closing === window else { return }
         // Release the closed window so its SwiftUI view hierarchy (including
         // Permissions polling) tears down cleanly and reopening picks up any
         // interface-language change in the window title.
+        window?.delegate = nil
         window = nil
         // Drop back out of the way; this app has no business holding focus.
-        NSApp.setActivationPolicy(.accessory)
+        restoreAccessoryPolicy()
     }
 }

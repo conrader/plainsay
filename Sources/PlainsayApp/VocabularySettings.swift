@@ -12,7 +12,7 @@ extension SpeechSettings {
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(addTerm)
                 Button("Add", action: addTerm)
-                    .disabled(newTerm.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(Self.normalizedDraftTerm(newTerm) == nil)
             }
 
             if !termProposals.isEmpty {
@@ -143,21 +143,66 @@ extension SpeechSettings {
     }
 
     private func accept(_ proposal: DictionaryProposal) {
-        settings.dictionary.terms.append(proposal.term)
+        _ = Self.upsertTerm(proposal.term, in: &settings.dictionary.terms)
     }
 
     private func dismissProposal(_ proposal: DictionaryProposal) {
-        settings.dismissedTermProposals.append(proposal.term)
+        Self.dismissTermProposal(proposal.term, in: &settings.dismissedTermProposals)
     }
 
     private func addTerm() {
-        let term = newTerm.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { return }
-        settings.dictionary.terms.append(term)
+        guard Self.upsertTerm(newTerm, in: &settings.dictionary.terms) else { return }
         newTerm = ""
     }
 
     private func remove(_ term: String) {
-        settings.dictionary.terms.removeAll { $0.caseInsensitiveCompare(term) == .orderedSame }
+        Self.removeTerm(term, from: &settings.dictionary.terms)
+    }
+
+    nonisolated static func normalizedDraftTerm(_ raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// Inserts `raw` or updates an existing case-insensitive match in place,
+    /// removing any hidden duplicates so `TermDictionary.normalizedTerms`
+    /// reflects the newest casing without bloating persisted settings.
+    @discardableResult
+    nonisolated static func upsertTerm(_ raw: String, in terms: inout [String]) -> Bool {
+        guard let term = normalizedDraftTerm(raw) else { return false }
+        var firstMatch: Int?
+        var deduplicated: [String] = []
+        deduplicated.reserveCapacity(terms.count + 1)
+        for existing in terms {
+            let trimmedExisting = existing.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmedExisting.caseInsensitiveCompare(term) == .orderedSame {
+                if firstMatch == nil {
+                    firstMatch = deduplicated.count
+                    deduplicated.append(term)
+                }
+            } else {
+                deduplicated.append(existing)
+            }
+        }
+        if firstMatch == nil {
+            deduplicated.append(term)
+        }
+        terms = deduplicated
+        return true
+    }
+
+    nonisolated static func removeTerm(_ term: String, from terms: inout [String]) {
+        guard let target = normalizedDraftTerm(term) else { return }
+        terms.removeAll {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(target) == .orderedSame
+        }
+    }
+
+    nonisolated static func dismissTermProposal(_ term: String, in dismissed: inout [String]) {
+        guard let normalized = normalizedDraftTerm(term) else { return }
+        guard !dismissed.contains(where: {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(normalized) == .orderedSame
+        }) else { return }
+        dismissed.append(normalized)
     }
 }

@@ -81,12 +81,12 @@ final class VoiceEnrollmentSession {
         }
     }
 
-    func cancel(isRecording: Bool, cancelEnrollment: @MainActor () -> Void) {
+    func cancel(cancelEnrollment: @MainActor () -> Void) {
         let hadActiveRun = recordTask != nil
         generation &+= 1
         recordTask?.cancel()
         recordTask = nil
-        if hadActiveRun || isRecording {
+        if hadActiveRun {
             cancelEnrollment()
         }
     }
@@ -120,7 +120,7 @@ struct VoiceEnrollmentView: View {
                 .disabled(settings.voiceEmbedding == nil)
                 .font(.callout)
 
-            if enrollment.isRecording {
+            if enrollment.isRecording && session.isActive {
                 HStack(spacing: 8) {
                     Image(systemName: "waveform")
                         .foregroundStyle(.red)
@@ -142,7 +142,7 @@ struct VoiceEnrollmentView: View {
                     ) {
                         record()
                     }
-                    .disabled(enrollment.isPreparingModel || session.isActive)
+                    .disabled(enrollment.isPreparingModel || enrollment.isRecording || session.isActive)
                     if settings.voiceEmbedding != nil {
                         Label("Voice sample saved", systemImage: "checkmark.circle.fill")
                             .font(.caption)
@@ -177,7 +177,7 @@ struct VoiceEnrollmentView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onDisappear {
-            session.cancel(isRecording: enrollment.isRecording) {
+            session.cancel {
                 enrollment.cancel()
             }
         }
