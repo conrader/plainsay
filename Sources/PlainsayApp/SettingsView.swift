@@ -231,6 +231,11 @@ struct SpeechSettings: View {
     @State var retiredTargetIndex = RetiredTargetHistoryIndex()
     @State private var asrKeyRevision = 0
     @State private var editingKeyRevision = 0
+    @State private var remoteConfigReloadTask: Task<Void, Never>?
+
+    private var currentASRAPIKey: String { _ = asrKeyRevision; return settings.apiKey(for: settings.asrProvider) }
+    private var currentCleanupAPIKey: String { _ = editingKeyRevision; return settings.apiKey(for: settings.cleanupProvider) }
+    private var cleanupIsConfigured: Bool { _ = editingKeyRevision; return settings.cleanupIsConfigured }
 
     /// What a first run actually costs, said before it starts rather than
     /// discovered by waiting. The preparation sentence only appears for a
@@ -335,14 +340,19 @@ struct SpeechSettings: View {
                             "settings.apiKeyTitle", fallback: "%@ API key", settings.asrProvider.displayName
                         ),
                         signupURL: settings.asrProvider.signupURL,
-                        currentKey: settings.apiKey(for: settings.asrProvider),
+                        currentKey: currentASRAPIKey,
                         onSave: { key in
                             settings.setAPIKey(key, for: settings.asrProvider)
                             asrKeyRevision += 1
                             Task { await coordinator.reloadModel() }
                         }
                     )
-                    .id("\(settings.asrProvider.rawValue)-\(asrKeyRevision)")
+                    .id(settings.asrProvider)
+
+                    if case .failed = coordinator.modelState {
+                        ModelLoadStatusView(state: coordinator.modelState, timing: coordinator.modelLoadTiming,
+                                            onRetry: { Task { await coordinator.retryModel() } }, onRestart: restartPlainsay)
+                    }
 
                     if let cost = settings.asrProvider.approximateCostPerHour {
                         Text(cost)
@@ -456,13 +466,13 @@ struct SpeechSettings: View {
                                 "settings.apiKeyTitle", fallback: "%@ API key", settings.cleanupProvider.displayName
                             ),
                             signupURL: settings.cleanupProvider.signupURL,
-                            currentKey: settings.apiKey(for: settings.cleanupProvider),
+                            currentKey: currentCleanupAPIKey,
                             onSave: { key in
                                 settings.setAPIKey(key, for: settings.cleanupProvider)
                                 editingKeyRevision += 1
                             }
                         )
-                        .id("\(settings.cleanupProvider.rawValue)-\(editingKeyRevision)")
+                        .id(settings.cleanupProvider)
                     }
                 }
 
@@ -470,7 +480,7 @@ struct SpeechSettings: View {
                     Section {
                         Text(editingStatusLine)
                             .font(.callout)
-                            .foregroundStyle(settings.cleanupIsConfigured ? Color.secondary : Color.orange)
+                            .foregroundStyle(cleanupIsConfigured ? Color.secondary : Color.orange)
                     }
                 }
             }
@@ -479,24 +489,33 @@ struct SpeechSettings: View {
             ReplacementRulesSection(settings: settings)
         }
         .formStyle(.grouped)
-        .onChange(of: settings.model) {
-            Task { await coordinator.reloadModel() }
+        .onChange(of: settings.model) { if settings.transcriptionSource == .onDevice { Task { await coordinator.reloadModel() } } }
+        .onChange(of: settings.transcriptionSource) { cancelRemoteConfigReload(flush: false); Task { await coordinator.reloadModel() } }
+        .onChange(of: settings.asrProvider) { if settings.transcriptionSource == .remote { cancelRemoteConfigReload(flush: false); Task { await coordinator.reloadModel() } } }
+        .onChange(of: settings.asrModel) { if settings.transcriptionSource == .remote { scheduleRemoteConfigReload() } }
+        .onChange(of: settings.asrBaseURL) { if settings.transcriptionSource == .remote, settings.asrProvider == .custom { scheduleRemoteConfigReload() } }
+        .onChange(of: settings.spokenLanguages) { Task { await coordinator.reloadModel() } }
+        .onChange(of: settings.voiceFilterEnabled) { Task { await coordinator.reloadVoiceFilterIfNeeded() } }
+        .onChange(of: settings.cleanupProvider) { Task { await coordinator.refreshCloudCleanupIfNeeded() } }
+        .onDisappear { cancelRemoteConfigReload(flush: true) }
+    }
+
+    /// Debounces free-text remote edits; closing Settings flushes any pending reload.
+    private func scheduleRemoteConfigReload() {
+        remoteConfigReloadTask?.cancel()
+        remoteConfigReloadTask = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            remoteConfigReloadTask = nil
+            if settings.transcriptionSource == .remote { await coordinator.reloadModel() }
         }
-        .onChange(of: settings.transcriptionSource) {
-            Task { await coordinator.reloadModel() }
-        }
-        .onChange(of: settings.asrProvider) {
-            Task { await coordinator.reloadModel() }
-        }
-        .onChange(of: settings.spokenLanguages) {
-            Task { await coordinator.reloadModel() }
-        }
-        .onChange(of: settings.voiceFilterEnabled) {
-            Task { await coordinator.reloadVoiceFilterIfNeeded() }
-        }
-        .onChange(of: settings.cleanupProvider) {
-            Task { await coordinator.refreshCloudCleanupIfNeeded() }
-        }
+    }
+
+    private func cancelRemoteConfigReload(flush: Bool) {
+        let pending = remoteConfigReloadTask != nil
+        remoteConfigReloadTask?.cancel()
+        remoteConfigReloadTask = nil
+        if flush, pending, settings.transcriptionSource == .remote { Task { await coordinator.reloadModel() } }
     }
 
     /// Said plainly, because this is the setting that decides whether someone's
@@ -522,7 +541,7 @@ struct SpeechSettings: View {
     }
 
     private var editingStatusLine: String {
-        guard settings.cleanupIsConfigured else {
+        guard cleanupIsConfigured else {
             return Localization.appString(
                 "settings.editingStatus.notConfigured",
                 fallback: "Not configured — Plainsay will insert the raw transcript until a key is saved."
@@ -535,8 +554,6 @@ struct SpeechSettings: View {
         )
     }
 }
-
-
 
 // MARK: - About
 
@@ -551,6 +568,7 @@ struct SpeechSettings: View {
 private struct AboutSettings: View {
     @Bindable var updates: UpdateController
     @State private var copiedCommand = false
+    @State private var resetCopyTask: Task<Void, Never>?
 
     private static let website = URL(string: "https://plainsay.app")!
     private static let aboutPage = URL(string: "https://plainsay.app/about/")!
@@ -687,6 +705,7 @@ private struct AboutSettings: View {
             }
         }
         .formStyle(.grouped)
+        .onDisappear { resetCopyTask?.cancel(); resetCopyTask = nil }
     }
 
     private func copyDiagnosticsCommand() {
@@ -696,9 +715,12 @@ private struct AboutSettings: View {
         copiedCommand = true
         // Long enough to read, short enough that the button is ready again
         // by the time anyone tries a second time.
-        Task {
+        resetCopyTask?.cancel()
+        resetCopyTask = Task {
             try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
             copiedCommand = false
+            resetCopyTask = nil
         }
     }
 }
@@ -707,9 +729,9 @@ private struct AboutSettings: View {
 
 struct PermissionsSettings: View {
     let permissionStatus: PermissionStatus
-    /// Cached grant state. Held as data rather than re-read during `body`, so
-    /// refreshing never has to invalidate the view's identity.
-    @State private var granted: [Permission: Bool] = [:]
+    /// Last logged grant snapshot, so diagnostics log only real transitions
+    /// without duplicating `PermissionStatus`'s observable cache.
+    @State private var lastLoggedGrants: [Permission: Bool]?
 
     var body: some View {
         Form {
@@ -717,7 +739,7 @@ struct PermissionsSettings: View {
                 ForEach(Permission.allCases) { permission in
                     PermissionRow(
                         permission: permission,
-                        isGranted: granted[permission] ?? false,
+                        isGranted: permissionStatus.isGranted(permission),
                         canStillPrompt: permissionStatus.canStillPrompt(permission),
                         onChange: refresh
                     )
@@ -744,16 +766,14 @@ struct PermissionsSettings: View {
 
     private func refresh() {
         permissionStatus.refresh()
-        let current = Dictionary(
-            uniqueKeysWithValues: Permission.allCases.map { ($0, $0.isGranted) }
-        )
-        if current != granted {
+        let current = Dictionary(uniqueKeysWithValues: Permission.allCases.map { ($0, permissionStatus.isGranted($0)) })
+        if current != lastLoggedGrants {
             Log.pipeline.info("""
                 permissions: mic=\(current[.microphone] ?? false, privacy: .public) \
                 ax=\(current[.accessibility] ?? false, privacy: .public) \
                 input=\(current[.inputMonitoring] ?? false, privacy: .public)
                 """)
-            granted = current
+            lastLoggedGrants = current
         }
     }
 }

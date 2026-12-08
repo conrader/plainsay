@@ -6,7 +6,7 @@ extension MenuContent {
     @ViewBuilder
     func statusHeader(at now: Date) -> some View {
         Text(statusLine(at: now))
-        switch modelRecoveryAction(at: now) {
+        switch headerRecoveryAction(at: now) {
         case .retry:
             Button(Localization.appString("menu.retryModel", fallback: "Try Loading Model Again")) {
                 Task { await coordinator.retryModel() }
@@ -21,7 +21,7 @@ extension MenuContent {
     }
 
     /// One line that answers "can I dictate right now?"
-    private func statusLine(at now: Date) -> String {
+    func statusLine(at now: Date) -> String {
         switch coordinator.phase {
         case .recording:
             switch coordinator.recordingStyle {
@@ -84,6 +84,10 @@ extension MenuContent {
         // animation.
         if voiceEnrollment.isPreparingModel {
             return voiceStatusLine(at: now)
+        }
+
+        if let hotkeyError = Self.unresolvedHotkeyStatus(hotkeyErrorMessage: coordinator.hotkeyErrorMessage) {
+            return hotkeyError
         }
 
         if let message = coordinator.lastErrorMessage {
@@ -193,6 +197,27 @@ extension MenuContent {
         case .failed:
             return Localization.appString("menu.status.modelFailed", fallback: "Speech model failed to load")
         }
+    }
+
+    func headerRecoveryAction(at now: Date) -> ModelLoadPresentation.RecoveryAction? {
+        Self.resolvedHeaderRecoveryAction(
+            modelAction: modelRecoveryAction(at: now),
+            hotkeyErrorMessage: coordinator.hotkeyErrorMessage
+        )
+    }
+
+    nonisolated static func unresolvedHotkeyStatus(hotkeyErrorMessage: String?) -> String? {
+        guard let hotkeyErrorMessage, !hotkeyErrorMessage.isEmpty else { return nil }
+        return Localization.appFormat("menu.status.error", fallback: "Not ready — %@", hotkeyErrorMessage)
+    }
+
+    nonisolated static func resolvedHeaderRecoveryAction(
+        modelAction: ModelLoadPresentation.RecoveryAction?,
+        hotkeyErrorMessage: String?
+    ) -> ModelLoadPresentation.RecoveryAction? {
+        if let modelAction { return modelAction }
+        if let hotkeyErrorMessage, !hotkeyErrorMessage.isEmpty { return .restart }
+        return nil
     }
 
     private func modelRecoveryAction(at now: Date) -> ModelLoadPresentation.RecoveryAction? {

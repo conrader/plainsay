@@ -4,11 +4,37 @@ import PlainsayCore
 
 extension MenuContent {
     /// Languages offered as translation targets: the ones the speaker listed,
-    /// plus English, which is the overwhelmingly common target and is often
-    /// not something people list as a language they *speak*.
+    /// plus English (often not listed as a spoken language) and any active
+    /// target removed from `spokenLanguages`, deduplicated in order so SwiftUI
+    /// never sees duplicate `ForEach` IDs for regional variants.
     private var translationTargets: [String] {
-        var codes = settings.spokenLanguages.map(SupportedLanguage.primaryCode)
-        if !codes.contains("en") { codes.append("en") }
+        Self.resolvedTranslationTargets(
+            spokenLanguages: settings.spokenLanguages,
+            activeTarget: settings.translationTargetLanguage
+        )
+    }
+
+    nonisolated static func resolvedTranslationTargets(
+        spokenLanguages: [String],
+        activeTarget: String?
+    ) -> [String] {
+        var seen = Set<String>()
+        var codes: [String] = []
+        for raw in spokenLanguages {
+            let code = SupportedLanguage.primaryCode(raw)
+            if seen.insert(code).inserted {
+                codes.append(code)
+            }
+        }
+        if seen.insert("en").inserted {
+            codes.append("en")
+        }
+        if let activeTarget {
+            let code = SupportedLanguage.primaryCode(activeTarget)
+            if !code.isEmpty, seen.insert(code).inserted {
+                codes.append(code)
+            }
+        }
         return codes
     }
 
@@ -28,7 +54,8 @@ extension MenuContent {
                         // one control too many for something reached mid-task.
                         settings.translationTargetLanguage = code
                     } label: {
-                        if settings.translationTargetLanguage == code {
+                        if let active = settings.translationTargetLanguage,
+                           SupportedLanguage.primaryCode(active) == code {
                             Label(SupportedLanguage.named(code), systemImage: "checkmark")
                         } else {
                             Text(SupportedLanguage.named(code))

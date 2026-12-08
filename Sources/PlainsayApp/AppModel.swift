@@ -39,7 +39,7 @@ final class AppModel {
     }()
 
     private let usageStatistics: UsageStatistics
-    private var startTask: Task<Void, Never>?
+    private let startupState = AppStartupState()
 
     private init() {
         let settings = PlainsaySettings.shared
@@ -67,7 +67,7 @@ final class AppModel {
             self.correctionWindow.show(record: true)
         }
         permissionStatus.onGrantsChanged = { [weak self] in
-            guard let self, self.startTask != nil else { return }
+            guard let self, self.startupState.hasStarted else { return }
             self.coordinator.ensureHotkeysStarted(
                 accessibilityGranted: self.permissionStatus.isGranted(.accessibility),
                 inputMonitoringGranted: self.permissionStatus.isGranted(.inputMonitoring)
@@ -78,46 +78,107 @@ final class AppModel {
     /// Starts the long-lived services once. Setup and normal launch can race
     /// here without installing two hotkey monitors or loading two models.
     func start(requestMicrophonePermission: Bool = true) async {
-        if let startTask {
-            await startTask.value
-            return
-        }
+        await beginStartupIfNeeded(requestMicrophonePermission: requestMicrophonePermission).value
+    }
 
-        usageStatistics.updateConsent(settings.usageStatisticsConsentRevision)
-        hud.start()
-        let task = Task { @MainActor [coordinator] in
-            await coordinator.start(requestMicrophonePermission: requestMicrophonePermission)
-        }
-        startTask = task
-        await task.value
+    @discardableResult
+    private func beginStartupIfNeeded(requestMicrophonePermission: Bool = true) -> Task<Void, Never> {
+        startupState.beginStartupIfNeeded(
+            prepare: { [usageStatistics, settings, hud] in
+                usageStatistics.updateConsent(settings.usageStatisticsConsentRevision)
+                hud.start()
+            },
+            run: { [coordinator] in
+                await coordinator.start(requestMicrophonePermission: requestMicrophonePermission)
+            }
+        )
     }
 
     /// The model choice is deliberately confirmed before startup: first-run
     /// setup must never download the default model while the user is still
     /// deciding. Re-running setup reloads an already-running coordinator.
     private func prepareSelectedSpeechModelFromSetup(selectionChanged: Bool) {
-        if startTask == nil {
-            Task { await start(requestMicrophonePermission: false) }
-        } else if selectionChanged || coordinator.modelState == .idle {
-            Task { await coordinator.reloadModel() }
-        } else if case .failed = coordinator.modelState {
-            Task { await coordinator.reloadModel() }
+        startupState.confirmSpeechSelection(
+            selectionChanged: selectionChanged,
+            modelState: coordinator.modelState,
+            prepare: { [usageStatistics, settings, hud] in
+                usageStatistics.updateConsent(settings.usageStatisticsConsentRevision)
+                hud.start()
+            },
+            startBody: { [coordinator] in
+                await coordinator.start(requestMicrophonePermission: false)
+            },
+            reloadModel: { [coordinator] in
+                await coordinator.reloadModel()
+            }
+        )
+    }
+}
+
+/// Coordinates one-time app startup with setup-assistant confirmation so
+/// `hasStarted` becomes true synchronously on the calling turn and rapid
+/// back/continue transitions never race a `nil` task window.
+@MainActor
+final class AppStartupState {
+    private(set) var startTask: Task<Void, Never>?
+    var hasStarted: Bool { startTask != nil }
+
+    @discardableResult
+    func beginStartupIfNeeded(
+        prepare: () -> Void = {},
+        run: @escaping @MainActor () async -> Void
+    ) -> Task<Void, Never> {
+        if let startTask {
+            return startTask
         }
+        prepare()
+        let task = Task { @MainActor in
+            await run()
+        }
+        startTask = task
+        return task
+    }
+
+    @discardableResult
+    func confirmSpeechSelection(
+        selectionChanged: Bool,
+        modelState: SpeechModelLoadState,
+        prepare: () -> Void = {},
+        startBody: @escaping @MainActor () async -> Void,
+        reloadModel: @escaping @MainActor () async -> Void
+    ) -> Task<Void, Never>? {
+        if startTask == nil {
+            return beginStartupIfNeeded(prepare: prepare, run: startBody)
+        } else if selectionChanged || modelState == .idle {
+            return Task { @MainActor in await reloadModel() }
+        } else if case .failed = modelState {
+            return Task { @MainActor in await reloadModel() }
+        }
+        return nil
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sleepObserver: (any NSObjectProtocol)?
+    private var launchTask: Task<Void, Never>?
+    private var isPreviewMode = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Menu bar only: no Dock icon, no app switcher entry.
         NSApp.setActivationPolicy(.accessory)
 
-        if renderVoiceEditPreviewIfRequested() { return }
-        if renderCorrectionPreviewIfRequested() { return }
+        if renderVoiceEditPreviewIfRequested() {
+            isPreviewMode = true
+            return
+        }
+        if renderCorrectionPreviewIfRequested() {
+            isPreviewMode = true
+            return
+        }
 
         // Design review mode: render the HUD's states and start nothing else.
         if ProcessInfo.processInfo.environment["WSPR_HUD_PREVIEW"] == "1" {
+            isPreviewMode = true
             MainActor.assumeIsolated { showHUDPreviewWindow() }
             return
         }
@@ -132,7 +193,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        Task { @MainActor in
+        launchTask = Task { @MainActor in
             let model = AppModel.shared
             model.permissionStatus.refresh()
             model.settings.migrateLegacyOnboardingIfNeeded(
@@ -143,6 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // Let the menu-bar scene finish mounting before bringing its
                 // companion first-run window forward.
                 try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
                 openSetupAssistant()
                 // If macOS quit Plainsay mid-setup (for Accessibility or Input
                 // Monitoring) after the user already confirmed their speech
@@ -160,9 +222,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // The Settings scene does not exist yet at
                 // `didFinishLaunching`; give SwiftUI a beat to install it.
                 try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
                 NSApp.activate(ignoringOtherApps: true)
                 openSettings()
             }
+            guard !Task.isCancelled else { return }
             // Permission buttons own every system prompt. Launch can prepare
             // the selected model, but must not surprise the user with one.
             await model.start(requestMicrophonePermission: false)
@@ -170,16 +234,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        guard !isPreviewMode else { return }
         MainActor.assumeIsolated {
             AppModel.shared.permissionStatus.refresh()
         }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        launchTask?.cancel()
+        launchTask = nil
         if let sleepObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
             self.sleepObserver = nil
         }
+        guard !isPreviewMode else { return }
         MainActor.assumeIsolated {
             AppModel.shared.coordinator.stop()
             AppModel.shared.hud.stop()

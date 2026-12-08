@@ -20,7 +20,27 @@ struct SetupAssistantView: View {
     // Set the moment someone taps a model card directly, so the
     // language-based recommendation (applied when entering .configure)
     // never overwrites a choice they already made themselves.
-    @State private var speechModelWasManuallyChosen = false
+    @State private var speechModelWasManuallyChosen: Bool
+    @State private var lastCommittedSpeechConfiguration: SpeechConfigurationSnapshot
+
+    struct SpeechConfigurationSnapshot: Equatable {
+        let source: TranscriptionSource
+        let model: OnDeviceModel
+        let spokenLanguages: [String]
+        let asrProvider: ASRProvider
+        let resolvedASRModel: String
+        let resolvedASRBaseURL: String
+
+        @MainActor
+        init(settings: PlainsaySettings) {
+            source = settings.transcriptionSource
+            model = settings.model
+            spokenLanguages = settings.spokenLanguages
+            asrProvider = settings.asrProvider
+            resolvedASRModel = settings.resolvedASRModel
+            resolvedASRBaseURL = settings.resolvedASRBaseURL
+        }
+    }
 
     init(
         settings: PlainsaySettings,
@@ -40,19 +60,22 @@ struct SetupAssistantView: View {
         // A first-run choice stays a draft until Continue. A fresh settings
         // store defaults to Local, while reopening the assistant reflects
         // whatever source the user is already using.
-        // Resumes where an interrupted run left off. Cleared on Done, so
-        // deliberately reopening the assistant later still starts at the top.
-        _step = State(initialValue: Step(rawValue: settings.onboardingStep) ?? .speech)
+        // Resumes where an interrupted first run left off; once onboarding is
+        // complete, deliberately reopening the assistant always starts at the top.
+        _step = State(initialValue: Self.initialStep(
+            needsOnboarding: settings.needsOnboarding,
+            savedStep: settings.onboardingStep
+        ))
         _speechSource = State(initialValue: settings.transcriptionSource)
-        _speechModel = State(
-            initialValue: settings.needsOnboarding
-                // A fresh setup has no real choice to respect yet — recommend
-                // based on whatever languages are already on file (usually
-                // none, which the recommendation treats the same as Parakeet).
-                // A returning user's own settings.model is left untouched.
-                ? OnDeviceModel.recommended(for: settings.spokenLanguages)
-                : settings.model
+        let draft = Self.initialSpeechDraft(
+            needsOnboarding: settings.needsOnboarding,
+            savedStep: settings.onboardingStep,
+            persistedModel: settings.model,
+            spokenLanguages: settings.spokenLanguages
         )
+        _speechModel = State(initialValue: draft.model)
+        _speechModelWasManuallyChosen = State(initialValue: draft.manuallyChosen)
+        _lastCommittedSpeechConfiguration = State(initialValue: SpeechConfigurationSnapshot(settings: settings))
     }
 
     enum Step: Int, CaseIterable, Identifiable {
@@ -149,8 +172,11 @@ struct SetupAssistantView: View {
         }
         .onChange(of: step) { _, newStep in
             // Written before the guard below returns: this has to record every
-            // step, not just the one that triggers the model recommendation.
-            settings.onboardingStep = newStep.rawValue
+            // step during first-run onboarding, without polluting `onboardingStep`
+            // if a returning user later reopens and closes the assistant mid-way.
+            if settings.needsOnboarding {
+                settings.onboardingStep = newStep.rawValue
+            }
             // Refine (spoken languages) now comes before Configure, so by the
             // time someone reaches it, the recommendation reflects languages
             // they just chose — but only for a still-fresh setup, and only if
@@ -260,9 +286,11 @@ struct SetupAssistantView: View {
 
                         // Reaching the final page means the configuration has
                         // been made. Closing the window's red control from
-                        // there must not resurrect the assistant next launch.
+                        // there must not resurrect the assistant next launch,
+                        // nor reopen it on the Ready step if run again later.
                         if next == .ready {
                             settings.onboardingVersion = PlainsaySettings.currentOnboardingVersion
+                            settings.onboardingStep = 0
                             if coordinator.modelState == .idle {
                                 onSpeechConfirmed(false)
                             }
@@ -273,10 +301,13 @@ struct SetupAssistantView: View {
                             // Cloud also commits the Polishing included in its
                             // subscription; Local and BYOK leave that separate
                             // choice exactly as configured on the prior step.
-                            let changed = settings.applySetupSpeechSelection(
+                            let selectionChanged = settings.applySetupSpeechSelection(
                                 source: speechSource,
                                 model: speechModel
                             )
+                            let committed = SpeechConfigurationSnapshot(settings: settings)
+                            let changed = selectionChanged || committed != lastCommittedSpeechConfiguration
+                            lastCommittedSpeechConfiguration = committed
                             onSpeechConfirmed(changed)
                         }
                     }
@@ -290,20 +321,86 @@ struct SetupAssistantView: View {
     }
 
     private var continueRequirement: String? {
+        // Explicit read so SwiftUI invalidates this body whenever a Keychain
+        // save increments `asrKeyRevision` inside the child step.
+        _ = asrKeyRevision
+        return Self.continueRequirement(
+            step: step,
+            speechSource: speechSource,
+            cloudAccountActive: coordinator.cloud.account?.isActive == true,
+            asrProvider: settings.asrProvider,
+            asrAPIKey: settings.apiKey(for: settings.asrProvider),
+            resolvedASRModel: settings.resolvedASRModel,
+            resolvedASRBaseURL: settings.resolvedASRBaseURL
+        )
+    }
+
+    static func initialStep(needsOnboarding: Bool, savedStep: Int) -> Step {
+        guard needsOnboarding else { return .speech }
+        return Step(rawValue: savedStep) ?? .speech
+    }
+
+    static func initialSpeechDraft(
+        needsOnboarding: Bool,
+        savedStep: Int,
+        persistedModel: OnDeviceModel,
+        spokenLanguages: [String]
+    ) -> (model: OnDeviceModel, manuallyChosen: Bool) {
+        let recommended = OnDeviceModel.recommended(for: spokenLanguages)
+        if needsOnboarding, savedStep < PlainsaySettings.speechConfirmedOnboardingStep {
+            return (recommended, false)
+        }
+        return (persistedModel, persistedModel != recommended)
+    }
+
+    nonisolated static func isValidCustomASRBaseURL(_ raw: String) -> Bool {
+        var trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        while trimmed.hasSuffix("/") { trimmed.removeLast() }
+        guard !trimmed.isEmpty,
+              let url = URL(string: "\(trimmed)/audio/transcriptions"),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty
+        else { return false }
+        return true
+    }
+
+    static func continueRequirement(
+        step: Step,
+        speechSource: TranscriptionSource,
+        cloudAccountActive: Bool,
+        asrProvider: ASRProvider,
+        asrAPIKey: String,
+        resolvedASRModel: String,
+        resolvedASRBaseURL: String
+    ) -> String? {
         guard step == .configure else { return nil }
         switch speechSource {
         case .cloud:
-            return coordinator.cloud.account?.isActive == true
+            return cloudAccountActive
                 ? nil
                 : Localization.appString(
                     "wizard.continueRequirement.cloud", fallback: "Sign in and activate Cloud above to continue"
                 )
         case .remote:
-            return settings.apiKey(for: settings.asrProvider).isEmpty
-                ? Localization.appString(
+            if asrAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return Localization.appString(
                     "wizard.continueRequirement.byok", fallback: "Add your provider key above to continue"
                 )
-                : nil
+            }
+            if asrProvider == .custom, !isValidCustomASRBaseURL(resolvedASRBaseURL) {
+                return Localization.appString(
+                    "wizard.continueRequirement.customBaseURL",
+                    fallback: "Enter a valid http(s) Base URL above to continue"
+                )
+            }
+            if resolvedASRModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return Localization.appString(
+                    "wizard.continueRequirement.customModel",
+                    fallback: "Enter a model name above to continue"
+                )
+            }
+            return nil
         case .onDevice:
             return nil
         }
@@ -684,6 +781,11 @@ private struct ConfigureSpeechSetupStep: View {
         }
     }
 
+    private var currentASRAPIKey: String {
+        _ = asrKeyRevision
+        return settings.apiKey(for: settings.asrProvider)
+    }
+
     private var ownAPIDetails: some View {
         VStack(alignment: .leading, spacing: 14) {
             Picker("Service", selection: $settings.asrProvider) {
@@ -718,7 +820,7 @@ private struct ConfigureSpeechSetupStep: View {
                     "wizard.apiKeyTitle", fallback: "%@ API key", settings.asrProvider.displayName
                 ),
                 signupURL: settings.asrProvider.signupURL,
-                currentKey: settings.apiKey(for: settings.asrProvider),
+                currentKey: currentASRAPIKey,
                 onSave: { key in
                     settings.setAPIKey(key, for: settings.asrProvider)
                     asrKeyRevision += 1
@@ -733,7 +835,7 @@ private struct ConfigureSpeechSetupStep: View {
                     Task { await coordinator.reloadModel() }
                 }
             )
-            .id("\(settings.asrProvider.rawValue)-\(asrKeyRevision)")
+            .id(settings.asrProvider)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -847,6 +949,16 @@ private struct LanguageSetupStep: View {
         .background(Color.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 16))
     }
 
+    private var currentCleanupAPIKey: String {
+        _ = editingKeyRevision
+        return settings.apiKey(for: settings.cleanupProvider)
+    }
+
+    private var cleanupIsConfigured: Bool {
+        _ = editingKeyRevision
+        return settings.cleanupIsConfigured
+    }
+
     private var editingDetails: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Polishing", systemImage: "pencil.and.outline")
@@ -923,15 +1035,15 @@ private struct LanguageSetupStep: View {
                             "wizard.apiKeyTitle", fallback: "%@ API key", settings.cleanupProvider.displayName
                         ),
                         signupURL: settings.cleanupProvider.signupURL,
-                        currentKey: settings.apiKey(for: settings.cleanupProvider),
+                        currentKey: currentCleanupAPIKey,
                         onSave: { key in
                             settings.setAPIKey(key, for: settings.cleanupProvider)
                             editingKeyRevision += 1
                         }
                     )
-                    .id("\(settings.cleanupProvider.rawValue)-\(editingKeyRevision)")
+                    .id(settings.cleanupProvider)
 
-                    if !settings.cleanupIsConfigured {
+                    if !cleanupIsConfigured {
                         Text("No key yet — Plainsay will insert the raw transcript until one is saved.")
                             .font(.caption)
                             .foregroundStyle(.orange)

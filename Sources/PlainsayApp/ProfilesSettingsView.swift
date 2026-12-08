@@ -65,9 +65,9 @@ struct ProfilesSettings: View {
         }
         .formStyle(.grouped)
         // The account may simply not be refreshed yet this launch; refresh on
-        // appear so the Cloud footers below tell the truth.
-        .task { await coordinator.appProfilesChanged() }
-        .onChange(of: cloudNeeds) { Task { await coordinator.appProfilesChanged() } }
+        // appear and whenever Cloud-requiring profiles change, cancelling any
+        // superseded refresh if the view disappears or changes again.
+        .task(id: cloudNeeds) { await coordinator.appProfilesChanged() }
     }
 
     private func profileRow(_ profile: DictationProfile) -> some View {
@@ -141,6 +141,14 @@ enum ProfileApps {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    /// Rejects missing IDs and Plainsay itself (which never matches a profile).
+    nonisolated static func selectableBundleIdentifier(_ bundleIdentifier: String?) -> String? {
+        guard let bundleIdentifier, !bundleIdentifier.isEmpty,
+              bundleIdentifier.lowercased() != DictationProfile.ownBundleIdentifier
+        else { return nil }
+        return bundleIdentifier
+    }
+
     /// "Choose app…": any installed app, running or not.
     @MainActor
     static func chooseFromDisk() -> String? {
@@ -150,6 +158,6 @@ enum ProfileApps {
         panel.canChooseDirectories = false
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
-        return Bundle(url: url)?.bundleIdentifier
+        return selectableBundleIdentifier(Bundle(url: url)?.bundleIdentifier)
     }
 }
