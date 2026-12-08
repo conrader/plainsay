@@ -82,7 +82,10 @@ enum HTTPTransport {
     }
 
     private static func isLoopbackHost(_ host: String) -> Bool {
-        host == "localhost" || host == "127.0.0.1" || host == "::1"
+        let normalized = (host.hasPrefix("[") && host.hasSuffix("]"))
+            ? String(host.dropFirst().dropLast())
+            : host
+        return normalized == "localhost" || normalized == "127.0.0.1" || normalized == "::1"
     }
 
     static func send(
@@ -99,6 +102,12 @@ enum HTTPTransport {
 
         do {
             let (bytes, response) = try await session.bytes(for: uncachedRequest)
+            var completedStream = false
+            defer {
+                if !completedStream {
+                    bytes.task.cancel()
+                }
+            }
             guard let http = response as? HTTPURLResponse else {
                 throw TransportError.nonHTTPResponse
             }
@@ -114,15 +123,20 @@ enum HTTPTransport {
                 data.reserveCapacity(min(Int(http.expectedContentLength), limit))
             }
 
+            var truncatedError = false
             for try await byte in bytes {
                 if data.count >= limit {
                     if isSuccess {
                         throw TransportError.responseTooLarge
                     } else {
+                        truncatedError = true
                         break
                     }
                 }
                 data.append(byte)
+            }
+            if !truncatedError {
+                completedStream = true
             }
 
             if Task.isCancelled {

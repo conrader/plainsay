@@ -122,7 +122,7 @@ struct CoreCloudAudioHardeningTests {
             }
         }
 
-        // Loopback HTTP remains permitted for local development/testing.
+        // Loopback HTTP (including bracketed IPv6 [::1]) remains permitted for local development/testing.
         let localHost = "localhost"
         HardeningURLProtocol.register(host: localHost) { request in
             (
@@ -138,6 +138,8 @@ struct CoreCloudAudioHardeningTests {
             session: session
         )
         #expect(try await localCleaner.clean("hello", dictionary: TermDictionary(), style: .plain) == "Polished.")
+        #expect(HTTPTransport.validatedBaseURL("http://[::1]:8787", appending: "/v1/clean", security: .httpsOrLoopback)?.absoluteString == "http://[::1]:8787/v1/clean")
+        #expect(HTTPTransport.validatedBaseURL("http://127.0.0.1:8787", appending: "/v1/clean", security: .httpsOrLoopback)?.absoluteString == "http://127.0.0.1:8787/v1/clean")
     }
 
     @Test("PlainsayCloudClient checkoutURL and portalURL require HTTPS and reject userinfo")
@@ -528,19 +530,31 @@ struct CoreCloudAudioHardeningTests {
         }
     }
 
-    @Test("PendingAudioStore.prune sweeps stale temp files and handles non-finite/negative bounds safely")
+    @Test("PendingAudioStore.prune sweeps only stale staging files, preserves unrelated entries, and handles invalid bounds safely")
     func pendingAudioStorePruneTempAndBounds() throws {
         try withTempDirectory { root in
             let store = PendingAudioStore(directory: root)
             let valid = try #require(store.save([0.1, 0.2]))
-            let staleTemp = root.appendingPathComponent(".stale-stage.tmp")
-            try Data("partial".utf8).write(to: staleTemp)
             let oldDate = Date().addingTimeInterval(-120)
+
+            let staleTemp = root.appendingPathComponent(".\(UUID().uuidString).tmp")
+            try Data("partial".utf8).write(to: staleTemp)
             try FileManager.default.setAttributes([.modificationDate: oldDate], ofItemAtPath: staleTemp.path)
 
-            // NaN maxAge does not disable pruning or crash; stale temp file is swept.
+            // Unrelated files and directories must never be deleted by prune.
+            let unrelatedFile = root.appendingPathComponent("notes.txt")
+            try Data("keep".utf8).write(to: unrelatedFile)
+            try FileManager.default.setAttributes([.modificationDate: oldDate], ofItemAtPath: unrelatedFile.path)
+
+            let unrelatedDir = root.appendingPathComponent(".\(UUID().uuidString).tmp")
+            try FileManager.default.createDirectory(at: unrelatedDir, withIntermediateDirectories: true)
+            try FileManager.default.setAttributes([.modificationDate: oldDate], ofItemAtPath: unrelatedDir.path)
+
+            // NaN maxAge does not disable pruning or crash; only the regular staging file is swept.
             store.prune(maxAge: .nan, maxCount: 20)
             #expect(!FileManager.default.fileExists(atPath: staleTemp.path))
+            #expect(FileManager.default.fileExists(atPath: unrelatedFile.path))
+            #expect(FileManager.default.fileExists(atPath: unrelatedDir.path))
             #expect(store.recoverable().map(\.lastPathComponent) == [valid.lastPathComponent])
 
             // Negative / Int.min maxCount does not overflow and discards survivors.

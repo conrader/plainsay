@@ -148,6 +148,12 @@ public struct PendingAudioStore: Sendable {
         return samples
     }
 
+    private static func isStagingFilename(_ name: String) -> Bool {
+        guard name.hasPrefix("."), name.hasSuffix(".tmp") else { return false }
+        let stem = name.dropFirst().dropLast(4)
+        return UUID(uuidString: String(stem)) != nil
+    }
+
     /// Discards staged audio older than `maxAge`, and the oldest beyond
     /// `maxCount`, so a machine where recovery cannot run does not keep raw
     /// voice audio indefinitely. Safe to call at every launch, before recovery.
@@ -160,16 +166,22 @@ public struct PendingAudioStore: Sendable {
         let cappedCount = max(0, maxCount)
         let now = Date()
 
-        // Sweep stale non-.f32 temp/staging files left behind by an interrupted
-        // write, using a 60s grace period unless `effectiveMaxAge` is smaller.
+        // Sweep stale staging files created by `save(_:)` (`.<UUID>.tmp` regular
+        // files) left behind by an interrupted write, using a 60s grace period
+        // unless `effectiveMaxAge` is smaller.
         let tempGrace = min(effectiveMaxAge, 60)
         let allEntries = (try? FileManager.default.contentsOfDirectory(
             at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey]
+            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey, .isSymbolicLinkKey]
         )) ?? []
-        for url in allEntries where url.pathExtension != "f32" {
-            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
-                .contentModificationDate ?? .distantPast
+        for url in allEntries where Self.isStagingFilename(url.lastPathComponent) {
+            guard let values = try? url.resourceValues(
+                forKeys: [.contentModificationDateKey, .isRegularFileKey, .isSymbolicLinkKey]
+            ),
+                  values.isSymbolicLink != true,
+                  values.isRegularFile == true
+            else { continue }
+            let modified = values.contentModificationDate ?? .distantPast
             if now.timeIntervalSince(modified) > tempGrace {
                 discard(url)
             }
