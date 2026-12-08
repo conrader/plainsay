@@ -85,7 +85,9 @@ public final class PlainsayCloudClient {
     }
 
     private var currentToken: String? {
-        guard let raw = tokenStore.token?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+        guard let raw = tokenStore.token?.trimmingCharacters(in: .whitespacesAndNewlines),
+              HTTPTransport.hasValidHeaderToken(raw)
+        else {
             return nil
         }
         return raw
@@ -151,7 +153,10 @@ public final class PlainsayCloudClient {
     private func storeToken(from json: [String: Any]) throws {
         guard let rawToken = json["token"] as? String else { throw CloudError.malformedResponse }
         let token = rawToken.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !token.isEmpty else { throw CloudError.malformedResponse }
+        guard HTTPTransport.hasValidHeaderToken(token) else { throw CloudError.malformedResponse }
+        if currentToken != token {
+            account = nil
+        }
         setStoredToken(token)
     }
 
@@ -181,8 +186,8 @@ public final class PlainsayCloudClient {
         let account = Account(
             email: json["email"] as? String,
             status: json["status"] as? String ?? "none",
-            usedSeconds: usage?["usedSeconds"] as? Int ?? 0,
-            limitSeconds: usage?["limitSeconds"] as? Int ?? 0
+            usedSeconds: max(0, usage?["usedSeconds"] as? Int ?? 0),
+            limitSeconds: max(0, usage?["limitSeconds"] as? Int ?? 0)
         )
         if currentToken == requestToken {
             self.account = account
@@ -192,7 +197,9 @@ public final class PlainsayCloudClient {
 
     public func checkoutURL(annual: Bool) async throws -> URL {
         let json = try await post("/v1/billing/checkout", body: ["interval": annual ? "annual" : "monthly"], authorized: true)
-        guard let string = json["url"] as? String, let url = Self.validatedHTTPURL(string) else {
+        guard let string = json["url"] as? String,
+              let url = HTTPTransport.validatedURL(string, security: .httpsOnly)
+        else {
             throw CloudError.malformedResponse
         }
         return url
@@ -200,7 +207,9 @@ public final class PlainsayCloudClient {
 
     public func portalURL() async throws -> URL {
         let json = try await post("/v1/billing/portal", body: [:], authorized: true)
-        guard let string = json["url"] as? String, let url = Self.validatedHTTPURL(string) else {
+        guard let string = json["url"] as? String,
+              let url = HTTPTransport.validatedURL(string, security: .httpsOnly)
+        else {
             throw CloudError.malformedResponse
         }
         return url
@@ -208,19 +217,11 @@ public final class PlainsayCloudClient {
 
     // MARK: - Transport
 
-    private static func validatedHTTPURL(_ string: String) -> URL? {
-        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: trimmed),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty
-        else { return nil }
-        return url
-    }
-
     private func get(_ path: String) async throws -> [String: Any] {
         guard let token = currentToken else { throw CloudError.notSignedIn }
-        guard let url = Self.validatedHTTPURL(baseURL + path) else { throw CloudError.malformedResponse }
+        guard let url = HTTPTransport.validatedBaseURL(baseURL, appending: path, security: .httpsOrLoopback) else {
+            throw CloudError.malformedResponse
+        }
 
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -229,7 +230,9 @@ public final class PlainsayCloudClient {
     }
 
     private func post(_ path: String, body: [String: Any], authorized: Bool) async throws -> [String: Any] {
-        guard let url = Self.validatedHTTPURL(baseURL + path) else { throw CloudError.malformedResponse }
+        guard let url = HTTPTransport.validatedBaseURL(baseURL, appending: path, security: .httpsOrLoopback) else {
+            throw CloudError.malformedResponse
+        }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -247,35 +250,37 @@ public final class PlainsayCloudClient {
     }
 
     private func send(_ request: URLRequest, sentToken: String?) async throws -> [String: Any] {
-        try Task.checkCancellation()
+        let statusCode: Int
         let data: Data
-        let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
-        } catch let error where error is CancellationError || Task.isCancelled || (error as? URLError)?.code == .cancelled {
+            (statusCode, data) = try await HTTPTransport.send(request, via: session)
+        } catch HTTPTransport.TransportError.cancelled {
             throw CancellationError()
-        } catch {
+        } catch HTTPTransport.TransportError.nonHTTPResponse, HTTPTransport.TransportError.responseTooLarge {
+            throw CloudError.malformedResponse
+        } catch HTTPTransport.TransportError.timedOut {
+            throw CloudError.network(URLError(.timedOut).localizedDescription)
+        } catch HTTPTransport.TransportError.network(let error) {
             throw CloudError.network(error.localizedDescription)
         }
 
-        guard let http = response as? HTTPURLResponse else { throw CloudError.malformedResponse }
         let parsedJSON = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
 
-        guard (200..<300).contains(http.statusCode) else {
+        guard (200..<300).contains(statusCode) else {
             let json = parsedJSON ?? [:]
             // An authorized 401 means the server rejected our bearer token
             // (revoked or expired). Drop the dead local credential and stale
             // account — only if the stored token is still the one rejected, so
             // an in-flight 401 from an old session cannot wipe a newer sign-in.
-            if let sentToken, http.statusCode == 401, currentToken == sentToken {
+            if let sentToken, statusCode == 401, currentToken == sentToken {
                 setStoredToken(nil)
                 account = nil
             }
             // 402 is the one the UI acts on: it means "signed in, not paying".
-            if http.statusCode == 402 {
+            if statusCode == 402 {
                 throw CloudError.noSubscription(status: json["status"] as? String ?? "none")
             }
-            throw CloudError.http(status: http.statusCode, message: json["error"] as? String ?? "")
+            throw CloudError.http(status: statusCode, message: json["error"] as? String ?? "")
         }
         if data.isEmpty { return [:] }
         guard let json = parsedJSON else { throw CloudError.malformedResponse }
