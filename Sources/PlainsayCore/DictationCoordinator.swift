@@ -132,6 +132,10 @@ public final class DictationCoordinator {
     /// teardown is deferred until after the active event-tap callback returns.
     private var cancellationPending = false
     private(set) var voiceFilter: VoiceFilterEngine?
+    private var voiceFilterGeneration: UInt64 = 0
+    var makeVoiceFilter: @MainActor (@escaping @Sendable (SpeechModelLoadState) -> Void) -> VoiceFilterEngine = {
+        VoiceFilterEngine(onStateChange: $0)
+    }
     /// Independent of `modelState`: a failed or still-loading voice filter
     /// must never block dictation. It only ever gates whether filtering is
     /// applied — see `applyVoiceFilterIfNeeded`.
@@ -155,6 +159,7 @@ public final class DictationCoordinator {
     /// The webmail window-title read, kept at pipeline time. Injectable so
     /// email layout can be tested without reading a real window over AX.
     private let readTargetWindowTitle: (@MainActor @Sendable () -> String?)?
+    var captureInsertionAnchorOverride: (@MainActor () -> DictationInsertionAnchor?)?
 
     public init(
         settings: PlainsaySettings = .shared,
@@ -351,6 +356,7 @@ public final class DictationCoordinator {
     /// matches the setting.
     public func reloadVoiceFilterIfNeeded() async {
         guard settings.voiceFilterEnabled else {
+            voiceFilterGeneration &+= 1
             let filter = voiceFilter
             voiceFilter = nil
             voiceFilterState = .idle
@@ -359,13 +365,26 @@ public final class DictationCoordinator {
         }
         guard voiceFilter == nil else { return }
 
-        let filter = VoiceFilterEngine(onStateChange: { [weak self] state in
-            Task { @MainActor [weak self] in self?.voiceFilterState = state }
-        })
+        voiceFilterGeneration &+= 1
+        let generation = voiceFilterGeneration
+        let filter = makeVoiceFilter { [weak self] state in
+            Task { @MainActor [weak self] in
+                guard let self, self.voiceFilterGeneration == generation else { return }
+                self.voiceFilterState = state
+            }
+        }
         voiceFilter = filter
         do {
             try await filter.prepare()
+            guard voiceFilterGeneration == generation, voiceFilter === filter else { await filter.shutdown(); return }
+            voiceFilterState = .ready
         } catch {
+            if voiceFilterGeneration == generation, voiceFilter === filter {
+                voiceFilterGeneration &+= 1
+                voiceFilter = nil
+                if case .failed = voiceFilterState {} else { voiceFilterState = .failed(error.localizedDescription) }
+            }
+            await filter.shutdown()
             Log.model.error("voice filter failed to load: \(error.localizedDescription, privacy: .public)")
         }
     }
@@ -796,12 +815,12 @@ public final class DictationCoordinator {
     }
 
     func endRecording(reachedMaximumDuration: Bool = false) {
+        guard phase == .recording else { return }
         stopMetering()
         stopLivePreview()
         let heldFor = recorder.elapsed
         let samples = recorder.stop()
         restoreOutput()
-        guard phase == .recording else { return }
 
         if reachedMaximumDuration {
             // The matching key-up (or the next toggle press) belongs to the
@@ -859,6 +878,7 @@ public final class DictationCoordinator {
             return
         }
 
+        if !reachedMaximumDuration { phase = .transcribing }
         Task { await process(samples, stoppedAtRecordingLimit: reachedMaximumDuration) }
     }
 
@@ -1039,11 +1059,10 @@ public final class DictationCoordinator {
             return
         }
 
-        let anchor = usesInjectedEngine ? nil : DictationInsertionAnchor.capture()
-        let outcome = await insert(finalText)
+        let (outcome, anchor) = await insert(finalText)
         usageAttempt.insertion(outcome)
         let verifiedAnchor: DictationInsertionAnchor?
-        if outcome.sentPaste, let anchor, await anchor.confirmInsertionAfterPaste(finalText) {
+        if policy.keepsLastDictation, outcome.sentPaste, let anchor, await anchor.confirmInsertionAfterPaste(finalText) {
             verifiedAnchor = anchor
         } else {
             verifiedAnchor = nil
@@ -1121,7 +1140,7 @@ public final class DictationCoordinator {
     /// other way round now: the target is asked for its focus back, and if it
     /// will not come, the dictation waits on the clipboard rather than going
     /// somewhere nobody dictated into.
-    private func insert(_ text: String) async -> TextInsertionOutcome {
+    private func insert(_ text: String) async -> (outcome: TextInsertionOutcome, anchor: DictationInsertionAnchor?) {
         defer {
             targetApp = nil
             pasteTarget = nil
@@ -1130,10 +1149,18 @@ public final class DictationCoordinator {
         let policy = sessionPolicy
         let keepOnClipboard = policy.honorsKeepOnClipboard && settings.keepOnClipboard
         let outcome: TextInsertionOutcome
+        let anchor: DictationInsertionAnchor?
         if let pasteTarget, case .keepOnClipboard(let loss) = await pasteTarget.reacquire() {
             inserter.copyToClipboard(text, concealed: policy.concealsPasteboard)
             outcome = .targetUnavailable(loss)
+            anchor = nil
         } else {
+            // Capture *after* reacquire brings the target back to front, and only when keeping `lastDictation`.
+            if policy.keepsLastDictation, !text.isEmpty {
+                anchor = captureInsertionAnchorOverride.map { $0() } ?? (usesInjectedEngine ? nil : DictationInsertionAnchor.capture())
+            } else {
+                anchor = nil
+            }
             outcome = await inserter.insert(text, keepOnClipboard: keepOnClipboard, concealed: policy.concealsPasteboard)
         }
 
@@ -1149,7 +1176,7 @@ public final class DictationCoordinator {
             redactsBundleIdentifiers: !policy.logsBundleIdentifiers
         )
         Log.insertion.notice("\(line, privacy: .public)")
-        return outcome
+        return (outcome, anchor)
     }
 
     // MARK: - HUD feed
@@ -1186,7 +1213,7 @@ public final class DictationCoordinator {
     /// most one preview pass's worth of latency to the real transcription.
     private func startLivePreview() {
         livePreviewText = ""
-        guard settings.livePreviewEnabled, settings.transcriptionSource == .onDevice else { return }
+        guard settings.livePreviewEnabled, preparedSource == .onDevice, settings.transcriptionSource == .onDevice else { return }
         previewTask?.cancel()
         previewTask = Task { @MainActor [weak self] in
             // Paced by what the last pass actually cost, not by a fixed gap.
