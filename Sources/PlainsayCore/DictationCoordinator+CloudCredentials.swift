@@ -19,47 +19,79 @@ extension DictationCoordinator {
     /// see PROJECT_REVIEW.md P1 / T-238.
     @discardableResult
     func refreshCloudCredentialsIfNeeded(generation: UInt64? = nil) async -> String? {
-        func isCurrent() -> Bool {
-            !Task.isCancelled && (generation == nil || generation == modelLoadGeneration)
-        }
-        guard isCurrent() else { return nil }
-        guard needsCloudAccount else {
-            setCloudSessionToken(nil)
-            return nil
-        }
-        guard cloud.isSignedIn else {
-            setCloudSessionToken(nil)
-            return CloudError.notSignedIn.errorDescription
+        let expectedModelGeneration = generation ?? modelLoadGeneration
+        func isCurrentModelLoad() -> Bool {
+            !Task.isCancelled && modelLoadGeneration == expectedModelGeneration
         }
 
-        do {
-            let account = try await cloud.refreshAccount()
-            guard isCurrent() else { return nil }
+        for _ in 0..<4 {
+            guard isCurrentModelLoad() else { return nil }
+            cloudCredentialRefreshGeneration &+= 1
+            let refreshGeneration = cloudCredentialRefreshGeneration
+
             guard needsCloudAccount else {
                 setCloudSessionToken(nil)
                 return nil
             }
-            guard cloud.isSignedIn else {
+            guard let requestToken = cloud.sessionToken else {
                 setCloudSessionToken(nil)
                 return CloudError.notSignedIn.errorDescription
             }
-            guard account.isActive else {
+
+            do {
+                let account = try await cloud.refreshAccount()
+                guard isCurrentModelLoad() else {
+                    if cloud.sessionToken == nil { setCloudSessionToken(nil) }
+                    return nil
+                }
+                guard let currentToken = cloud.sessionToken else {
+                    setCloudSessionToken(nil)
+                    return CloudError.notSignedIn.errorDescription
+                }
+                if refreshGeneration != cloudCredentialRefreshGeneration {
+                    if generation == nil { return nil }
+                    continue
+                }
+                guard needsCloudAccount else {
+                    setCloudSessionToken(nil)
+                    return nil
+                }
+                if currentToken != requestToken {
+                    continue
+                }
+                guard account.isActive else {
+                    setCloudSessionToken(nil)
+                    Log.model.info("Plainsay Cloud subscription is \(account.status, privacy: .public)")
+                    return CloudError.noSubscription(status: account.status).errorDescription
+                }
+                setCloudSessionToken(currentToken)
+                Log.model.info("Plainsay Cloud session token loaded into memory")
+                return nil
+            } catch {
+                guard isCurrentModelLoad() else {
+                    if cloud.sessionToken == nil { setCloudSessionToken(nil) }
+                    return nil
+                }
+                guard let currentToken = cloud.sessionToken else {
+                    setCloudSessionToken(nil)
+                    return CloudError.notSignedIn.errorDescription
+                }
+                if refreshGeneration != cloudCredentialRefreshGeneration {
+                    if generation == nil { return nil }
+                    continue
+                }
+                if currentToken != requestToken {
+                    continue
+                }
                 setCloudSessionToken(nil)
-                Log.model.info("Plainsay Cloud subscription is \(account.status, privacy: .public)")
-                return CloudError.noSubscription(status: account.status).errorDescription
+                Log.model.error("Plainsay Cloud unavailable: \(error.localizedDescription, privacy: .public)")
+                if case CloudError.http(let status, _) = error, status == 401 {
+                    return CloudError.notSignedIn.errorDescription
+                }
+                return error.localizedDescription
             }
-            setCloudSessionToken(cloud.sessionToken)
-            Log.model.info("Plainsay Cloud session token loaded into memory")
-            return nil
-        } catch {
-            guard isCurrent() else { return nil }
-            setCloudSessionToken(nil)
-            Log.model.error("Plainsay Cloud unavailable: \(error.localizedDescription, privacy: .public)")
-            if case CloudError.http(let status, _) = error, status == 401 {
-                return CloudError.notSignedIn.errorDescription
-            }
-            return error.localizedDescription
         }
+        return nil
     }
 
     /// Refreshes Cloud credentials in memory to match `settings.cleanupProvider`

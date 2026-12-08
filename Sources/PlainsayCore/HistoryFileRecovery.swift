@@ -34,7 +34,7 @@ enum HistoryFile {
         // so `TranscriptHistory` stays `.protected` instead of overwriting
         // the file once it becomes accessible again.
         guard !isAbsent(path) else { return .missing }
-        guard let data = try? Data(contentsOf: url) else { return .unreadable }
+        guard let data = readRegularFile(at: url, followSymlinks: true) else { return .unreadable }
 
         let decoder = makeDecoder()
         if let records = try? decoder.decode([TranscriptRecord].self, from: data) {

@@ -15,21 +15,22 @@ import os
 /// fail-open behavior the rest of this codebase already uses for anything
 /// optional (see `VoiceFilterEngine`).
 public enum Localization {
-    /// Mirrors `PlainsaySettings.shared.interfaceLanguage`. Kept as a plain
-    /// value updated by that setter rather than read live from
-    /// `PlainsaySettings`, because lookups happen from engines and other
-    /// background contexts that are not on the main actor.
-    nonisolated(unsafe) private static var overrideCode: String?
+    /// Mirrors `PlainsaySettings.shared.interfaceLanguage`. Guarded by a lock
+    /// because `PlainsaySettings` updates it on `@MainActor` while lookups
+    /// happen from engines and other background contexts.
+    private static let overrideCode = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     @MainActor
     public static func setOverride(_ code: String?) {
-        overrideCode = code
+        overrideCode.withLock { $0 = code }
     }
 
     /// The language actually in effect right now: the explicit override if
     /// one is set and shipped, else the best match against the system's
     /// preferred languages, else English.
-    public static var resolvedCode: String { resolvedCode(override: overrideCode) }
+    public static var resolvedCode: String {
+        resolvedCode(override: overrideCode.withLock { $0 })
+    }
 
     /// Same resolution, but takes the override explicitly rather than
     /// reading the stored one — lets a SwiftUI view pass

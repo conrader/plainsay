@@ -19,14 +19,15 @@ extension OnDeviceModel {
             // Apple silicon only; Intel Macs never see Parakeet as an option.
             return largeV3Turbo
         }
-        guard !spokenLanguages.isEmpty else {
+        let normalizedLanguages = spokenLanguages
+            .map { SupportedLanguage.primaryCode($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            .filter { !$0.isEmpty }
+        guard !normalizedLanguages.isEmpty else {
             return parakeetTDT06BV3
         }
 
-        let parakeetCodes = Set(Language.allCases.map(\.rawValue))
-        let coveredByParakeet = spokenLanguages.allSatisfy { code in
-            parakeetCodes.contains(SupportedLanguage.primaryCode(code))
-        }
+        let parakeetCodes = Set(Language.allCases.map { SupportedLanguage.primaryCode($0.rawValue) })
+        let coveredByParakeet = normalizedLanguages.allSatisfy { parakeetCodes.contains($0) }
         return coveredByParakeet ? parakeetTDT06BV3 : largeV3Turbo
     }
 }

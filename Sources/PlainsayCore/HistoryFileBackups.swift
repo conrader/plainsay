@@ -93,31 +93,55 @@ extension HistoryFile {
     /// our own, not a link or another name for the live file, holding exactly
     /// `original`, and private — protection is applied if missing, then checked.
     static func isTrustedBackup(_ candidate: URL, of live: URL, matching original: Data) -> Bool {
-        guard let info = linkStatus(candidate.path),
+        let fd = open(candidate.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+
+        var info = stat()
+        guard fstat(fd, &info) == 0,
               Int(info.st_mode) & Int(S_IFMT) == Int(S_IFREG),
               info.st_nlink == 1,             // no second name, live or otherwise
               info.st_uid == getuid(),
-              Int(info.st_size) == original.count else { return false }
+              info.st_size == off_t(original.count) else { return false }
         if let target = status(live.path), target.st_dev == info.st_dev, target.st_ino == info.st_ino {
             return false
         }
-        guard (try? Data(contentsOf: candidate)) == original else { return false }
-        return makePrivate(candidate)
+        guard readAllBytes(from: fd, expectedSize: info.st_size) == original else { return false }
+        return makePrivate(candidate, fd: fd, initialInfo: info)
     }
 
     /// Applies owner-only permissions and backup exclusion, then reads both
     /// back. A copy we cannot make private is not a copy we may rely on.
     static func makePrivate(_ url: URL) -> Bool {
-        guard let info = linkStatus(url.path),
+        let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+
+        var info = stat()
+        guard fstat(fd, &info) == 0,
               Int(info.st_mode) & Int(S_IFMT) == Int(S_IFREG) else { return false }
-        if Int(info.st_mode) & 0o077 != 0 {
-            _ = chmod(url.path, privateMode)
+        return makePrivate(url, fd: fd, initialInfo: info)
+    }
+
+    static func makePrivate(_ url: URL, fd: Int32, initialInfo: stat) -> Bool {
+        if Int(initialInfo.st_mode) & 0o077 != 0 {
+            _ = fchmod(fd, privateMode)
         }
-        guard let after = linkStatus(url.path),
+        var after = stat()
+        guard fstat(fd, &after) == 0,
               Int(after.st_mode) & Int(S_IFMT) == Int(S_IFREG),
-              Int(after.st_mode) & 0o077 == 0 else { return false }
+              Int(after.st_mode) & 0o077 == 0,
+              pathMatchesDescriptor(url.path, descriptorStat: after) else { return false }
         PrivateFiles.excludeFromBackup(url)
-        return PrivateFiles.isExcludedFromBackup(url)
+        guard PrivateFiles.isExcludedFromBackup(url) else { return false }
+        return pathMatchesDescriptor(url.path, descriptorStat: after)
+    }
+
+    private static func pathMatchesDescriptor(_ path: String, descriptorStat: stat) -> Bool {
+        guard let current = linkStatus(path) else { return false }
+        return Int(current.st_mode) & Int(S_IFMT) == Int(S_IFREG)
+            && current.st_dev == descriptorStat.st_dev
+            && current.st_ino == descriptorStat.st_ino
     }
 
     // MARK: - Deleting
@@ -266,6 +290,42 @@ extension HistoryFile {
             return .failed
         }
         return .created
+    }
+
+    /// Opens `url` with `O_NONBLOCK` so a FIFO or device node never hangs,
+    /// verifies `fstat` reports a regular file, and reads all bytes from `fd`.
+    static func readRegularFile(at url: URL, followSymlinks: Bool) -> Data? {
+        let flags = O_RDONLY | O_NONBLOCK | O_CLOEXEC | (followSymlinks ? 0 : O_NOFOLLOW)
+        let fd = open(url.path, flags)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+
+        var info = stat()
+        guard fstat(fd, &info) == 0,
+              Int(info.st_mode) & Int(S_IFMT) == Int(S_IFREG) else { return nil }
+        return readAllBytes(from: fd, expectedSize: info.st_size)
+    }
+
+    private static func readAllBytes(from fd: Int32, expectedSize: off_t) -> Data? {
+        guard expectedSize >= 0 else { return nil }
+        var data = Data()
+        if let capacity = Int(exactly: expectedSize), capacity > 0 {
+            data.reserveCapacity(min(capacity, 16 * 1024 * 1024))
+        }
+        var buffer = [UInt8](repeating: 0, count: 65_536)
+        while true {
+            let count = buffer.withUnsafeMutableBytes { rawBuffer in
+                read(fd, rawBuffer.baseAddress, rawBuffer.count)
+            }
+            if count == 0 {
+                return data
+            }
+            if count < 0 {
+                if errno == EINTR || errno == EAGAIN { continue }
+                return nil
+            }
+            data.append(buffer, count: count)
+        }
     }
 
     static func linkStatus(_ path: String) -> stat? {

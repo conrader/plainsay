@@ -104,6 +104,8 @@ public final class DictationCoordinator {
     var startHotkeysOverride: (@MainActor () throws -> Void)?
     /// Invalidates progress and completion from superseded model loads.
     private(set) var modelLoadGeneration: UInt64 = 0
+    /// Invalidates stale token updates from overlapping Cloud credential refreshes.
+    var cloudCredentialRefreshGeneration: UInt64 = 0
     /// Sink for Cloud session token updates; defaults to the shared factory
     /// slot in production and can be overridden in parallel unit tests.
     var setCloudSessionToken: @MainActor (String?) -> Void = { ProviderFactory.cloudSessionToken = $0 }
