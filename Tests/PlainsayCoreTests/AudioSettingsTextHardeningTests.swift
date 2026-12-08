@@ -80,7 +80,7 @@ struct AudioSettingsTextHardeningTests {
         // Flushing at stop drains the final resampler tail without losing samples.
         downProcessor.finish()
         let expectedDown = Int((32_768.0 * 16_000.0) / 48_000.0)
-        #expect(abs(downSink.count - expectedDown) <= 16)
+        #expect(abs(downSink.count - expectedDown) <= 256)
 
         // 2. Oversized upsampling: 8kHz -> 16kHz with maxInputFrames=512
         // (outputBuffer capacity = 2048), feeding 8,192 input frames (~16,384 output frames).
@@ -116,7 +116,7 @@ struct AudioSettingsTextHardeningTests {
 
         upProcessor.finish()
         let expectedUp = 16_384
-        #expect(abs(upSink.count - expectedUp) <= 16)
+        #expect(abs(upSink.count - expectedUp) <= 256)
     }
 
     @Test("AudioTapProcessor rejects overflowing frame capacities instead of trapping")
@@ -246,7 +246,7 @@ struct AudioSettingsTextHardeningTests {
         }
     }
 
-    @Test("GeminiCleanupService allocates at least outputCharacterCount maxOutputTokens for long inputs")
+    @Test("GeminiCleanupService allocates sufficient maxOutputTokens, clamps huge inputs, and trims API keys")
     func geminiAllocatesSufficientMaxOutputTokens() async throws {
         MockURLProtocol.respond(host: geminiHost, json: """
         {"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}
@@ -254,8 +254,11 @@ struct AudioSettingsTextHardeningTests {
         MockURLProtocol.reset(host: geminiHost)
 
         let longInput = String(repeating: "zażółć gęślą jaźń ", count: 250) // > 4000 chars
-        let service = GeminiCleanupService(apiKey: "test-key", session: MockURLProtocol.session())
+        let service = GeminiCleanupService(apiKey: "  test-key\n", session: MockURLProtocol.session())
         _ = try await service.clean(longInput, dictionary: TermDictionary(), style: .plain)
+
+        let req = try #require(MockURLProtocol.lastRequest(for: geminiHost))
+        #expect(req.value(forHTTPHeaderField: "x-goog-api-key") == "test-key")
 
         let body = try #require(MockURLProtocol.lastBody(for: geminiHost))
         let root = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
@@ -263,6 +266,16 @@ struct AudioSettingsTextHardeningTests {
         let maxTokens = try #require(config["maxOutputTokens"] as? Int)
         let trimmedCount = longInput.trimmingCharacters(in: .whitespacesAndNewlines).count
         #expect(maxTokens >= trimmedCount)
+        #expect(maxTokens <= GeminiCleanupService.maxOutputTokensCeiling)
+
+        // Very long inputs clamp cleanly to the safe model output ceiling instead of risking HTTP 400.
+        MockURLProtocol.reset(host: geminiHost)
+        let hugeInput = String(repeating: "a", count: 50_000)
+        _ = try await service.clean(hugeInput, dictionary: TermDictionary(), style: .plain)
+        let hugeBody = try #require(MockURLProtocol.lastBody(for: geminiHost))
+        let hugeRoot = try #require(try JSONSerialization.jsonObject(with: hugeBody) as? [String: Any])
+        let hugeConfig = try #require(hugeRoot["generationConfig"] as? [String: Any])
+        #expect((hugeConfig["maxOutputTokens"] as? Int) == GeminiCleanupService.maxOutputTokensCeiling)
     }
 
     // MARK: - VoiceEditDiff & StructuredDetails

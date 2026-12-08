@@ -65,11 +65,16 @@ final class AudioTapProcessor: @unchecked Sendable {
         self.sink = sink
     }
 
+    /// Upper bounds on converter drain iterations so a misbehaving CoreAudio
+    /// converter can never spin forever on the realtime audio thread.
+    private static let maxProcessDrainIterations = 1024
+    private static let maxFinishDrainIterations = 64
+
     func process(_ input: AVAudioPCMBuffer) {
         guard input.frameLength > 0 else { return }
 
         var consumed = false
-        while true {
+        for _ in 0..<Self.maxProcessDrainIterations {
             outputBuffer.frameLength = 0
 
             var error: NSError?
@@ -104,7 +109,7 @@ final class AudioTapProcessor: @unchecked Sendable {
     /// Flushes any tail frames buffered inside `AVAudioConverter` at stop time.
     /// Must only be called after the tap has been removed and the engine stopped.
     func finish() {
-        while true {
+        for _ in 0..<Self.maxFinishDrainIterations {
             outputBuffer.frameLength = 0
 
             var error: NSError?
