@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Offline Mac Dictation for Students, Academics &amp; Researchers — Plainsay</title>
+<meta name="description" content="Free MIT-licensed Mac dictation for students and researchers. No subscription or word cap, 10-minute capture in Word, Google Docs, Pages, Obsidian, Notion, and Overleaf, plus 25–99 languages.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Free Offline Mac Dictation for Students, Academics &amp; Researchers — Plainsay">
+<meta property="og:description" content="Free MIT-licensed Mac dictation for students and researchers. No subscription or word cap, 10-minute capture in Word, Google Docs, Pages, Obsidian, Notion, and Overleaf, plus 25–99 languages.">
+<meta property="og:url" content="https://plainsay.app/dictation-for-students/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Offline Mac Dictation for Students, Academics &amp; Researchers — Plainsay">
+<meta name="twitter:description" content="Free MIT-licensed Mac dictation for students and researchers. No subscription or word cap, 10-minute capture in Word, Google Docs, Pages, Obsidian, Notion, and Overleaf, plus 25–99 languages.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/dictation-for-students/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);overflow-x:auto;white-space:nowrap}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 126px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Free Offline Mac Dictation for Students, Academics & Researchers", "description": "Free MIT-licensed Mac dictation for students and researchers. No subscription or word cap, 10-minute capture in Word, Google Docs, Pages, Obsidian, Notion, and Overleaf, plus 25–99 languages.", "url": "https://plainsay.app/dictation-for-students/", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/dictation-for-students/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Free Offline Mac Dictation for Students, Academics & Researchers", "item": "https://plainsay.app/dictation-for-students/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Plainsay really free for students with no word cap or .edu verification?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Plainsay's MIT-licensed Local mode is permanently free for everyone—no student email verification, no account, no weekly word cap, and no trial expiration. Speech recognition runs on your Apple silicon Mac via WhisperKit or NVIDIA Parakeet TDT 0.6B v3."}}, {"@type": "Question", "name": "Which essay, note-taking, and LaTeX apps does Plainsay work in?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay inserts transcribed text directly at your cursor in any focused macOS app—including Google Docs, Microsoft Word, Apple Pages, Obsidian, Notion, Overleaf, and local LaTeX editors. If you switch windows before transcription finishes, Plainsay refuses to paste into the wrong app and saves the text on your clipboard and in local History."}}, {"@type": "Question", "name": "How long can I dictate a lecture summary or thesis section without getting cut off?", "acceptedAnswer": {"@type": "Answer", "text": "Each continuous recording in Plainsay can run for up to 10 minutes before stopping and processing automatically. You can tap Right ⌘ once (under 250 ms) in default hybrid mode or enable tap-to-toggle so you do not have to hold a key down while outlining an essay."}}, {"@type": "Question", "name": "Can Plainsay handle bilingual coursework and technical academic terms?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. NVIDIA Parakeet TDT 0.6B v3 covers 25 European languages in a single fast model, while WhisperKit covers up to 99 languages with automatic forced-language retry and decoder vocabulary prompts. You can also add up to 200 custom terms per app profile and save Remembered corrections locally."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Students, academics &amp; researchers</div>
+      <h1>Free offline Mac dictation for students, academics, and researchers.</h1>
+      <p class="sub">Draft essays, thesis chapters, reading notes, and lab summaries at speaking speed without paying for a student subscription or hitting a weekly word cap. Plainsay v0.2.39 is a 12 MB MIT-licensed Mac app with free on-device WhisperKit and Parakeet TDT v3 models, 10-minute continuous capture, and direct cursor insertion across Google Docs, Word, Obsidian, Notion, and Overleaf.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">100% free Local mode · No account or .edu verification · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Zero subscription, zero word cap — MIT-licensed Local mode</h2>
+      <p>Many dictation apps give students a teaser free tier that slows down or locks you out mid-essay at 2,000–5,000 words a week. Plainsay’s <strong>Local mode</strong> is MIT-licensed and permanently free on Apple silicon:</p>
+      <ul class="plain">
+        <li><b>No account and no word limit.</b> Dictate a 300-word reading response or a 30,000-word thesis draft with no weekly quota, no trial countdown, and no credit card.</li>
+        <li><b>Works offline in libraries, dorms, and flights.</b> Once your chosen local model is downloaded and verified, speech recognition runs entirely on your Mac’s Apple Neural Engine and GPU—even with Wi-Fi turned off.</li>
+        <li><b>10-minute continuous capture.</b> Talk through an entire argument, seminar reflection, or literature review in a single recording (up to 10 minutes per session) without fighting a 60-second OS dictation timeout.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Works at your cursor in Docs, Word, Obsidian, Notion &amp; Overleaf</h2>
+      <p>You do not have to copy-paste out of a separate transcription box. Plainsay stays in your menu bar and pastes directly into whatever editor is already focused—and restores your previous clipboard afterward:</p>
+      <div class="flow">
+        <div class="step"><span class="where local">ESSAYS &amp; THESES</span><span class="what"><strong>Google Docs, Microsoft Word &amp; Apple Pages.</strong> Tap <code>Right ⌘</code> once (under 250 ms) in default hybrid mode to dictate hands-free while reading PDFs or notes on the side of your screen.</span></div>
+        <div class="step"><span class="where local">RESEARCH PKM</span><span class="what"><strong>Obsidian &amp; Notion.</strong> Capture lecture takeaways, Zettelkasten notes, and bibliography annotations directly into your vault or workspace. See <a href="/dictation-for-obsidian-notion/">Dictation for Obsidian, Notion &amp; Apple Notes</a>.</span></div>
+        <div class="step"><span class="where local">LATEX &amp; CODE</span><span class="what"><strong>Overleaf &amp; local LaTeX editors.</strong> Dictate prose paragraphs between equations or attach a per-app profile (v0.2.39) to keep Polishing off so raw text lands untouched around your markup.</span></div>
+      </div>
+      <p class="note">If you switch windows while a long recording is transcribing, Plainsay’s window-safe paste refuses to insert into the wrong app and keeps your text on your clipboard and in local History (up to 100 transcripts, 30 days by default).</p>
+    </section>
+
+    <section>
+      <h2 class="big">Multilingual switching for language courses &amp; international research</h2>
+      <p>Whether you are studying in a second language, transcribing bilingual reading notes, or drafting papers across departments, Plainsay ships two local ASR engines on Apple silicon:</p>
+      <div class="table-wrap" role="region" aria-label="Local model options for students and researchers" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Local engine</th>
+              <th scope="col">Languages &amp; size</th>
+              <th scope="col">Best academic fit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">NVIDIA Parakeet TDT 0.6B v3 (FluidAudio)</th>
+              <td>25 European languages · ~475 MB</td>
+              <td>Fastest everyday capture (0.10 s average on LibriSpeech <code>test-clean</code> and 0.21 s p90 on FLEURS PL+EN on M4) with automatic language handling across major European languages.</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenAI Whisper via WhisperKit</th>
+              <td>Up to 99 languages · 150–632 MB (4 Core ML models)</td>
+              <td>Broadest language coverage, decoder-level custom vocabulary prompting, and automatic forced-language retry when Whisper detects a language outside your configured list.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Need full side-by-side benchmarks or bilingual setup tips? Read <a href="/multilingual-mac-dictation/">Multilingual &amp; bilingual Mac dictation</a> and <a href="/parakeet-vs-whisper-mac/">Parakeet v3 vs. Whisper on Apple Silicon</a>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Custom academic vocabulary &amp; remembered corrections</h2>
+      <p>Every discipline has author names, Greek or Latin terms, chemical compounds, and citation shorthands that generic models misspell:</p>
+      <ul class="plain">
+        <li><b>Custom dictionary &amp; per-app terms (v0.2.39).</b> Add theorist names, course codes, and technical terms in Settings—or attach up to <strong>200 extra terms</strong> to a dedicated Obsidian, Word, or Overleaf profile. Plainsay can suggest recurring terms from saved dictations, and nothing is added unless you click <strong>Add</strong>.</li>
+        <li><b>Remembered corrections (v0.2.39).</b> Save a recurring misheard citation or author surname as an exact local replacement rule. Rules run locally after Polishing and are never sent in a speech prompt or Polishing request.</li>
+        <li><b>Voice Filter &amp; audio muting (v0.2.39).</b> On-device Voice Filter isolates your voice in a shared dorm or campus cafe, and optional audio muting silences background playback via CoreAudio while you speak.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="big">Install via notarized DMG or Homebrew</h2>
+      <p>Download the signed, notarized 12 MB DMG directly or install with Homebrew in one command:</p>
+      <pre>brew install --cask conrader/plainsay/plainsay</pre>
+      <p class="note">Requires an Apple silicon Mac running macOS 14 (Sonoma) or newer. Optional Plainsay Cloud (<strong>US$4/month</strong> or <strong>US$40/year</strong>, VAT included, 900 minutes per rolling 30 days) is available only if you ever want hosted transcription, Polishing, Auto-translate (<code>⌃⌥⌘T</code>), and Email mode without downloading a local model.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Is Plainsay really free for students with no word cap or .edu verification?</summary>
+          <p>Yes. Plainsay’s MIT-licensed Local mode is permanently free for everyone—no student email verification, no account, no weekly word cap, and no trial expiration. Speech recognition runs on your Apple silicon Mac via WhisperKit or NVIDIA Parakeet TDT 0.6B v3.</p>
+        </details>
+        <details>
+          <summary>Which essay, note-taking, and LaTeX apps does Plainsay work in?</summary>
+          <p>Plainsay inserts transcribed text directly at your cursor in any focused macOS app—including Google Docs, Microsoft Word, Apple Pages, Obsidian, Notion, Overleaf, and local LaTeX editors. If you switch windows before transcription finishes, Plainsay refuses to paste into the wrong app and saves the text on your clipboard and in local History.</p>
+        </details>
+        <details>
+          <summary>How long can I dictate a lecture summary or thesis section without getting cut off?</summary>
+          <p>Each continuous recording in Plainsay can run for up to 10 minutes before stopping and processing automatically. You can tap <code>Right ⌘</code> once (under 250 ms) in default hybrid mode or enable tap-to-toggle so you do not have to hold a key down while outlining an essay.</p>
+        </details>
+        <details>
+          <summary>Can Plainsay handle bilingual coursework and technical academic terms?</summary>
+          <p>Yes. NVIDIA Parakeet TDT 0.6B v3 covers 25 European languages in a single fast model, while WhisperKit covers up to 99 languages with automatic forced-language retry and decoder vocabulary prompts. You can also add up to 200 custom terms per app profile and save Remembered corrections locally.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/free-mac-dictation/">Free Mac dictation without a subscription</a> — MIT Local mode vs. Apple Dictation and paid tiers. <a href="/dictation-for-obsidian-notion/">Dictation for Obsidian, Notion &amp; Apple Notes</a> — PKM and daily-notes capture. <a href="/dictation-for-writers/">Dictation for writers &amp; journalists</a> — long-form drafting in Word, Pages, and Scrivener. <a href="/multilingual-mac-dictation/">Multilingual &amp; bilingual Mac dictation</a> — 25–99 languages and FLEURS benchmarks. <a href="/dictation-for-adhd/">Mac dictation for ADHD &amp; fast thinkers</a> — instant capture and History recovery. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Draft faster this semester without a subscription.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/offline-mac-dictation/">Offline guide</a>
+      <a href="/private-mac-dictation/">Private guide</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
