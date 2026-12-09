@@ -162,12 +162,12 @@ struct LocalizationCatalogTests {
         }
     }
 
-    @Test("Every Localization.appString/appFormat and coreString/coreFormat key exists in its catalog")
+    @Test("Every Localization.appString/appFormat/appPlural and coreString/coreFormat key exists in its catalog")
     func referencedSourceKeysExistInCatalogs() throws {
         let appCatalog = try strings()
         let appReferenced = try referencedKeys(
-            in: "Sources/PlainsayApp",
-            pattern: #"Localization\.(?:appString|appFormat)\(\s*"([^"]+)""#
+            in: "Sources",
+            pattern: #"Localization\.(?:appString|appFormat|appPlural)\(\s*"([^"]+)""#
         )
         for key in appReferenced.sorted() {
             #expect(appCatalog[key] != nil, "Missing App catalog key: \(key)")
@@ -175,7 +175,7 @@ struct LocalizationCatalogTests {
 
         let coreCatalog = try coreStrings()
         let coreReferenced = try referencedKeys(
-            in: "Sources/PlainsayCore",
+            in: "Sources",
             pattern: #"Localization\.(?:coreString|coreFormat)\(\s*"([^"]+)""#
         )
         for key in coreReferenced.sorted() {
