@@ -171,10 +171,37 @@ public final class PlainsaySettings {
         }
     }
 
-    /// The single language to force on engines that cannot retry a
-    /// mismatched auto-detection (remote/cloud ASR). Nil leaves those
-    /// engines on full auto-detect, same as an empty `spokenLanguages`.
+    /// The first listed spoken language, used as the fallback when on-device
+    /// Whisper retries an out-of-list auto-detection. Nil when `spokenLanguages`
+    /// is empty (full auto-detect).
     public var primaryLanguage: String? { spokenLanguages.first }
+
+    /// The single language code to pass to engines that only accept one
+    /// language hint (`CloudTranscriptionEngine`, `RemoteWhisperEngine`, and
+    /// `ParakeetEngine`).
+    ///
+    /// Returns the normalized ISO-639-1 primary code only when `spokenLanguages`
+    /// collapses to a single language (e.g. `["pl"]` or `["en-US", "en-GB"]`).
+    /// When the speaker lists multiple distinct languages (e.g. `["en", "pl"]`),
+    /// forcing only `primaryLanguage` (`"en"`) causes hosted Whisper endpoints
+    /// to decode or translate the other spoken languages into English and
+    /// restricts Parakeet's script filter to one script. Returning `nil` keeps
+    /// those engines on automatic multilingual detection instead.
+    public var singleSpokenLanguage: String? {
+        var uniquePrimary: String?
+        for raw in spokenLanguages {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let primary = SupportedLanguage.primaryCode(trimmed)
+            guard !primary.isEmpty else { continue }
+            if let existing = uniquePrimary {
+                if existing != primary { return nil }
+            } else {
+                uniquePrimary = primary
+            }
+        }
+        return uniquePrimary
+    }
 
     public var geminiAPIKey: String {
         get { cleanupKeyLookup(.gemini) }
@@ -197,6 +224,9 @@ public final class PlainsaySettings {
     /// returned) so the real `ProviderFactory` availability rules run without
     /// the login Keychain.
     @ObservationIgnored var cleanupKeyLookup: (CleanupProvider) -> String = {
+        Keychain.get(account: $0.keychainAccount) ?? ""
+    }
+    @ObservationIgnored var asrKeyLookup: (ASRProvider) -> String = {
         Keychain.get(account: $0.keychainAccount) ?? ""
     }
     @ObservationIgnored var cleanupKeyStore: (String, CleanupProvider) -> Void = {
@@ -240,7 +270,7 @@ public final class PlainsaySettings {
     }
 
     public func apiKey(for provider: ASRProvider) -> String {
-        Keychain.get(account: provider.keychainAccount) ?? ""
+        asrKeyLookup(provider)
     }
 
     public func setAPIKey(_ key: String, for provider: ASRProvider) {

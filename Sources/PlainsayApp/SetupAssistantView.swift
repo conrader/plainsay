@@ -915,7 +915,7 @@ private struct LanguageSetupStep: View {
 
             SpokenLanguagesField(languages: $settings.spokenLanguages)
 
-            Text("Leave empty to auto-detect across every language the model knows. Adding the ones you actually use stops a stray sound from being misheard as a language you don't speak. Put your main language first — it is the one Plainsay falls back to when a transcript comes out in a language you don't speak, and the one it gives to models that can only be told a single language.")
+            Text("Leave empty to auto-detect across every language the model knows. Adding the ones you actually use stops a stray sound from being misheard as a language you don't speak. Listing one language pins Cloud, Remote, and Parakeet to it; listing several keeps them on auto-detect so every spoken language stays as spoken, while your first language remains the fallback for on-device Whisper retries.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -103,7 +103,7 @@ public enum ProviderFactory {
             return CloudTranscriptionEngine(
                 baseURL: PlainsayCloudClient.defaultBaseURL,
                 sessionToken: token,
-                language: settings.primaryLanguage
+                language: settings.singleSpokenLanguage
             )
 
         case .remote:
@@ -125,7 +125,7 @@ public enum ProviderFactory {
                 baseURL: settings.resolvedASRBaseURL,
                 apiKey: key,
                 model: settings.resolvedASRModel,
-                language: settings.primaryLanguage,
+                language: settings.singleSpokenLanguage,
                 uploadFormat: provider.uploadFormat
             )
         }
@@ -139,7 +139,7 @@ public enum ProviderFactory {
         switch settings.model {
         case .parakeetTDT06BV3:
             ParakeetEngine(
-                language: settings.primaryLanguage,
+                language: settings.singleSpokenLanguage,
                 spokenLanguages: settings.spokenLanguages,
                 modelCache: modelCache,
                 onStateChange: onState

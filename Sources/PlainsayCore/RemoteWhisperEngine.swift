@@ -140,7 +140,7 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
     private let baseURL: String
     private let apiKey: String
     private let model: String
-    private let language: String?
+    nonisolated let configuredLanguage: String?
     private let session: URLSession
     private let timeout: TimeInterval
     private let uploadFormat: AudioUploadFormat
@@ -160,7 +160,7 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
         self.apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         self.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLanguage = language?.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.language = trimmedLanguage?.isEmpty == true ? nil : trimmedLanguage
+        self.configuredLanguage = trimmedLanguage?.isEmpty == true ? nil : trimmedLanguage
         self.uploadFormat = uploadFormat
         self.timeout = timeout
         self.session = session
@@ -207,7 +207,7 @@ public actor RemoteWhisperEngine: TranscriptionEngine {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         var fields: [(String, String)] = [("model", model), ("response_format", "json")]
-        if let language, !language.isEmpty { fields.append(("language", language)) }
+        if let configuredLanguage, !configuredLanguage.isEmpty { fields.append(("language", configuredLanguage)) }
         // Same glossary trick as on-device: Whisper conditions on this text.
         if let prompt, !prompt.isEmpty { fields.append(("prompt", prompt)) }
 

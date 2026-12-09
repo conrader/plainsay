@@ -268,6 +268,15 @@ struct OnboardingAndAppHardeningTests {
                 activeTarget: nil
             ) == ["en"]
         )
+        #expect(
+            MenuContent.resolvedTranslationTargets(
+                spokenLanguages: [" ", "\n", "pl-PL"],
+                activeTarget: nil
+            ) == ["pl", "en"]
+        )
+        #expect(MenuContent.isTranslationOff(activeTarget: nil) == true)
+        #expect(MenuContent.isTranslationOff(activeTarget: "   ") == true)
+        #expect(MenuContent.isTranslationOff(activeTarget: "en") == false)
     }
 
     @Test("Profile app picker rejects Plainsay's own bundle identifier and empty values")
