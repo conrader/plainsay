@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://plainsay.app/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://plainsay.app/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://plainsay.app/pl/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/de/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/fr/</loc><lastmod>2026-12-08</lastmod></url>
@@ -54,6 +54,8 @@
   <url><loc>https://plainsay.app/vs/talon/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://plainsay.app/vs/typeless/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://plainsay.app/vs/audiopen/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://plainsay.app/vs/voicenotes/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://plainsay.app/vs/vibe/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://plainsay.app/changelog/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/changelog/0.2.38/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://plainsay.app/changelog/0.2.39/</loc><lastmod>2026-12-07</lastmod></url>
