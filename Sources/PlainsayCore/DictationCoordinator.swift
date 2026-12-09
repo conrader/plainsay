@@ -754,10 +754,21 @@ public final class DictationCoordinator {
         }
         privateDictation.ephemeral.wipe()
 
-        // Captured now, not at insertion time: by the time we paste, the HUD or
-        // a notification may have shuffled the frontmost app — and with Cloud
-        // Polishing in the path, the user may simply have moved on to another
-        // window while waiting for it.
+        do {
+            try recorder.start()
+        } catch {
+            usage.fail(.recording)
+            // Nothing was recorded, so nothing captured for it may linger.
+            targetApp = nil
+            targetBundleIdentifier = nil
+            pasteTarget = nil
+            flashError(error.localizedDescription)
+            machine.reset()
+            return
+        }
+
+        // Captured right after audio capture starts so microphone recording
+        // begins immediately on hotkey-down without waiting on Accessibility IPC.
         targetApp = NSWorkspace.shared.frontmostApplication
         if let captureTargetBundleIdentifier {
             targetBundleIdentifier = captureTargetBundleIdentifier()
@@ -773,19 +784,6 @@ public final class DictationCoordinator {
             pasteTarget = capturePasteTarget()
         } else {
             pasteTarget = usesInjectedEngine ? nil : FrontmostPasteTarget.capture()
-        }
-
-        do {
-            try recorder.start()
-        } catch {
-            usage.fail(.recording)
-            // Nothing was recorded, so nothing captured for it may linger.
-            targetApp = nil
-            targetBundleIdentifier = nil
-            pasteTarget = nil
-            flashError(error.localizedDescription)
-            machine.reset()
-            return
         }
 
         lastErrorMessage = nil

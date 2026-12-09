@@ -128,7 +128,7 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
 
     init(application: NSRunningApplication, activationDelay: Duration = .milliseconds(200)) {
         self.application = application
-        self.window = Self.focusedWindow(of: application)
+        self.window = FocusedWindow.focusedWindow(of: application)
         self.activationDelay = activationDelay
     }
 
@@ -243,24 +243,10 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
     /// re-created by its app, which is doubt, not a different window.
     private func focusedWindowStillMatches() -> Bool? {
         guard AXIsProcessTrusted(), !application.isTerminated, let window,
-              let focused = Self.focusedWindow(of: application) else { return nil }
+              let focused = FocusedWindow.focusedWindow(of: application) else { return nil }
         if CFEqual(window, focused) { return true }
         var role: CFTypeRef?
         guard AXUIElementCopyAttributeValue(window, kAXRoleAttribute as CFString, &role) == .success else { return nil }
         return false
-    }
-
-    private static func focusedWindow(of application: NSRunningApplication) -> AXUIElement? {
-        // Asking an app that has not granted Accessibility returns an error
-        // rather than prompting, which is what we want: a dictation is
-        // starting, and a permission dialog would steal the very focus we are
-        // trying to remember.
-        guard AXIsProcessTrusted(), !application.isTerminated, application.processIdentifier > 0 else { return nil }
-        let axApp = AXUIElementCreateApplication(application.processIdentifier)
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(axApp, kAXFocusedWindowAttribute as CFString, &value) == .success,
-              let window = value, CFGetTypeID(window) == AXUIElementGetTypeID()
-        else { return nil }
-        return (window as! AXUIElement)
     }
 }

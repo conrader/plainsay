@@ -209,6 +209,61 @@ struct CoordinatorReliabilityTests {
         #expect(box.target == nil)
         #expect(inserter.inserted.isEmpty)
     }
+
+    @Test("Recording starts before paste target capture and skips target capture when start fails")
+    func recordingStartsBeforePasteTargetCapture() async throws {
+        final class StartOrderRecorder: AudioRecording {
+            var isRecording = false
+            var normalizedLevel: Float = 0
+            var elapsed: TimeInterval = 0
+            var shouldFailStart = false
+            var onStart: (() -> Void)?
+            func start() throws {
+                onStart?()
+                if shouldFailStart { throw AudioRecorderError.noInputDevice }
+                isRecording = true
+            }
+            func stop() -> [Float] { isRecording = false; return [] }
+            func cancel() { isRecording = false }
+            func peek() -> [Float] { [] }
+        }
+
+        let recorder = StartOrderRecorder()
+        let engine = FakeEngine()
+        var events: [String] = []
+        recorder.onStart = { events.append("recorder.start") }
+
+        let coordinator = DictationCoordinator(
+            settings: isolatedSettings("start-order"),
+            history: TranscriptHistory(directory: temporaryDirectory("start-order-history")),
+            pendingAudio: PendingAudioStore(directory: temporaryDirectory("start-order-pending")),
+            cloud: offlineCloudClient(),
+            recorder: recorder,
+            outputMute: FakeOutputMute(),
+            inserter: FakeInserter(),
+            makeEngine: { _, _, _ in engine },
+            makeCleaner: { _ in NoCleanup() },
+            microphoneAuthorized: { true },
+            capturePasteTarget: {
+                events.append("capturePasteTarget")
+                return FakePasteTarget(bundleIdentifier: "com.example.notes")
+            },
+            usesInjectedEngine: true
+        )
+        await coordinator.reloadModel()
+
+        recorder.shouldFailStart = true
+        coordinator.handleHotkeyEdge(.down(at: 0))
+        #expect(events == ["recorder.start"])
+        #expect(coordinator.phase != .recording)
+
+        events.removeAll()
+        recorder.shouldFailStart = false
+        coordinator.handleHotkeyEdge(.down(at: 1))
+        #expect(events == ["recorder.start", "capturePasteTarget"])
+        #expect(coordinator.phase == .recording)
+        coordinator.stop()
+    }
 }
 
 @Suite("Core reliability — Pending audio corrupt files")

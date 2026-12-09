@@ -241,8 +241,11 @@ struct CoreHistoryPasteHardeningTests {
     @Test("FocusedWindow rejects non-positive or non-finite timeouts and invalid PIDs safely")
     func focusedWindowGuards() {
         let current = NSRunningApplication.current
+        #expect(FocusedWindow.defaultMessagingTimeout.isFinite)
+        #expect(FocusedWindow.defaultMessagingTimeout > 0)
         for badTimeout in [Float(0), -1, .nan, .infinity, -.infinity] {
             #expect(FocusedWindow.accessibilityFrame(of: current, messagingTimeout: badTimeout) == nil)
+            #expect(FocusedWindow.title(of: current, messagingTimeout: badTimeout) == nil)
         }
         // Valid calls on the current process must never crash regardless of AX state.
         _ = FocusedWindow.title(of: current)

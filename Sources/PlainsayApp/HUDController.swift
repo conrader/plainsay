@@ -77,15 +77,32 @@ final class HUDController {
         return panel
     }
 
-    private func show() {
+    nonisolated static func shouldReusePanelScreen(
+        hasExistingPanel: Bool,
+        isOnActiveSpace: Bool,
+        hasPanelScreen: Bool,
+        forceScreenRecheck: Bool
+    ) -> Bool {
+        hasExistingPanel && isOnActiveSpace && hasPanelScreen && !forceScreenRecheck
+    }
+
+    private func show(recheckScreen: Bool = false) {
         // AppKit can leave an ordered panel on the Space it was shown on.
         if let panel, !panel.isOnActiveSpace { hide() }
+        let existingScreen = self.panel?.screen
+        let reuseScreen = Self.shouldReusePanelScreen(
+            hasExistingPanel: self.panel != nil,
+            isOnActiveSpace: self.panel?.isOnActiveSpace ?? false,
+            hasPanelScreen: existingScreen != nil,
+            forceScreenRecheck: recheckScreen
+        )
         let panel = self.panel ?? Self.makePanel(
             contentView: NSHostingView(rootView: HUDHost(coordinator: coordinator))
         )
         self.panel = panel
 
-        position(panel, on: workingScreen())
+        let screen = reuseScreen ? existingScreen : workingScreen()
+        position(panel, on: screen)
         // Order the HUD while the dictation target keeps keyboard focus.
         panel.orderFrontRegardless()
     }
@@ -98,10 +115,8 @@ final class HUDController {
 
     private func activeSpaceChanged() {
         guard panel != nil else { return }
-        show()
+        show(recheckScreen: true)
     }
-
-    private static let accessibilityTimeout: Float = 0.25
 
     private func workingScreen() -> NSScreen? {
         let screens = NSScreen.screens
@@ -109,7 +124,7 @@ final class HUDController {
         // Runs on the main thread; bound each AX request so a hung frontmost app
         // falls back to the pointer's display instead of stalling the HUD.
         let focusedFrame = NSWorkspace.shared.frontmostApplication.flatMap {
-            FocusedWindow.accessibilityFrame(of: $0, messagingTimeout: Self.accessibilityTimeout)
+            FocusedWindow.accessibilityFrame(of: $0, messagingTimeout: FocusedWindow.defaultMessagingTimeout)
         }
         let index = Self.screenIndex(
             screenFrames: screens.map(\.frame),
