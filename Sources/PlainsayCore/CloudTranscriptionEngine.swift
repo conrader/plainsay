@@ -22,7 +22,7 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
 
     private let baseURL: String
     private let sessionToken: String
-    private let language: String?
+    nonisolated let configuredLanguage: String?
     private let session: URLSession
     private let timeout: TimeInterval
 
@@ -38,7 +38,7 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
         self.baseURL = trimmedBase
         self.sessionToken = sessionToken.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLanguage = language?.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.language = trimmedLanguage?.isEmpty == true ? nil : trimmedLanguage
+        self.configuredLanguage = trimmedLanguage?.isEmpty == true ? nil : trimmedLanguage
         self.timeout = timeout
         self.session = session
     }
@@ -89,7 +89,7 @@ public actor CloudTranscriptionEngine: TranscriptionEngine {
         // header itself from application logs.
         let metadata = UploadMetadata(
             durationSeconds: durationSeconds,
-            language: language?.isEmpty == false ? language : nil,
+            language: configuredLanguage?.isEmpty == false ? configuredLanguage : nil,
             prompt: prompt?.isEmpty == false ? prompt : nil
         )
         let metadataData = try JSONEncoder().encode(metadata)

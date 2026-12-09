@@ -21,8 +21,10 @@ extension MenuContent {
         var seen = Set<String>()
         var codes: [String] = []
         for raw in spokenLanguages {
-            let code = SupportedLanguage.primaryCode(raw)
-            if seen.insert(code).inserted {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let code = SupportedLanguage.primaryCode(trimmed)
+            if !code.isEmpty, seen.insert(code).inserted {
                 codes.append(code)
             }
         }
@@ -36,6 +38,11 @@ extension MenuContent {
             }
         }
         return codes
+    }
+
+    nonisolated static func isTranslationOff(activeTarget: String?) -> Bool {
+        guard let activeTarget else { return true }
+        return activeTarget.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var isEntitled: Bool { coordinator.cloud.account?.isActive == true }
@@ -63,8 +70,17 @@ extension MenuContent {
                     }
                 }
                 Divider()
-                Button(Localization.appString("menu.translate.off", fallback: "Don't translate")) {
+                Button {
                     settings.translationTargetLanguage = nil
+                } label: {
+                    if Self.isTranslationOff(activeTarget: settings.translationTargetLanguage) {
+                        Label(
+                            Localization.appString("menu.translate.off", fallback: "Don't translate"),
+                            systemImage: "checkmark"
+                        )
+                    } else {
+                        Text(Localization.appString("menu.translate.off", fallback: "Don't translate"))
+                    }
                 }
 
                 Divider()

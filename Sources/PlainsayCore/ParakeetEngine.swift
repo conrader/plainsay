@@ -11,7 +11,7 @@ public actor ParakeetEngine: TranscriptionEngine {
     public typealias LoadState = SpeechModelLoadState
 
     private var manager: AsrManager?
-    private let language: String?
+    nonisolated let configuredLanguage: String?
     private let modelCache: URL?
     /// Every language the speaker listed, not just the primary. The hint
     /// below can only carry one, but judging whether a transcript came out
@@ -34,7 +34,7 @@ public actor ParakeetEngine: TranscriptionEngine {
         modelCache: URL? = nil,
         onStateChange: @escaping @Sendable (LoadState) -> Void = { _ in }
     ) {
-        self.language = language
+        self.configuredLanguage = language
         self.modelCache = modelCache
         let languages = spokenLanguages.isEmpty ? [language].compactMap { $0 } : spokenLanguages
         self.spokenLanguages = languages
@@ -230,7 +230,7 @@ public actor ParakeetEngine: TranscriptionEngine {
             let result = try await manager.transcribe(
                 input,
                 decoderState: &decoderState,
-                language: Self.languageHint(from: language)
+                language: Self.languageHint(from: configuredLanguage)
             )
 
             // Parakeet has no prompt input. The same vocabulary still reaches
