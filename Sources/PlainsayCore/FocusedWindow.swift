@@ -8,6 +8,10 @@ import ApplicationServices
 /// the title has to carry that argument. Native mail clients are matched on
 /// bundle id alone and never reach this.
 public enum FocusedWindow {
+    /// Bounds synchronous Accessibility IPC on the main thread so a hung
+    /// target app yields quickly instead of stalling for the system default.
+    public static let defaultMessagingTimeout: Float = 0.25
+
     /// The focused window title of `application`, or nil when it cannot be read.
     ///
     /// Nil is an ordinary outcome, not an error: Accessibility may not be
@@ -15,8 +19,11 @@ public enum FocusedWindow {
     /// not publish a title. Callers treat nil as "no evidence" rather than as
     /// "not mail", because guessing in either direction from a failed read is
     /// worse than declining to guess.
-    public static func title(of application: NSRunningApplication) -> String? {
-        guard let window = element(of: application) else { return nil }
+    public static func title(
+        of application: NSRunningApplication,
+        messagingTimeout: Float? = defaultMessagingTimeout
+    ) -> String? {
+        guard let window = focusedWindow(of: application, messagingTimeout: messagingTimeout) else { return nil }
 
         var titleRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(
@@ -32,9 +39,9 @@ public enum FocusedWindow {
     /// hung target app yields nil quickly instead of blocking the caller for
     /// the system default (several seconds).
     public static func accessibilityFrame(
-        of application: NSRunningApplication, messagingTimeout: Float? = nil
+        of application: NSRunningApplication, messagingTimeout: Float? = defaultMessagingTimeout
     ) -> CGRect? {
-        guard let window = element(of: application, messagingTimeout: messagingTimeout),
+        guard let window = focusedWindow(of: application, messagingTimeout: messagingTimeout),
               let position = value(kAXPositionAttribute, of: window),
               let size = value(kAXSizeAttribute, of: window)
         else { return nil }
@@ -50,8 +57,8 @@ public enum FocusedWindow {
         return CGRect(origin: origin, size: dimensions)
     }
 
-    private static func element(
-        of application: NSRunningApplication, messagingTimeout: Float? = nil
+    static func focusedWindow(
+        of application: NSRunningApplication, messagingTimeout: Float? = defaultMessagingTimeout
     ) -> AXUIElement? {
         // Asking an app that has not granted us Accessibility returns an error
         // rather than prompting, which is what we want here — a dictation is in

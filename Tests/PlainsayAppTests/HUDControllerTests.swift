@@ -187,6 +187,39 @@ struct HUDControllerTests {
         #expect(controller.previewObservationTask == nil)
         await finalPreviewTask.value
     }
+
+    @Test func reusesPanelScreenOnlyWhenAlreadyShownOnActiveSpace() {
+        #expect(HUDController.shouldReusePanelScreen(
+            hasExistingPanel: true,
+            isOnActiveSpace: true,
+            hasPanelScreen: true,
+            forceScreenRecheck: false
+        ))
+        #expect(!HUDController.shouldReusePanelScreen(
+            hasExistingPanel: false,
+            isOnActiveSpace: true,
+            hasPanelScreen: true,
+            forceScreenRecheck: false
+        ))
+        #expect(!HUDController.shouldReusePanelScreen(
+            hasExistingPanel: true,
+            isOnActiveSpace: false,
+            hasPanelScreen: true,
+            forceScreenRecheck: false
+        ))
+        #expect(!HUDController.shouldReusePanelScreen(
+            hasExistingPanel: true,
+            isOnActiveSpace: true,
+            hasPanelScreen: false,
+            forceScreenRecheck: false
+        ))
+        #expect(!HUDController.shouldReusePanelScreen(
+            hasExistingPanel: true,
+            isOnActiveSpace: true,
+            hasPanelScreen: true,
+            forceScreenRecheck: true
+        ))
+    }
 }
 
 @MainActor
