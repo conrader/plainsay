@@ -112,4 +112,74 @@ struct LocalizationCatalogTests {
             }
         }
     }
+
+    private func coreStrings() throws -> [String: Any] {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/PlainsayCore/Resources/CoreLocalizable.xcstrings")
+        let root = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return try #require(root["strings"] as? [String: Any])
+    }
+
+    private func referencedKeys(in relativeDirectory: String, pattern: String) throws -> Set<String> {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(relativeDirectory)
+        let regex = try NSRegularExpression(pattern: pattern)
+        var keys = Set<String>()
+        guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else {
+            return keys
+        }
+        for case let fileURL as URL in enumerator where fileURL.pathExtension == "swift" {
+            let source = try String(contentsOf: fileURL, encoding: .utf8)
+            for match in regex.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+                if let range = Range(match.range(at: 1), in: source) {
+                    keys.insert(String(source[range]))
+                }
+            }
+        }
+        return keys
+    }
+
+    @Test("Every App and Core catalog key ships all 13 locales with matching placeholders")
+    func fullThirteenLocaleCoverage() throws {
+        for (name, catalog) in [("App", try strings()), ("Core", try coreStrings())] {
+            for key in catalog.keys.sorted() {
+                let english = try #require(forms(catalog, key, "en").values.first, "\(name) \(key) en")
+                let expectedPlaceholders = placeholders(english).sorted()
+                for language in Self.locales {
+                    let values = forms(catalog, key, language)
+                    #expect(!values.isEmpty, "\(name) \(key) \(language)")
+                    for (form, value) in values {
+                        #expect(!value.isEmpty, "\(name) \(key) \(language) \(form)")
+                        #expect(
+                            placeholders(value).sorted() == expectedPlaceholders,
+                            "\(name) \(key) \(language) \(form): \(value)"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test("Every Localization.appString/appFormat/appPlural and coreString/coreFormat key exists in its catalog")
+    func referencedSourceKeysExistInCatalogs() throws {
+        let appCatalog = try strings()
+        let appReferenced = try referencedKeys(
+            in: "Sources",
+            pattern: #"Localization\.(?:appString|appFormat|appPlural)\(\s*"([^"]+)""#
+        )
+        for key in appReferenced.sorted() {
+            #expect(appCatalog[key] != nil, "Missing App catalog key: \(key)")
+        }
+
+        let coreCatalog = try coreStrings()
+        let coreReferenced = try referencedKeys(
+            in: "Sources",
+            pattern: #"Localization\.(?:coreString|coreFormat)\(\s*"([^"]+)""#
+        )
+        for key in coreReferenced.sorted() {
+            #expect(coreCatalog[key] != nil, "Missing Core catalog key: \(key)")
+        }
+    }
 }

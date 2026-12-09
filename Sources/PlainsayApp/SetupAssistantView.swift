@@ -1383,8 +1383,8 @@ private struct PermissionsSetupStep: View {
             .font(.callout)
             .foregroundStyle(.secondary)
         }
-        .task {
-            while !Task.isCancelled {
+        .task(id: permissionStatus.allGranted) {
+            while !Task.isCancelled && !permissionStatus.allGranted {
                 permissionStatus.refresh()
                 try? await Task.sleep(for: .seconds(1))
             }
@@ -1528,7 +1528,7 @@ private struct ReadySetupStep: View {
                 }
             }
         }
-        .task {
+        .task(id: permissionStatus.allGranted) {
             while !Task.isCancelled && !permissionStatus.allGranted {
                 permissionStatus.refresh()
                 try? await Task.sleep(for: .seconds(1))
