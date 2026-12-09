@@ -2873,10 +2873,52 @@
     },
     "coordinator.private.blocksEditing": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviere das private Diktieren, um Voice Edit oder Korrekturen zu verwenden."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Turn off private dictation to use Voice Edit or corrections."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva el dictado privado para usar Voice Edit o correcciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez la dictée privée pour utiliser Voice Edit ou les corrections."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva la dettatura privata per usare Voice Edit o le correzioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice Edit や修正を使うにはプライベート音声入力をオフにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice Edit 또는 교정을 사용하려면 비공개 받아쓰기를 끄세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schakel privé dicteren uit om Voice Edit of correcties te gebruiken."
           }
         },
         "pl": {
@@ -2884,15 +2926,81 @@
             "state": "translated",
             "value": "Wyłącz dyktowanie prywatne, aby użyć Voice Edit lub poprawek."
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativa o ditado privado para usar o Voice Edit ou correções."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключите приватную диктовку, чтобы использовать Voice Edit или исправления."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимкніть приватне диктування, щоб використовувати Voice Edit або виправлення."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先关闭私密听写，再使用 Voice Edit 或更正功能。"
+          }
         }
       }
     },
     "coordinator.private.onClipboard": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das private Diktat befindet sich in der Zwischenablage. Es wird nicht im Verlauf gespeichert."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Private dictation is on the clipboard. It is not in History."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dictado privado está en el portapapeles. No aparece en el Historial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dictée privée est dans le presse-papiers. Elle n’est pas dans l’Historique."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dettatura privata è negli appunti. Non è salvata nella Cronologia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライベート音声入力の結果はクリップボードにあります。履歴には保存されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 받아쓰기 결과가 클립보드에 있습니다. 기록에는 저장되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het privédictaat staat op het klembord. Het wordt niet opgeslagen in Geschiedenis."
           }
         },
         "pl": {
@@ -2900,15 +3008,81 @@
             "state": "translated",
             "value": "Dyktowanie prywatne jest w schowku. Nie ma go w Historii."
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ditado privado está na área de transferência. Não fica no Histórico."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватная диктовка скопирована в буфер обмена. В Истории её нет."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватне диктування скопійовано в буфер обміну. В Історії його немає."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私密听写内容已复制到剪贴板，不会保存在历史记录中。"
+          }
         }
       }
     },
     "coordinator.private.refused": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privates Diktieren benötigt das lokale Modell. Es wurde nichts aufgenommen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Private dictation needs the on-device model. Nothing was recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dictado privado necesita el modelo local. No se grabó nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dictée privée nécessite le modèle sur cet ordinateur. Rien n’a été enregistré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dettatura privata richiede il modello sul dispositivo. Non è stato registrato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライベート音声入力にはオンデバイスモデルが必要です。録音は行われませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 받아쓰기에는 온디바이스 모델이 필요합니다. 아무것도 녹음되지 않았습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privé dicteren vereist het lokale model. Er is niets opgenomen."
           }
         },
         "pl": {
@@ -2916,21 +3090,111 @@
             "state": "translated",
             "value": "Dyktowanie prywatne wymaga modelu na tym Macu. Nic nie zostało nagrane."
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ditado privado precisa do modelo no dispositivo. Nada foi gravado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для приватной диктовки нужна локальная модель. Запись не выполнялась."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для приватного диктування потрібна локальна модель. Нічого не записано."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私密听写需要本地模型。未进行录音。"
+          }
         }
       }
     },
     "coordinator.private.stillArmed": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiterhin aktiv: Das nächste Diktat ist privat."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Still armed: the next dictation will be private."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue activado: el próximo dictado será privado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours activé : la prochaine dictée sera privée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora attivo: la prossima dettatura sarà privata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引き続き有効：次の音声入力はプライベートになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속 활성화됨: 다음 받아쓰기가 비공개로 진행됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog steeds ingeschakeld: het volgende dictaat is privé."
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Następne dyktowanie nadal będzie prywatne."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda ativo: o próximo ditado será privado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё ещё включено: следующая диктовка будет приватной."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Досі ввімкнено: наступне диктування буде приватним."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍处于开启状态：下一次听写将为私密模式。"
           }
         }
       }
@@ -5397,13 +5661,79 @@
     },
     "hud.profile.cloud": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloud"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
         "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloud"
@@ -5413,10 +5743,52 @@
     },
     "hud.profile.localOnly": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur lokal"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Local only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo local"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local uniquement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo locale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルのみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 전용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen lokaal"
           }
         },
         "pl": {
@@ -5424,15 +5796,81 @@
             "state": "translated",
             "value": "Tylko lokalnie"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas local"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только локально"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише локально"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅本地"
+          }
         }
       }
     },
     "hud.profile.noTranslation": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keine Übersetzung"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "no translation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin traducción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sans traduction"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nessuna traduzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳なし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번역 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geen vertaling"
           }
         },
         "pl": {
@@ -5440,15 +5878,81 @@
             "state": "translated",
             "value": "bez tłumaczenia"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sem tradução"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "без перевода"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "без перекладу"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不翻译"
+          }
         }
       }
     },
     "hud.profile.polishing": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeitung: %@"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Polishing: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edición: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Édition : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editing: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerken: %@"
           }
         },
         "pl": {
@@ -5456,15 +5960,81 @@
             "state": "translated",
             "value": "Korekta tekstu: %@"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edição: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редактирование: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редагування: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑：%@"
+          }
         }
       }
     },
     "hud.profile.remoteSpeech": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Externe Spracherkennung"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Remote speech"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz remota"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix distante"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce remota"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート音声認識"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 음성 인식"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Externe spraakherkenning"
           }
         },
         "pl": {
@@ -5472,15 +6042,81 @@
             "state": "translated",
             "value": "Mowa zdalna"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz remota"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалённое распознавание"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віддалене розпізнавання"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程语音识别"
+          }
         }
       }
     },
     "menu.private.modelNotReady": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfügbar, sobald das lokale Modell bereit ist"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Available when the on-device model is ready"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible cuando el modelo local esté listo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible lorsque le modèle local sera prêt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponibile quando il modello sul dispositivo sarà pronto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンデバイスモデルの準備が完了すると利用できます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온디바이스 모델이 준비되면 사용할 수 있습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschikbaar zodra het lokale model gereed is"
           }
         },
         "pl": {
@@ -5488,21 +6124,111 @@
             "state": "translated",
             "value": "Dostępne, gdy model na tym Macu będzie gotowy"
           }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponível quando o modelo local estiver pronto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступно, когда локальная модель будет готова"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступно, коли локальна модель буде готова"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地模型准备就绪后可用"
+          }
         }
       }
     },
     "menu.private.needsOnDevice": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benötigt lokale Spracherkennung (Einstellungen › Sprache)"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Needs on-device speech (Settings › Speech)"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere voz en el dispositivo (Ajustes › Voz)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite la reconnaissance vocale locale (Réglages › Voix)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richiede riconoscimento vocale sul dispositivo (Impostazioni › Voce)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンデバイス音声認識が必要です（設定 › 音声）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온디바이스 음성 인식이 필요합니다 (설정 › 음성)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vereist lokale spraakherkenning (Instellingen › Spraak)"
+          }
+        },
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Wymaga rozpoznawania mowy na tym Macu (Ustawienia › Mowa)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requer voz no dispositivo (Definições › Voz)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требуется локальное распознавание речи (Настройки › Речь)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібне локальне розпізнавання мовлення (Налаштування › Мовлення)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要本地语音识别（设置 › 听写）"
           }
         }
       }
@@ -7225,6 +7951,498 @@
           "stringUnit": {
             "state": "translated",
             "value": "这段录音太短，无法据此识别声音。"
+          }
+        }
+      }
+    },
+    "cleanup.truncated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Bearbeitungsanbieter hat sein Ausgabelimit erreicht und nur einen Teil des Textes zurückgegeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleanup provider hit its output limit and returned partial text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proveedor de edición alcanzó su límite de salida y devolvió un texto parcial"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fournisseur d’édition a atteint sa limite de sortie et a renvoyé un texte partiel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il provider di editing ha raggiunto il limite di output e ha restituito un testo parziale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集プロバイダが出力上限に達したため、一部のテキストのみが返されました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집 제공업체가 출력 한도에 도달하여 일부 텍스트만 반환했습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bewerkingsprovider heeft de uitvoerlimiet bereikt en slechts een deel van de tekst teruggegeven"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostawca korekty tekstu osiągnął limit odpowiedzi i zwrócił niepełny tekst"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O fornecedor de edição atingiu o limite de saída e devolveu texto parcial"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Провайдер редактирования достиг лимита вывода и вернул неполный текст"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Провайдер редагування досяг ліміту виводу й повернув неповний текст"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑服务商达到输出上限，仅返回了部分文本"
+          }
+        }
+      }
+    },
+    "cleanupProvider.displayName.plainsay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        }
+      }
+    },
+    "coordinator.noAudioCaptured": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Mikrofon wurde kein Audio aufgenommen. Überprüfe dein Eingabegerät und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No audio was captured from the microphone. Check your input device and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se capturó audio del micrófono. Comprueba tu dispositivo de entrada e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun son n’a été capté depuis le microphone. Vérifiez votre périphérique d’entrée et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato acquisito alcun audio dal microfono. Controlla il dispositivo di ingresso e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクから音声が取り込まれませんでした。入力デバイスを確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크에서 오디오가 녹음되지 않았습니다. 입력 장치를 확인하고 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen audio opgenomen via de microfoon. Controleer je invoerapparaat en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie przechwycono żadnego dźwięku z mikrofonu. Sprawdź urządzenie wejściowe i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi captado áudio do microfone. Verifica o dispositivo de entrada e tenta novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук с микрофона не был записан. Проверьте устройство ввода и попробуйте снова."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук із мікрофона не записався. Перевірте пристрій вводу й спробуйте ще раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未从麦克风捕获到音频。请检查输入设备后重试。"
+          }
+        }
+      }
+    },
+    "model.integrityFailed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das heruntergeladene Sprachmodell stimmt nicht mit den Erwartungen dieser Plainsay-Version überein und wurde verworfen, statt ausgeführt zu werden: %@%@. Plainsay lädt es beim nächsten Mal erneut herunter. Falls dies wiederholt auftritt, prüfe deine Netzwerkverbindung — %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded speech model does not match what this version of Plainsay expects, so it was discarded rather than run: %@%@. Plainsay will download it again next time. If this keeps happening, check your network — %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo de voz descargado no coincide con lo que espera esta versión de Plainsay, por lo que se descartó en lugar de ejecutarse: %@%@. Plainsay lo volverá a descargar la próxima vez. Si sigue ocurriendo, comprueba tu red — %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle vocal téléchargé ne correspond pas à ce qu’attend cette version de Plainsay et a été écarté au lieu d’être exécuté : %@%@. Plainsay le téléchargera à nouveau la prochaine fois. Si cela se reproduit, vérifiez votre réseau — %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello vocale scaricato non corrisponde a quanto previsto da questa versione di Plainsay ed è stato scartato anziché eseguito: %@%@. Plainsay lo scaricherà di nuovo la prossima volta. Se il problema persiste, controlla la rete — %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードした音声モデルがこのバージョンの Plainsay が期待するものと一致しないため、実行せずに破棄しました: %@%@。次回、Plainsay が再ダウンロードします。繰り返し発生する場合はネットワークを確認してください — %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드한 음성 모델이 이 버전의 Plainsay에서 예상하는 모델과 일치하지 않아 실행하지 않고 삭제했습니다: %@%@. 다음에 Plainsay가 다시 다운로드합니다. 계속 발생하면 네트워크를 확인하세요 — %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het gedownloade spraakmodel komt niet overeen met wat deze versie van Plainsay verwacht en is daarom verwijderd in plaats van uitgevoerd: %@%@. Plainsay downloadt het de volgende keer opnieuw. Als dit blijft gebeuren, controleer dan je netwerk — %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobrany model mowy nie zgadza się z tym, czego oczekuje ta wersja Plainsay, więc został odrzucony zamiast uruchomiony: %@%@. Plainsay pobierze go ponownie następnym razem. Jeśli problem się powtarza, sprawdź sieć — %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo de voz transferido não corresponde ao esperado por esta versão do Plainsay e foi descartado em vez de executado: %@%@. O Plainsay voltará a transferi-lo da próxima vez. Se isto continuar a acontecer, verifica a tua rede — %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загруженная модель речи не соответствует ожиданиям этой версии Plainsay и была удалена вместо запуска: %@%@. В следующий раз Plainsay загрузит её заново. Если это повторится, проверьте сеть — %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажена модель мовлення не відповідає очікуванням цієї версії Plainsay, тому її видалено замість запуску: %@%@. Наступного разу Plainsay завантажить її знову. Якщо проблема повторюється, перевірте мережу — %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的语音模型与此版本 Plainsay 预期的不一致，已丢弃而未运行：%@%@。Plainsay 下次会重新下载。如果反复出现，请检查网络 — %@"
+          }
+        }
+      }
+    },
+    "model.preparationTime.parakeetTDT06BV3": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unter einer Minute auf Apple Silicon"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "under a minute on Apple Silicon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menos de un minuto en Apple Silicon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moins d’une minute sur puce Apple"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meno di un minuto su Apple Silicon"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple シリコンでは 1 分未満"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Silicon에서 1분 미만"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "minder dan een minuut op Apple Silicon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "poniżej minuty na Apple Silicon"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menos de um minuto em Apple Silicon"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "меньше минуты на Apple Silicon"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "менше хвилини на Apple Silicon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Apple 芯片上不到一分钟"
+          }
+        }
+      }
+    },
+    "permission.afterGranting.relaunch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS beendet Plainsay, wenn du diesen Schalter umlegst. Es öffnet sich wieder genau dort, wo du aufgehört hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS quits Plainsay when you flip this switch. It reopens where you left off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS cierra Plainsay al activar este interruptor. Se volverá a abrir donde lo dejaste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS quitte Plainsay lorsque vous activez cette option. L’app se rouvre là où vous vous êtes arrêté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS chiude Plainsay quando attivi questa opzione. Si riaprirà esattamente da dove avevi interrotto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスイッチを切り替えると macOS が Plainsay を終了します。中断したところから再開されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 스위치를 켜면 macOS가 Plainsay를 종료합니다. 중단한 위치에서 다시 열립니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS sluit Plainsay wanneer je deze schakelaar omzet. De app opent opnieuw waar je gebleven was."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zamyka Plainsay po włączeniu tego przełącznika. Aplikacja otworzy się z powrotem w tym samym miejscu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS fecha o Plainsay quando ativas esta opção. Volta a abrir onde ficaste."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS закроет Plainsay при включении этого переключателя. Приложение снова откроется на том же шаге."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS закриє Plainsay після ввімкнення цього перемикача. Програма знову відкриється на тому самому кроці."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启此开关时，macOS 会退出 Plainsay。重新打开后会回到刚才的步骤。"
           }
         }
       }

@@ -1384,7 +1384,7 @@ private struct PermissionsSetupStep: View {
             .foregroundStyle(.secondary)
         }
         .task {
-            while !Task.isCancelled {
+            while !Task.isCancelled && !permissionStatus.allGranted {
                 permissionStatus.refresh()
                 try? await Task.sleep(for: .seconds(1))
             }
