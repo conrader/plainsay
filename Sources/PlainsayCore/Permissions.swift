@@ -212,7 +212,7 @@ public enum Permission: String, CaseIterable, Sendable, Identifiable {
     }
 
     @MainActor
-    private func withPromptActivation<T>(_ body: () async -> T) async -> T {
+    private func withPromptActivation<T: Sendable>(_ body: () async -> T) async -> T {
         Self.promptActivation.enter(
             readPolicy: { NSApp?.activationPolicy() },
             setPolicy: { _ = NSApp?.setActivationPolicy($0) },
