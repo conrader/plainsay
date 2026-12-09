@@ -85,9 +85,10 @@ struct APIKeyField: View {
 /// Lets someone name the languages they actually speak, so a speech model
 /// auto-detecting across ~99 languages never lands on one they never use.
 ///
-/// The first language added is the one engines force when they need a
-/// single choice — remote/cloud ASR, or an on-device retry after a
-/// mismatched auto-detection — so order matters and is shown.
+/// The first language added is the fallback for on-device Whisper retries
+/// after a mismatched auto-detection (while single-hint engines — remote/cloud
+/// ASR and Parakeet — receive a language hint only when a single distinct
+/// language is listed), so order still matters and is shown.
 struct SpokenLanguagesField: View {
     @Binding var languages: [String]
 
