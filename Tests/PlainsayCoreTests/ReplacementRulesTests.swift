@@ -84,8 +84,8 @@ struct ReplacementRuleMatcherTests {
     @Test("Whole-word boundaries include combining marks that survive NFC")
     func combiningMarkBoundaries() {
         let set = rules([("daq", "data")])
-        let result = set.apply(to: "daq\u{0308} q\u{0308}daq daq")
-        #expect(result.text == "daq\u{0308} q\u{0308}daq data")
+        let result = set.apply(to: "daq\u{0308} q\u{0308}daq q\u{0308}.daq daq")
+        #expect(result.text == "daq\u{0308} q\u{0308}daq q\u{0308}.daq data")
         #expect(result.count == 1)
     }
 
