@@ -23,6 +23,22 @@ struct DictationCorrectionCommandTests {
         #expect(try smart.localReplacement(in: "cześć", undoText: nil) == "Cześć!")
     }
 
+    @Test("Separators inside a quoted source phrase stay part of the phrase")
+    func quotedSourceSeparators() throws {
+        #expect(try DictationCorrectionCommand.parse(#"Change "get to work" to "stay home"."#) == .replace("get to work", "stay home"))
+        #expect(try DictationCorrectionCommand.parse("Zamień “idę na zakupy” na “zostaję w domu”.") == .replace("idę na zakupy", "zostaję w domu"))
+    }
+
+    @Test("An adjacent combining mark prevents a partial word correction")
+    func combiningMarkBoundary() throws {
+        let command = DictationCorrectionCommand.replace("daq", "data")
+        let marked = "daq\u{0308}"
+        #expect(try command.localReplacement(in: "\(marked) or daq", undoText: nil) == "\(marked) or data")
+        #expect(throws: DictationCorrectionError.noMatch) {
+            try command.localReplacement(in: "e\u{0301}daq", undoText: nil)
+        }
+    }
+
     @Test("Repeated or missing words are never guessed")
     func ambiguity() throws {
         let command = try DictationCorrectionCommand.parse("change Tuesday to Thursday")
@@ -80,13 +96,13 @@ struct DictationCorrectionCommandTests {
     func boundedPatternBehavior() throws {
         for numeric in ["10", "$125", "3.14", "10:30", "50%", "2026-12-07", "1/2"] {
             let pattern = DictationCorrectionCommand.boundedPattern(for: numeric)
-            #expect(pattern.hasPrefix(#"(?<![\p{N}][.,:/-])(?<![\p{L}\p{N}_])"#))
-            #expect(pattern.hasSuffix(#"(?![\p{L}\p{N}_])(?![.,:/-][\p{N}])"#))
+            #expect(pattern.hasPrefix(#"(?<![\p{N}][.,:/-])(?<![\p{L}\p{M}\p{N}_])"#))
+            #expect(pattern.hasSuffix(#"(?![\p{L}\p{M}\p{N}_])(?![.,:/-][\p{N}])"#))
         }
 
         for nonNumeric in ["Tuesday", "plain say", "v2", "10px"] {
             let pattern = DictationCorrectionCommand.boundedPattern(for: nonNumeric)
-            #expect(pattern.hasPrefix(#"(?<![\p{L}\p{N}_])"#))
+            #expect(pattern.hasPrefix(#"(?<![\p{L}\p{M}\p{N}_])"#))
             #expect(!pattern.contains(#"(?<![\p{N}][.,:/-])"#))
             #expect(!pattern.contains(#"(?![.,:/-][\p{N}])"#))
         }
@@ -111,6 +127,22 @@ struct DictationCorrectionCommandTests {
         #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: 0, length: -1), with: "x") == nil)
         #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: Int.max, length: 1), with: "x") == nil)
         #expect(DictationInsertionAnchor.replacing("abc", range: NSRange(location: 3, length: 0), with: "def") == "abcdef")
+    }
+
+    @Test("Insertion confirmation requires the exact UTF-16 document")
+    @MainActor func insertionConfirmationRejectsDifferentUTF16() async {
+        let expected = "caf\u{00E9} new"
+        let actual = "cafe\u{0301} new"
+        #expect(actual == expected)
+        let matched = await DictationInsertionAnchor.awaitInsertionMatch(
+            expected: expected,
+            maxAttempts: 1,
+            retryDelay: .zero,
+            focusMatches: { true },
+            readValue: { actual },
+            sleep: { _ in }
+        )
+        #expect(!matched)
     }
 
     @Test("Insertion confirmation succeeds immediately or after a brief paste settle, and stops if focus moves")

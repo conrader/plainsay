@@ -39,7 +39,7 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
     public func confirmInsertion(_ text: String) -> Bool {
         guard !confirmed, usable, focusMatches(),
               let expected = Self.replacing(document, range: range, with: text),
-              Self.value(element, kAXValueAttribute) as? String == expected else { usable = false; return false }
+              Self.sameDocument(Self.value(element, kAXValueAttribute) as? String, expected: expected) else { usable = false; return false }
         document = expected
         range.length = text.utf16.count
         confirmed = true
@@ -94,7 +94,7 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
         let attempts = max(1, maxAttempts)
         for attempt in 0..<attempts {
             guard focusMatches() else { return false }
-            if readValue() == expected { return true }
+            if sameDocument(readValue(), expected: expected) { return true }
             if attempt + 1 < attempts {
                 await sleep(retryDelay)
             }
@@ -111,7 +111,7 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
             try await Task.sleep(for: .milliseconds(200))
         }
         try Task.checkCancellation()
-        guard focusMatches(), Self.value(element, kAXValueAttribute) as? String == document,
+        guard focusMatches(), Self.sameDocument(Self.value(element, kAXValueAttribute) as? String, expected: document),
               let expected = Self.replacing(document, range: range, with: text) else {
             usable = false
             throw DictationCorrectionError.stale
@@ -126,16 +126,23 @@ public final class DictationInsertionAnchor: DictationReplacementTarget {
         usable = false
         guard AXUIElementSetAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, axRange) == .success,
               Self.selectedRange(element) == range,
-              Self.value(element, kAXValueAttribute) as? String == document,
+              Self.sameDocument(Self.value(element, kAXValueAttribute) as? String, expected: document),
               AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString, text as CFString) == .success else {
             throw VoiceEditError.replacementUnsupported
         }
         try await Task.sleep(for: .milliseconds(100))
-        guard Self.value(element, kAXValueAttribute) as? String == expected else { throw DictationCorrectionError.unverified }
+        guard Self.sameDocument(Self.value(element, kAXValueAttribute) as? String, expected: expected) else { throw DictationCorrectionError.unverified }
         document = expected
         range.length = text.utf16.count
         updatedAt = Date()
         usable = true
+    }
+
+    /// AX ranges refer to UTF-16 offsets. Canonically equivalent strings can
+    /// assign those offsets to different text.
+    private static func sameDocument(_ actual: String?, expected: String) -> Bool {
+        guard let actual else { return false }
+        return actual.utf16.elementsEqual(expected.utf16)
     }
 
     static func replacing(_ document: String, range: NSRange, with text: String) -> String? {
