@@ -418,6 +418,8 @@ struct AudioMuteLanguageReliabilityTests {
     private final class FakeAudioState: @unchecked Sendable {
         private let lock = NSLock()
         var defaultDevice: AudioDeviceID? = 10
+        var present: Set<AudioDeviceID> = [10, 20]
+        var unreadableMute: Set<AudioDeviceID> = []
         var muted: [AudioDeviceID: Bool] = [10: false, 20: false]
         var settable: Set<AudioDeviceID> = [10, 20]
         var setCalls: [(Bool, AudioDeviceID)] = []
@@ -425,10 +427,16 @@ struct AudioMuteLanguageReliabilityTests {
         func makeBackend() -> SystemOutputMute.Backend {
             SystemOutputMute.Backend(
                 defaultOutputDevice: { self.lock.withLock { self.defaultDevice } },
-                isMuted: { id in self.lock.withLock { self.muted[id] } },
+                isDevicePresent: { id in self.lock.withLock { self.present.contains(id) } },
+                isMuted: { id in
+                    self.lock.withLock {
+                        guard self.present.contains(id), !self.unreadableMute.contains(id) else { return nil }
+                        return self.muted[id]
+                    }
+                },
                 setMuted: { value, id in
                     self.lock.withLock {
-                        guard self.settable.contains(id) else { return false }
+                        guard self.present.contains(id), self.settable.contains(id) else { return false }
                         self.muted[id] = value
                         self.setCalls.append((value, id))
                         return true
@@ -470,7 +478,7 @@ struct AudioMuteLanguageReliabilityTests {
         #expect(state3.muted[10] == false)
     }
 
-    @Test("SystemOutputMute retries a failed restore on the original device")
+    @Test("SystemOutputMute retries after transient write/read failures and clears confirmed removal")
     @MainActor
     func systemOutputMuteRetriesFailedRestore() {
         let state = FakeAudioState()
@@ -478,21 +486,25 @@ struct AudioMuteLanguageReliabilityTests {
         mute.mute()
         #expect(state.muted[10] == true)
 
+        // Transient write + read failure on a still-present device keeps tracking and retries later.
         state.defaultDevice = 20
         state.settable.remove(10)
+        state.unreadableMute.insert(10)
         mute.restore()
         #expect(state.muted[10] == true)
 
+        state.unreadableMute.remove(10)
         state.settable.insert(10)
         mute.restore()
         #expect(state.muted[10] == false)
         #expect(state.muted[20] == false)
         #expect(state.setCalls.map { $0.1 } == [10, 10])
 
-        // Disappearing device clears tracking so subsequent dictations can mute the new default output.
+        // Confirmed device removal clears tracking so subsequent dictations can mute the new default output.
         state.defaultDevice = 10
         mute.mute()
         #expect(state.muted[10] == true)
+        state.present.remove(10)
         state.muted.removeValue(forKey: 10)
         state.settable.remove(10)
         state.defaultDevice = 20
