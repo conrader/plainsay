@@ -18,11 +18,13 @@ public protocol SystemOutputMuting: AnyObject {
 public final class SystemOutputMute: SystemOutputMuting {
     struct Backend: Sendable {
         let defaultOutputDevice: @Sendable () -> AudioDeviceID?
+        let isDevicePresent: @Sendable (AudioDeviceID) -> Bool
         let isMuted: @Sendable (AudioDeviceID) -> Bool?
         let setMuted: @Sendable (Bool, AudioDeviceID) -> Bool
 
         static let coreAudio = Backend(
             defaultOutputDevice: { SystemOutputMute.defaultOutputDevice() },
+            isDevicePresent: { SystemOutputMute.isDevicePresent($0) },
             isMuted: { SystemOutputMute.isMuted($0) },
             setMuted: { SystemOutputMute.setMuted($0, $1) }
         )
@@ -64,8 +66,11 @@ public final class SystemOutputMute: SystemOutputMuting {
 
     public func restore() {
         guard let device = mutedDevice else { return }
-        mutedDevice = nil
-        if !backend.setMuted(false, device) {
+        if backend.setMuted(false, device) {
+            mutedDevice = nil
+        } else if backend.isMuted(device) == false || !backend.isDevicePresent(device) {
+            mutedDevice = nil
+        } else {
             Log.audio.error("could not unmute the output muted for dictation")
         }
     }
@@ -90,6 +95,23 @@ public final class SystemOutputMute: SystemOutputMuting {
             AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device
         )
         return status == noErr && device != kAudioObjectUnknown ? device : nil
+    }
+
+    private nonisolated static func isDevicePresent(_ device: AudioDeviceID) -> Bool {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyDeviceIsAlive,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        guard AudioObjectHasProperty(device, &address) else { return false }
+        var alive: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        let status = AudioObjectGetPropertyData(device, &address, 0, nil, &size, &alive)
+        if status == kAudioHardwareBadObjectError || status == kAudioHardwareBadDeviceError {
+            return false
+        }
+        guard status == noErr else { return true }
+        return alive != 0
     }
 
     private nonisolated static func isMuted(_ device: AudioDeviceID) -> Bool? {

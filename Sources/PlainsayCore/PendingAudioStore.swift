@@ -38,35 +38,37 @@ public struct PendingAudioStore: Sendable {
     public func save(_ samples: [Float]) -> URL? {
         guard !samples.isEmpty else { return nil }
         PrivateFiles.makePrivateDirectory(at: directory)
-        guard PrivateFiles.restrictToOwner(directory, isDirectory: true) else {
+        guard let dirFD = openStoreDirectory() else {
             Log.audio.error("could not stage audio: pending directory is not private")
             return nil
         }
+        defer { close(dirFD) }
 
         let id = UUID().uuidString
-        let stageURL = directory.appendingPathComponent(".\(id).tmp")
-        let url = directory.appendingPathComponent("\(id).f32")
+        let stageName = ".\(id).tmp"
+        let finalName = "\(id).f32"
+        let url = directory.appendingPathComponent(finalName)
         let data = samples.withUnsafeBufferPointer { Data(buffer: $0) }
 
         do {
-            try Self.writePrivateFile(data, to: stageURL)
-            if rename(stageURL.path, url.path) != 0 {
+            try Self.writePrivateFile(data, name: stageName, in: dirFD)
+            if renameat(dirFD, stageName, dirFD, finalName) != 0 {
                 let code = POSIXErrorCode(rawValue: errno) ?? .EIO
-                try? FileManager.default.removeItem(at: stageURL)
+                _ = unlinkat(dirFD, stageName, 0)
                 throw POSIXError(code)
             }
             PrivateFiles.protectWrittenFile(url)
             return url
         } catch {
-            try? FileManager.default.removeItem(at: stageURL)
+            _ = unlinkat(dirFD, stageName, 0)
             // Not fatal: the dictation still works, it just isn't recoverable.
             Log.audio.error("could not stage audio: \(error.localizedDescription, privacy: .public)")
             return nil
         }
     }
 
-    private static func writePrivateFile(_ data: Data, to url: URL) throws {
-        let fd = open(url.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
+    private static func writePrivateFile(_ data: Data, name: String, in dirFD: Int32) throws {
+        let fd = openat(dirFD, name, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else {
             throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
         }
@@ -93,35 +95,115 @@ public struct PendingAudioStore: Sendable {
         }
     }
 
+    private func openStoreDirectory() -> Int32? {
+        let fd = open(directory.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+
+        var info = stat()
+        guard fstat(fd, &info) == 0,
+              (Int(info.st_mode) & Int(S_IFMT)) == Int(S_IFDIR)
+        else {
+            close(fd)
+            return nil
+        }
+        if (info.st_mode & 0o777) != 0o700 {
+            _ = fchmod(fd, 0o700)
+        }
+        var after = stat()
+        guard fstat(fd, &after) == 0,
+              (Int(after.st_mode) & Int(S_IFMT)) == Int(S_IFDIR),
+              (Int(after.st_mode) & 0o077) == 0
+        else {
+            close(fd)
+            return nil
+        }
+        return fd
+    }
+
+    private func entryName(for url: URL, in dirFD: Int32) -> String? {
+        let name = url.lastPathComponent
+        guard url.isFileURL, !name.isEmpty, name != ".", name != "..", !name.contains("/") else {
+            return nil
+        }
+        var dirStat = stat()
+        var parentStat = stat()
+        guard fstat(dirFD, &dirStat) == 0,
+              stat(url.deletingLastPathComponent().path, &parentStat) == 0,
+              dirStat.st_dev == parentStat.st_dev,
+              dirStat.st_ino == parentStat.st_ino
+        else {
+            return nil
+        }
+        return name
+    }
+
+    private struct DirectoryEntry {
+        let name: String
+        let isRegularFile: Bool
+        let isDirectory: Bool
+        let modified: Date
+    }
+
+    private func listEntries(in dirFD: Int32) -> [DirectoryEntry] {
+        let dupFD = dup(dirFD)
+        guard dupFD >= 0 else { return [] }
+        guard let dir = fdopendir(dupFD) else {
+            close(dupFD)
+            return []
+        }
+        defer { closedir(dir) }
+
+        var entries: [DirectoryEntry] = []
+        while let entry = readdir(dir) {
+            let name = withUnsafePointer(to: &entry.pointee.d_name) { ptr in
+                ptr.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: entry.pointee.d_name)) {
+                    String(cString: $0)
+                }
+            }
+            if name == "." || name == ".." { continue }
+            var info = stat()
+            guard fstatat(dirFD, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else { continue }
+            let kind = Int(info.st_mode) & Int(S_IFMT)
+            #if canImport(Darwin)
+            let ts = info.st_mtimespec
+            #else
+            let ts = info.st_mtim
+            #endif
+            let modified = Date(timeIntervalSince1970: Double(ts.tv_sec) + Double(ts.tv_nsec) / 1_000_000_000)
+            entries.append(DirectoryEntry(
+                name: name,
+                isRegularFile: kind == Int(S_IFREG),
+                isDirectory: kind == Int(S_IFDIR),
+                modified: modified
+            ))
+        }
+        return entries
+    }
+
     /// Called once the audio has been through the pipeline.
     public func discard(_ url: URL?) {
-        guard let url else { return }
-        try? FileManager.default.removeItem(at: url)
+        guard let url, let dirFD = openStoreDirectory() else { return }
+        defer { close(dirFD) }
+        guard let name = entryName(for: url, in: dirFD) else { return }
+        _ = unlinkat(dirFD, name, 0)
     }
 
     /// Anything left here was interrupted before it could be transcribed.
     public func recoverable() -> [URL] {
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey, .isSymbolicLinkKey]
-        )) ?? []
+        guard let dirFD = openStoreDirectory() else { return [] }
+        defer { close(dirFD) }
 
-        return urls
-            .filter { url in
-                guard url.pathExtension == "f32",
-                      let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-                else { return false }
-                return values.isSymbolicLink != true && values.isRegularFile == true
-            }
-            .sorted { a, b in
-                let da = (try? a.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-                let db = (try? b.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-                return da < db
-            }
+        return listEntries(in: dirFD)
+            .filter { $0.isRegularFile && ($0.name as NSString).pathExtension == "f32" }
+            .sorted { $0.modified < $1.modified }
+            .map { directory.appendingPathComponent($0.name) }
     }
 
     public func load(_ url: URL) -> [Float]? {
-        let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+        guard let dirFD = openStoreDirectory() else { return nil }
+        defer { close(dirFD) }
+        guard let name = entryName(for: url, in: dirFD) else { return nil }
+        let fd = openat(dirFD, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
         guard fd >= 0 else { return nil }
 
         var info = stat()
@@ -158,6 +240,8 @@ public struct PendingAudioStore: Sendable {
     /// `maxCount`, so a machine where recovery cannot run does not keep raw
     /// voice audio indefinitely. Safe to call at every launch, before recovery.
     public func prune(maxAge: TimeInterval = PendingAudioStore.maxAge, maxCount: Int = PendingAudioStore.maxCount) {
+        guard let dirFD = openStoreDirectory() else { return }
+        defer { close(dirFD) }
         let effectiveMaxAge: TimeInterval = if maxAge.isNaN {
             PendingAudioStore.maxAge
         } else {
@@ -170,39 +254,29 @@ public struct PendingAudioStore: Sendable {
         // files) left behind by an interrupted write, using a 60s grace period
         // unless `effectiveMaxAge` is smaller.
         let tempGrace = min(effectiveMaxAge, 60)
-        let allEntries = (try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey, .isSymbolicLinkKey]
-        )) ?? []
-        for url in allEntries where Self.isStagingFilename(url.lastPathComponent) {
-            guard let values = try? url.resourceValues(
-                forKeys: [.contentModificationDateKey, .isRegularFileKey, .isSymbolicLinkKey]
-            ),
-                  values.isSymbolicLink != true,
-                  values.isRegularFile == true
-            else { continue }
-            let modified = values.contentModificationDate ?? .distantPast
-            if now.timeIntervalSince(modified) > tempGrace {
-                discard(url)
+        let allEntries = listEntries(in: dirFD)
+        for entry in allEntries where entry.isRegularFile && Self.isStagingFilename(entry.name) {
+            if now.timeIntervalSince(entry.modified) > tempGrace {
+                _ = unlinkat(dirFD, entry.name, 0)
             }
         }
 
         // Oldest first, matching `recoverable()`.
-        let files = recoverable()
-        var survivors: [URL] = []
-        for url in files {
-            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
-                .contentModificationDate ?? .distantPast
-            if now.timeIntervalSince(modified) > effectiveMaxAge {
-                discard(url)
+        let files = allEntries
+            .filter { $0.isRegularFile && ($0.name as NSString).pathExtension == "f32" }
+            .sorted { $0.modified < $1.modified }
+        var survivors: [DirectoryEntry] = []
+        for entry in files {
+            if now.timeIntervalSince(entry.modified) > effectiveMaxAge {
+                _ = unlinkat(dirFD, entry.name, 0)
             } else {
-                survivors.append(url)
+                survivors.append(entry)
             }
         }
         // Trim the oldest survivors past the count cap.
         if survivors.count > cappedCount {
-            for url in survivors.prefix(survivors.count - cappedCount) {
-                discard(url)
+            for entry in survivors.prefix(survivors.count - cappedCount) {
+                _ = unlinkat(dirFD, entry.name, 0)
             }
         }
     }
@@ -210,12 +284,11 @@ public struct PendingAudioStore: Sendable {
     /// Removes every staged recording — the raw-audio counterpart to clearing
     /// transcript history.
     public func purgeAll() {
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: nil
-        )) ?? []
-        for url in urls {
-            discard(url)
+        guard let dirFD = openStoreDirectory() else { return }
+        defer { close(dirFD) }
+        for entry in listEntries(in: dirFD) {
+            let flags: Int32 = entry.isDirectory ? AT_REMOVEDIR : 0
+            _ = unlinkat(dirFD, entry.name, flags)
         }
     }
 }

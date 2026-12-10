@@ -415,32 +415,40 @@ struct AudioMuteLanguageReliabilityTests {
         #expect(AACEncoder.encode(samples: [0.1, 0.2], sampleRate: .infinity) == nil)
     }
 
+    private final class FakeAudioState: @unchecked Sendable {
+        private let lock = NSLock()
+        var defaultDevice: AudioDeviceID? = 10
+        var present: Set<AudioDeviceID> = [10, 20]
+        var unreadableMute: Set<AudioDeviceID> = []
+        var muted: [AudioDeviceID: Bool] = [10: false, 20: false]
+        var settable: Set<AudioDeviceID> = [10, 20]
+        var setCalls: [(Bool, AudioDeviceID)] = []
+
+        func makeBackend() -> SystemOutputMute.Backend {
+            SystemOutputMute.Backend(
+                defaultOutputDevice: { self.lock.withLock { self.defaultDevice } },
+                isDevicePresent: { id in self.lock.withLock { self.present.contains(id) } },
+                isMuted: { id in
+                    self.lock.withLock {
+                        guard self.present.contains(id), !self.unreadableMute.contains(id) else { return nil }
+                        return self.muted[id]
+                    }
+                },
+                setMuted: { value, id in
+                    self.lock.withLock {
+                        guard self.present.contains(id), self.settable.contains(id) else { return false }
+                        self.muted[id] = value
+                        self.setCalls.append((value, id))
+                        return true
+                    }
+                }
+            )
+        }
+    }
+
     @Test("SystemOutputMute restores the muted device across default-device changes and on deinit")
     @MainActor
     func systemOutputMuteSafety() {
-        final class FakeAudioState: @unchecked Sendable {
-            private let lock = NSLock()
-            var defaultDevice: AudioDeviceID? = 10
-            var muted: [AudioDeviceID: Bool] = [10: false, 20: false]
-            var settable: Set<AudioDeviceID> = [10, 20]
-            var setCalls: [(Bool, AudioDeviceID)] = []
-
-            func makeBackend() -> SystemOutputMute.Backend {
-                SystemOutputMute.Backend(
-                    defaultOutputDevice: { self.lock.withLock { self.defaultDevice } },
-                    isMuted: { id in self.lock.withLock { self.muted[id] } },
-                    setMuted: { value, id in
-                        self.lock.withLock {
-                            guard self.settable.contains(id) else { return false }
-                            self.muted[id] = value
-                            self.setCalls.append((value, id))
-                            return true
-                        }
-                    }
-                )
-            }
-        }
-
         // 1. Default output changes mid-dictation: restore() unmutes original device 10.
         let state1 = FakeAudioState()
         let mute1 = SystemOutputMute(backend: state1.makeBackend())
@@ -468,6 +476,43 @@ struct AudioMuteLanguageReliabilityTests {
             #expect(state3.muted[10] == true)
         }
         #expect(state3.muted[10] == false)
+    }
+
+    @Test("SystemOutputMute retries after transient write/read failures and clears confirmed removal")
+    @MainActor
+    func systemOutputMuteRetriesFailedRestore() {
+        let state = FakeAudioState()
+        let mute = SystemOutputMute(backend: state.makeBackend())
+        mute.mute()
+        #expect(state.muted[10] == true)
+
+        // Transient write + read failure on a still-present device keeps tracking and retries later.
+        state.defaultDevice = 20
+        state.settable.remove(10)
+        state.unreadableMute.insert(10)
+        mute.restore()
+        #expect(state.muted[10] == true)
+
+        state.unreadableMute.remove(10)
+        state.settable.insert(10)
+        mute.restore()
+        #expect(state.muted[10] == false)
+        #expect(state.muted[20] == false)
+        #expect(state.setCalls.map { $0.1 } == [10, 10])
+
+        // Confirmed device removal clears tracking so subsequent dictations can mute the new default output.
+        state.defaultDevice = 10
+        mute.mute()
+        #expect(state.muted[10] == true)
+        state.present.remove(10)
+        state.muted.removeValue(forKey: 10)
+        state.settable.remove(10)
+        state.defaultDevice = 20
+        mute.restore()
+        mute.mute()
+        #expect(state.muted[20] == true)
+        mute.restore()
+        #expect(state.muted[20] == false)
     }
 
     @Test("LanguageEvidence does not false-positive on Norwegian, Swedish, Lithuanian, Azerbaijani, or blank language entries")

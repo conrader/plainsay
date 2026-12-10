@@ -167,6 +167,46 @@ struct PendingAudioStoreTests {
         #expect(remaining.isEmpty)
     }
 
+    @Test("Pending audio operations refuse a symlink in place of the store directory")
+    func refusesSymlinkedPendingDirectory() throws {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-pending-link-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let pending = root.appendingPathComponent("pending", isDirectory: true)
+        let destination = root.appendingPathComponent("destination", isDirectory: true)
+        let store = PendingAudioStore(directory: pending)
+        let storedURL = try #require(store.save([0.25]))
+
+        let files = FileManager.default
+        try files.moveItem(at: pending, to: destination)
+        try files.createSymbolicLink(at: pending, withDestinationURL: destination)
+        let target = destination.appendingPathComponent(storedURL.lastPathComponent)
+        let original = try Data(contentsOf: target)
+
+        #expect(store.recoverable().isEmpty)
+        #expect(store.load(storedURL) == nil)
+        store.discard(storedURL)
+        #expect((try? Data(contentsOf: target)) == original)
+        store.prune(maxCount: 0)
+        #expect((try? Data(contentsOf: target)) == original)
+        store.purgeAll()
+        #expect((try? Data(contentsOf: target)) == original)
+    }
+
+    @Test("Pending audio handles cannot read or remove files outside their store")
+    func refusesExternalPendingHandle() throws {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("plainsay-pending-external-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = PendingAudioStore(directory: root.appendingPathComponent("pending"))
+        let otherStore = PendingAudioStore(directory: root.appendingPathComponent("other"))
+        let target = try #require(otherStore.save([0.25]))
+
+        #expect(store.load(target) == nil)
+        store.discard(target)
+        #expect(otherStore.load(target) == [0.25])
+    }
+
     @Test("Recovery does not re-add a recording purged while transcription was in flight")
     @MainActor func recoveryRespectsPurgeDuringTranscription() async throws {
         let root = URL(fileURLWithPath: NSTemporaryDirectory())
