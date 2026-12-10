@@ -24,8 +24,8 @@ public enum DictationCorrectionCommand: Equatable, Sendable {
     case rewrite(String)
 
     private static let replaceRegexes: [NSRegularExpression] = [
-        #"^(?:change|replace)\s+(.+?)\s+(?:to|with)\s+(.+)$"#,
-        #"^(?:zmień|zamień)\s+(.+?)\s+na\s+(.+)$"#
+        #"^(?:change|replace)\s+("[^"]*"|“[^”]*”|.+?)\s+(?:to|with)\s+(.+)$"#,
+        #"^(?:zmień|zamień)\s+("[^"]*"|“[^”]*”|.+?)\s+na\s+(.+)$"#
     ].map { try! NSRegularExpression(pattern: $0, options: [.caseInsensitive, .dotMatchesLineSeparators]) }
 
     private static let quotedPhraseRegex = try! NSRegularExpression(
@@ -94,7 +94,7 @@ public enum DictationCorrectionCommand: Equatable, Sendable {
         let numeric = numericPhraseRegex.firstMatch(in: from, range: NSRange(location: 0, length: nsFrom.length)) != nil
         let prefix = numeric ? #"(?<![\p{N}][.,:/-])"# : ""
         let suffix = numeric ? #"(?![.,:/-][\p{N}])"# : ""
-        return prefix + #"(?<![\p{L}\p{N}_])"# + NSRegularExpression.escapedPattern(for: from) + #"(?![\p{L}\p{N}_])"# + suffix
+        return prefix + #"(?<![\p{L}\p{M}\p{N}_])"# + NSRegularExpression.escapedPattern(for: from) + #"(?![\p{L}\p{M}\p{N}_])"# + suffix
     }
 
     private static func singleMatch(of from: String, in original: String) throws -> NSRange {

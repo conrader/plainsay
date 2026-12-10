@@ -9,6 +9,11 @@ private func assess(_ from: String, _ to: String, vocabulary: [String] = [],
 
 @Suite("Replacement rules: validator")
 struct ReplacementRuleValidatorTests {
+    @Test("A combining mark can distinguish the target from its source")
+    func combiningMarkBoundary() {
+        #expect(ReplacementRuleValidator.assess(from: "daq", to: "daq\u{0308}") == .offerWithWarning(.shortWord))
+    }
+
     @Test("Spelling fixes of names and products are offered, never treated as facts")
     func namePairsOffer() {
         #expect(assess("jason", "JSON") == .offer)

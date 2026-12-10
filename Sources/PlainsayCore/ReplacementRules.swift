@@ -171,8 +171,8 @@ public struct ReplacementRuleSet: Codable, Sendable, Equatable {
     /// plus: no match glued to `@` (handles) or to `.`+letter/digit on either
     /// side (bare domains and file names such as `jason.dev`, `jason.txt`),
     /// and no match that is one component of a time, decimal or date.
-    static let before = #"(?<![\p{L}\p{N}_@])(?<![\p{L}\p{N}][.])(?<![\p{N}][,:/-])"#
-    static let after = #"(?![\p{L}\p{N}_])(?![.][\p{L}\p{N}])(?![,:/-][\p{N}])"#
+    static let before = #"(?<![\p{L}\p{M}\p{N}_@])(?<![\p{L}\p{N}][.])(?<![\p{N}][,:/-])"#
+    static let after = #"(?![\p{L}\p{M}\p{N}_])(?![.][\p{L}\p{N}])(?![,:/-][\p{N}])"#
 
     /// One left-to-right pass over `text` with every enabled rule, longest
     /// phrase first. Output is never rescanned, so `A→B`, `B→C` turns `A`

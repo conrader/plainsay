@@ -141,7 +141,7 @@ public enum ReplacementRuleValidator {
     private static func contains(_ text: String, phrase: String) -> Bool {
         let body = words(phrase).map { NSRegularExpression.escapedPattern(for: $0) }
             .joined(separator: ReplacementRuleSet.phraseGap)
-        let pattern = #"(?<![\p{L}\p{N}_])"# + body + #"(?![\p{L}\p{N}_])"#
+        let pattern = #"(?<![\p{L}\p{M}\p{N}_])"# + body + #"(?![\p{L}\p{M}\p{N}_])"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return false }
         return regex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
     }
