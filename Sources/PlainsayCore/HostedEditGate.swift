@@ -43,6 +43,7 @@ public final class HostedEditGate {
             throw error
         }
         try check()
+        try Task.checkCancellation()
         return reply
     }
 

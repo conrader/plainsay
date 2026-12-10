@@ -95,12 +95,24 @@ public struct PendingAudioStore: Sendable {
 
     /// Called once the audio has been through the pipeline.
     public func discard(_ url: URL?) {
-        guard let url else { return }
+        guard let url, let url = pendingEntry(for: url) else { return }
         try? FileManager.default.removeItem(at: url)
+    }
+
+    private func pendingEntry(for url: URL) -> URL? {
+        let name = url.lastPathComponent
+        guard url.isFileURL, !name.isEmpty, name != ".", name != "..", !name.contains("/"),
+              PrivateFiles.restrictToOwner(directory, isDirectory: true),
+              url.deletingLastPathComponent().resolvingSymlinksInPath().path
+                == directory.resolvingSymlinksInPath().path
+        else { return nil }
+        // Use the store's path even when enumeration returned a canonical URL.
+        return directory.appendingPathComponent(name)
     }
 
     /// Anything left here was interrupted before it could be transcribed.
     public func recoverable() -> [URL] {
+        guard PrivateFiles.restrictToOwner(directory, isDirectory: true) else { return [] }
         let urls = (try? FileManager.default.contentsOfDirectory(
             at: directory,
             includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey, .isSymbolicLinkKey]
@@ -121,6 +133,7 @@ public struct PendingAudioStore: Sendable {
     }
 
     public func load(_ url: URL) -> [Float]? {
+        guard let url = pendingEntry(for: url) else { return nil }
         let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard fd >= 0 else { return nil }
 
@@ -158,6 +171,7 @@ public struct PendingAudioStore: Sendable {
     /// `maxCount`, so a machine where recovery cannot run does not keep raw
     /// voice audio indefinitely. Safe to call at every launch, before recovery.
     public func prune(maxAge: TimeInterval = PendingAudioStore.maxAge, maxCount: Int = PendingAudioStore.maxCount) {
+        guard PrivateFiles.restrictToOwner(directory, isDirectory: true) else { return }
         let effectiveMaxAge: TimeInterval = if maxAge.isNaN {
             PendingAudioStore.maxAge
         } else {
@@ -210,6 +224,7 @@ public struct PendingAudioStore: Sendable {
     /// Removes every staged recording — the raw-audio counterpart to clearing
     /// transcript history.
     public func purgeAll() {
+        guard PrivateFiles.restrictToOwner(directory, isDirectory: true) else { return }
         let urls = (try? FileManager.default.contentsOfDirectory(
             at: directory,
             includingPropertiesForKeys: nil

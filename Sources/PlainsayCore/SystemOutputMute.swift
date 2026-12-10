@@ -64,8 +64,11 @@ public final class SystemOutputMute: SystemOutputMuting {
 
     public func restore() {
         guard let device = mutedDevice else { return }
-        mutedDevice = nil
-        if !backend.setMuted(false, device) {
+        if backend.setMuted(false, device) {
+            mutedDevice = nil
+        } else if backend.isMuted(device) != true {
+            mutedDevice = nil
+        } else {
             Log.audio.error("could not unmute the output muted for dictation")
         }
     }

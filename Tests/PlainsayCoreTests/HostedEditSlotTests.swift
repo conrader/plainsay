@@ -273,4 +273,29 @@ struct HostedEditSlotTests {
             Issue.record("Unexpected error: \(error)")
         }
     }
+
+    @Test("HostedEditGate.send drops a reply from an editor that ignored cancellation")
+    func gateSendDropsReplyAfterCancellation() async throws {
+        let gate = HostedEditGate()
+        let editor = ScriptedEditor(.reply)
+        let task = Task {
+            try await gate.send(sampleSlotRequest, to: editor)
+        }
+        defer {
+            task.cancel()
+            editor.hold.release()
+        }
+        try await editor.hold.waitUntilEntered()
+        task.cancel()
+        editor.hold.release()
+
+        do {
+            _ = try await task.value
+            Issue.record("Expected CancellationError")
+        } catch is CancellationError {
+            #expect(editor.calls == 1)
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+    }
 }
