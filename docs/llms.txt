@@ -108,6 +108,8 @@ compare active recording time with the samples actually captured.
 - [vs AudioPen](https://plainsay.app/vs/audiopen/): Free MIT-licensed local Mac hotkey dictation, or AudioPen’s cross-device voice notes and style rewriting.
 - [vs Voicenotes](https://plainsay.app/vs/voicenotes/): Free MIT-licensed local Mac cursor dictation, or Voicenotes’s cloud meeting notes, summaries, and multi-device library.
 - [vs Vibe](https://plainsay.app/vs/vibe/): Two free MIT-licensed offline tools—Plainsay’s Mac cursor dictation, or Vibe’s cross-platform file, video, and subtitle transcription studio.
+- [vs Whispering](https://plainsay.app/vs/whispering/): Two free open-source dictation apps with different desktop platforms, speech engines, and text workflows.
+- [vs Otter.ai](https://plainsay.app/vs/otter-ai/): Free offline Mac cursor dictation and Otter’s cloud meeting transcription, summaries, and team collaboration.
 
 ## Translations
 
