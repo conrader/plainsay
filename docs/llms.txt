@@ -85,7 +85,7 @@ compare active recording time with the samples actually captured.
 - [Hands-free & RSI-friendly voice dictation on Mac](https://plainsay.app/accessibility-mac-dictation/): tap-to-toggle and hybrid hotkey modes, single-key foot-pedal presets (including F13), on-device Voice Filter, output muting, custom vocabulary, remembered corrections, and free MIT-licensed Local mode for carpal tunnel, RSI, and motor accessibility
 - [NVIDIA Parakeet v3 vs. Whisper on Apple Silicon Mac](https://plainsay.app/parakeet-vs-whisper-mac/): exact comparison of all 5 on-device models shipped in Plainsay (FluidAudio Parakeet TDT 0.6B v3 int8 vs. WhisperKit Large v3 Turbo, Distil Large v3 Turbo, Small EN, and Base EN), download sizes, 25 vs. 99 languages, decoder prompt support, wrong-language retry, M4 benchmarks, and compiled-in SHA-256 + git-blob SHA-1 digest verification
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
-- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation, macOS Voice Control, Talon Voice, Typeless, AudioPen, Voicenotes, Vibe — including which cases we recommend a competitor for
+- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation, macOS Voice Control, Talon Voice, Typeless, AudioPen, Voicenotes, Vibe, Whispering, Otter.ai, Buzz, and Granola — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
 - [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
 - [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
@@ -110,6 +110,8 @@ compare active recording time with the samples actually captured.
 - [vs Vibe](https://plainsay.app/vs/vibe/): Two free MIT-licensed offline tools—Plainsay’s Mac cursor dictation, or Vibe’s cross-platform file, video, and subtitle transcription studio.
 - [vs Whispering](https://plainsay.app/vs/whispering/): Two free open-source dictation apps with different desktop platforms, speech engines, and text workflows.
 - [vs Otter.ai](https://plainsay.app/vs/otter-ai/): Free offline Mac cursor dictation and Otter’s cloud meeting transcription, summaries, and team collaboration.
+- [vs Buzz](https://plainsay.app/vs/buzz/): Offline Mac cursor dictation and cross-platform file, video, and subtitle transcription.
+- [vs Granola](https://plainsay.app/vs/granola/): Account-free offline Mac dictation and Granola’s bot-free meeting notes, voice typing, and team workflows.
 
 ## Translations
 
