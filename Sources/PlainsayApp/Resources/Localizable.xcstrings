@@ -1,6 +1,416 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "wizard.model.parakeetUltra.detail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 europäische Sprachen · %@ · CC BY 4.0"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 European languages · %@ · CC BY 4.0"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 idiomas europeos · %@ · CC BY 4.0"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 langues européennes · %@ · CC BY 4.0"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 lingue europee · %@ · CC BY 4.0"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欧州25言語 · %@ · CC BY 4.0"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유럽 25개 언어 · %@ · CC BY 4.0"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 Europese talen · %@ · CC BY 4.0"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 języków europejskich · %@ · CC BY 4.0"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 línguas europeias · %@ · CC BY 4.0"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 европейских языков · %@ · CC BY 4.0"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 європейських мов · %@ · CC BY 4.0"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 种欧洲语言 · %@ · CC BY 4.0"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.cohereFull": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genaueres Cohere-Modell für 14 Sprachen. Apache 2.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higher-accuracy Cohere model with 14 supported languages. Apache 2.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere más preciso, compatible con 14 idiomas. Apache 2.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle Cohere plus précis, compatible avec 14 langues. Apache 2.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello Cohere più preciso, con supporto per 14 lingue. Apache 2.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14言語に対応する高精度な Cohere モデルです。Apache 2.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14개 언어를 지원하는 더 정확한 Cohere 모델입니다. Apache 2.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nauwkeuriger Cohere-model met ondersteuning voor 14 talen. Apache 2.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokładniejszy model Cohere obsługujący 14 języków. Apache 2.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere mais preciso, com suporte para 14 línguas. Apache 2.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Более точная модель Cohere с поддержкой 14 языков. Apache 2.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Точніша модель Cohere з підтримкою 14 мов. Apache 2.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准确率更高的 Cohere 模型，支持 14 种语言。Apache 2.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.cohereNano": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnelleres Cohere-Modell für 14 Sprachen. Apache 2.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster Cohere model with 14 supported languages. Apache 2.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere más rápido, compatible con 14 idiomas. Apache 2.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle Cohere plus rapide, compatible avec 14 langues. Apache 2.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello Cohere più veloce, con supporto per 14 lingue. Apache 2.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14言語に対応する高速な Cohere モデルです。Apache 2.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14개 언어를 지원하는 더 빠른 Cohere 모델입니다. Apache 2.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sneller Cohere-model met ondersteuning voor 14 talen. Apache 2.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybszy model Cohere obsługujący 14 języków. Apache 2.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere mais rápido, com suporte para 14 línguas. Apache 2.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Более быстрая модель Cohere с поддержкой 14 языков. Apache 2.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидша модель Cohere з підтримкою 14 мов. Apache 2.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度更快的 Cohere 模型，支持 14 种语言。Apache 2.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.parakeetV3": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterstützt 25 europäische Sprachen. CC BY 4.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports 25 European languages. CC BY 4.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admite 25 idiomas europeos. CC BY 4.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prend en charge 25 langues européennes. CC BY 4.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supporta 25 lingue europee. CC BY 4.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欧州25言語に対応しています。CC BY 4.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유럽 25개 언어를 지원합니다. CC BY 4.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondersteunt 25 Europese talen. CC BY 4.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsługuje 25 języków europejskich. CC BY 4.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suporta 25 línguas europeias. CC BY 4.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддерживает 25 европейских языков. CC BY 4.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підтримує 25 європейських мов. CC BY 4.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 25 种欧洲语言。CC BY 4.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.parakeetUltra": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardmodell für 25 europäische Sprachen auf Apple-Chips. CC BY 4.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default for 25 European languages on Apple silicon. CC BY 4.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo predeterminado para 25 idiomas europeos en equipos con chip de Apple. CC BY 4.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle par défaut pour 25 langues européennes sur les Mac avec puce Apple. CC BY 4.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello predefinito per 25 lingue europee sui Mac con chip Apple. CC BY 4.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple シリコンで欧州25言語に対応する既定モデルです。CC BY 4.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Silicon에서 유럽 25개 언어를 지원하는 기본 모델입니다. CC BY 4.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardmodel voor 25 Europese talen op Apple silicon. CC BY 4.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domyślny model dla 25 języków europejskich na Macach z czipem Apple. CC BY 4.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo predefinido para 25 línguas europeias em Macs com processador Apple. CC BY 4.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель по умолчанию для 25 европейских языков на Mac с чипом Apple. CC BY 4.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Типова модель для 25 європейських мов на Mac із чипом Apple. CC BY 4.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于 Apple 芯片的默认模型，支持 25 种欧洲语言。CC BY 4.0。"
+          }
+        }
+      }
+    },
     "A proven model family with several size and language options": {
       "localizations": {
         "de": {

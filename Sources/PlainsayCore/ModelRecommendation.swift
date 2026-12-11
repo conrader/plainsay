@@ -1,21 +1,19 @@
-import FluidAudio
 import Foundation
 
 extension OnDeviceModel {
+    // The Ultra model card lists 25 languages. FluidAudio's script filter
+    // also recognizes Belarusian, Bosnian, and Serbian letter inventories.
+    static let parakeetLanguageCodes: Set<String> = [
+        "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it",
+        "lt", "lv", "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk",
+    ]
+
     /// Which on-device model actually fits what someone speaks.
     ///
-    /// Parakeet's real coverage is FluidAudio's `Language` list — every
-    /// European language it can transcribe, not just the "Polish + English"
-    /// the model's own display name leads with for marketing reasons. A
-    /// spoken language outside that list (Japanese, Arabic, Hindi, anything
-    /// non-European) needs Whisper's much broader 99-language set instead,
-    /// even though Whisper is the larger download.
-    ///
-    /// An empty `spokenLanguages` (nothing chosen yet, or full auto-detect)
-    /// defaults to Parakeet — smaller, faster, and it's what most people
-    /// setting up for the first time actually want.
+    /// Recommends Ultra for automatic detection or when all selected languages
+    /// are covered by Parakeet. Whisper covers a broader set of languages and Intel Macs.
     public static func recommended(for spokenLanguages: [String]) -> OnDeviceModel {
-        guard parakeetTDT06BV3.isSupportedOnCurrentHardware else {
+        guard parakeetUltra.isSupportedOnCurrentHardware else {
             // Apple silicon only; Intel Macs never see Parakeet as an option.
             return largeV3Turbo
         }
@@ -23,11 +21,10 @@ extension OnDeviceModel {
             .map { SupportedLanguage.primaryCode($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
             .filter { !$0.isEmpty }
         guard !normalizedLanguages.isEmpty else {
-            return parakeetTDT06BV3
+            return parakeetUltra
         }
 
-        let parakeetCodes = Set(Language.allCases.map { SupportedLanguage.primaryCode($0.rawValue) })
-        let coveredByParakeet = normalizedLanguages.allSatisfy { parakeetCodes.contains($0) }
-        return coveredByParakeet ? parakeetTDT06BV3 : largeV3Turbo
+        let coveredByParakeet = normalizedLanguages.allSatisfy { parakeetLanguageCodes.contains($0) }
+        return coveredByParakeet ? parakeetUltra : largeV3Turbo
     }
 }

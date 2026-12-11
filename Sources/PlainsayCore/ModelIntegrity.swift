@@ -18,8 +18,7 @@ import os
 /// interrupted transfers and never hashes anything. Raised in the external
 /// security review (#1, finding 6).
 ///
-/// The digests live in `model-digests.json`, which travels inside the signed
-/// app bundle. That is what makes this worth doing: an attacker who can change
+/// The digests are compiled into the signed app. That is what makes this worth doing: an attacker who can change
 /// what the model host serves cannot also change what we expect it to be.
 /// Verifying against a hash fetched from the same host over the same connection
 /// would prove only that the download was not corrupted in transit — which TLS
@@ -133,6 +132,10 @@ public enum ModelIntegrity {
         manifest?.models[model]?.files.keys.sorted() ?? []
     }
 
+    static func pinnedRevision(for model: String) -> String? {
+        manifest?.models[model]?.commit
+    }
+
     /// Verifies `directory` against the pins recorded for `model`.
     ///
     /// Pinned files must be present and match. Files with no pin are reported
@@ -141,15 +144,18 @@ public enum ModelIntegrity {
     /// may leave artifacts of its own. An added file is not loaded by name and
     /// so does not execute, whereas failing on one would let a harmless
     /// packaging change brick transcription for everybody.
-    public static func verify(model: String, in directory: URL) -> Result {
+    public static func verify(model: String, in directory: URL, requireAllPins: Bool = false) -> Result {
         guard let pins = manifest?.models[model]?.files, !pins.isEmpty else {
+            if requireAllPins { return .failed(model: model, problems: ["no pins"]) }
             logger.notice("no digests pinned for \(model, privacy: .public) — loading unverified")
             return .unpinned(model: model)
         }
-        return verify(model: model, pins: pins, in: directory)
+        return verify(model: model, pins: pins, in: directory, requireAllPins: requireAllPins)
     }
 
-    static func verify(model: String, pins: [String: Pin], in directory: URL) -> Result {
+    static func verify(
+        model: String, pins: [String: Pin], in directory: URL, requireAllPins: Bool = false
+    ) -> Result {
         guard !pins.isEmpty else {
             logger.notice("no digests pinned for \(model, privacy: .public) — loading unverified")
             return .unpinned(model: model)
@@ -165,18 +171,12 @@ public enum ModelIntegrity {
             }
             let file = directory.appending(path: relativePath)
             guard FileManager.default.fileExists(atPath: file.path) else {
-                // Not a failure. A library that downloads a subset of a
-                // repository, or lays it out differently from the repository
-                // tree, leaves pinned paths with nothing behind them — and
-                // that is a mistake in *our* manifest, not evidence about the
-                // bytes that did arrive. Treating it as tampering is what
-                // turned a wrong pin into an app that deleted its own model
-                // and re-downloaded it on every launch, for ever.
-                //
-                // Nothing is lost by being lenient here: a model missing a
-                // file it needs fails to load anyway, on its own terms and
-                // with its own error.
-                absent += 1
+                if requireAllPins {
+                    problems.append("missing: \(relativePath)")
+                } else {
+                    // Older manifests may include optional files absent on disk.
+                    absent += 1
+                }
                 continue
             }
             existing.append((relativePath, file, pin))
@@ -264,8 +264,10 @@ public enum ModelIntegrity {
     /// way for the user to recover short of finding the cache by hand.
     /// Removing it means the next attempt re-downloads.
     @discardableResult
-    public static func verifyOrDiscard(model: String, in directory: URL) throws -> Result {
-        let result = verify(model: model, in: directory)
+    public static func verifyOrDiscard(
+        model: String, in directory: URL, requireAllPins: Bool = false
+    ) throws -> Result {
+        let result = verify(model: model, in: directory, requireAllPins: requireAllPins)
         guard case let .failed(_, problems) = result else { return result }
         do {
             try FileManager.default.removeItem(at: directory)

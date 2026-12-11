@@ -237,25 +237,6 @@ struct SpeechSettings: View {
     private var currentCleanupAPIKey: String { _ = editingKeyRevision; return settings.apiKey(for: settings.cleanupProvider) }
     private var cleanupIsConfigured: Bool { _ = editingKeyRevision; return settings.cleanupIsConfigured }
 
-    /// What a first run actually costs, said before it starts rather than
-    /// discovered by waiting. The preparation sentence only appears for a
-    /// model whose preparation has been timed — see
-    /// `OnDeviceModel.approximatePreparationTime` (conrader/plainsay#46).
-    private var modelDownloadNote: String {
-        guard let preparation = settings.model.approximatePreparationTime else {
-            return Localization.appFormat(
-                "settings.modelDownloadNote", fallback: "%@ download, then it runs entirely on this Mac.",
-                settings.model.approximateSize
-            )
-        }
-        return Localization.appFormat(
-            "settings.modelDownloadNoteWithPreparation",
-            fallback: "%@ download, then a one-time preparation for this Mac — %@. After that it runs entirely on this Mac.",
-            settings.model.approximateSize,
-            preparation
-        )
-    }
-
     var body: some View {
         Form {
             Section {
@@ -271,30 +252,7 @@ struct SpeechSettings: View {
             }
 
             if settings.transcriptionSource == .onDevice {
-                Section("On-device model") {
-                    Picker("Model", selection: $settings.model) {
-                        ForEach(OnDeviceModel.allCases, id: \.self) { model in
-                            Text(model.displayName).tag(model)
-                                .disabled(!model.isSupportedOnCurrentHardware)
-                        }
-                    }
-                    ModelLoadStatusView(
-                        state: coordinator.modelState,
-                        timing: coordinator.modelLoadTiming,
-                        totalSize: settings.model.approximateSize,
-                        onRetry: { Task { await coordinator.retryModel() } },
-                        onRestart: restartPlainsay
-                    )
-                    Text(modelDownloadNote)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-
-                    if settings.model == .parakeetTDT06BV3 {
-                        Text("Automatically handles Polish and English. When Polishing is enabled, vocabulary terms are applied there rather than as decoder hints. NVIDIA Parakeet is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and runs through FluidAudio.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                OnDeviceModelSettingsSection(settings: settings, coordinator: coordinator, onRestart: restartPlainsay)
 
                 Section {
                     Toggle("Live preview (experimental)", isOn: $settings.livePreviewEnabled)

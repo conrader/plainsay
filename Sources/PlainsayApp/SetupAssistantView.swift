@@ -663,29 +663,34 @@ private struct ConfigureSpeechSetupStep: View {
     private var localDetails: some View {
         VStack(alignment: .leading, spacing: 14) {
             ModelChoiceCard(
-                isSelected: model == .parakeetTDT06BV3,
-                isEnabled: OnDeviceModel.parakeetTDT06BV3.isSupportedOnCurrentHardware,
+                isSelected: model == .parakeetUltra,
+                isEnabled: OnDeviceModel.parakeetUltra.isSupportedOnCurrentHardware,
                 icon: "bird.fill",
                 colors: [.green, .mint],
-                brand: Localization.appString("wizard.model.parakeet.brand", fallback: "NVIDIA"),
-                name: Localization.appString("wizard.model.parakeet.name", fallback: "Parakeet TDT 0.6B v3"),
-                badge: recommendedModel == .parakeetTDT06BV3
+                brand: "MOONDREAM",
+                name: OnDeviceModel.parakeetUltra.displayName,
+                badge: recommendedModel == .parakeetUltra
                     ? Localization.appString("wizard.model.parakeet.badge", fallback: "RECOMMENDED") : "",
-                detail: OnDeviceModel.parakeetTDT06BV3.isSupportedOnCurrentHardware
-                    ? Localization.appString(
-                        "wizard.model.parakeet.detail.fit",
-                        fallback: "Best fit for Polish + English · multilingual · ~475 MB"
+                detail: OnDeviceModel.parakeetUltra.isSupportedOnCurrentHardware
+                    ? Localization.appFormat(
+                        "wizard.model.parakeetUltra.detail", fallback: "25 European languages · %@ · CC BY 4.0",
+                        OnDeviceModel.parakeetUltra.approximateSize
                     )
                     : Localization.appString(
                         "wizard.model.parakeet.detail.unsupported", fallback: "Requires an Apple silicon Mac"
                     ),
                 action: {
-                    model = .parakeetTDT06BV3
+                    model = .parakeetUltra
                     modelWasManuallyChosen = true
                 }
             )
 
             whisperChoice
+
+            if !isWhisperSelected, model != .parakeetUltra {
+                Label(model.displayName, systemImage: "checkmark.circle.fill")
+                    .font(.callout)
+            }
 
             Divider()
 
@@ -711,7 +716,7 @@ private struct ConfigureSpeechSetupStep: View {
     private var whisperChoice: some View {
         VStack(alignment: .leading, spacing: 13) {
             Button {
-                if model == .parakeetTDT06BV3 {
+                if !isWhisperSelected {
                     model = .largeV3Turbo
                 }
                 modelWasManuallyChosen = true
@@ -720,16 +725,12 @@ private struct ConfigureSpeechSetupStep: View {
                     ModelMark(icon: "waveform", colors: [.indigo, .purple])
 
                     VStack(alignment: .leading, spacing: 3) {
-                        // "NVIDIA" above names the vendor on the Parakeet card;
-                        // this should say the same thing at the same altitude,
-                        // not repeat the model family name that the headline
-                        // right below it already states.
                         HStack(spacing: 8) {
                             Text("OPENAI")
                                 .font(.caption2.bold())
                                 .tracking(1)
                                 .foregroundStyle(.indigo)
-                            if recommendedModel != .parakeetTDT06BV3 {
+                            if recommendedModel == .largeV3Turbo {
                                 Text(Localization.appString("wizard.model.parakeet.badge", fallback: "RECOMMENDED"))
                                     .font(.caption2.bold())
                                     .padding(.horizontal, 7)
@@ -843,11 +844,11 @@ private struct ConfigureSpeechSetupStep: View {
     }
 
     private var isWhisperSelected: Bool {
-        model != .parakeetTDT06BV3
+        model.whisperKitModelID != nil
     }
 
     private var whisperModels: [OnDeviceModel] {
-        OnDeviceModel.allCases.filter { $0 != .parakeetTDT06BV3 }
+        OnDeviceModel.allCases.filter { $0.whisperKitModelID != nil }
     }
 
     private func whisperTitle(_ model: OnDeviceModel) -> String {
@@ -864,7 +865,7 @@ private struct ConfigureSpeechSetupStep: View {
             Localization.appString(
                 "wizard.whisper.largeV3Turbo", fallback: "Large v3 Turbo · multilingual · 632 MB"
             )
-        case .parakeetTDT06BV3: model.displayName
+        default: model.displayName
         }
     }
 }
@@ -1594,14 +1595,14 @@ private struct ReadySetupStep: View {
     }
 
     private var speechConfigurationTitle: String {
-        // Bare vendor name: speechConfigurationDetail right below already
-        // states the full model name, so "NVIDIA Parakeet" / "Whisper by
-        // OpenAI" here would say the model twice in two consecutive lines.
         switch settings.transcriptionSource {
         case .onDevice:
-            settings.model == .parakeetTDT06BV3
-                ? Localization.appString("wizard.ready.speechConfig.title.nvidia", fallback: "NVIDIA")
-                : Localization.appString("wizard.ready.speechConfig.title.openai", fallback: "OpenAI")
+            switch settings.model {
+            case .parakeetUltra: "Moondream"
+            case .parakeetTDT06BV3: Localization.appString("wizard.ready.speechConfig.title.nvidia", fallback: "NVIDIA")
+            case .cohereTranscribe2Nano, .cohereTranscribe2: "Cohere Labs"
+            default: Localization.appString("wizard.ready.speechConfig.title.openai", fallback: "OpenAI")
+            }
         case .remote: settings.asrProvider.displayName
         case .cloud: Localization.appString("wizard.ready.speechConfig.title.cloud", fallback: "Plainsay Cloud")
         }
@@ -1628,7 +1629,7 @@ private struct ReadySetupStep: View {
 
     private var sourceIcon: String {
         switch settings.transcriptionSource {
-        case .onDevice: settings.model == .parakeetTDT06BV3 ? "bird.fill" : "waveform"
+        case .onDevice: settings.model.isParakeet ? "bird.fill" : "waveform"
         case .remote: "key.horizontal.fill"
         case .cloud: "cloud.fill"
         }
@@ -1636,7 +1637,7 @@ private struct ReadySetupStep: View {
 
     private var sourceColors: [Color] {
         switch settings.transcriptionSource {
-        case .onDevice: settings.model == .parakeetTDT06BV3 ? [.green, .mint] : [.indigo, .purple]
+        case .onDevice: settings.model.isParakeet ? [.green, .mint] : [.indigo, .purple]
         case .remote: [.gray, .blue]
         case .cloud: [.indigo, .blue]
         }

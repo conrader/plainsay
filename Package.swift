@@ -12,9 +12,9 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/argmaxinc/WhisperKit", from: "1.1.0"),
-        // FluidAudio is still pre-1.0 and its ASR API changes between minor
-        // releases, so keep the integration on the version it is tested with.
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.15.8"),
+        // Post-v0.18.6 revision used for the M4 benchmark. Includes Cohere's
+        // Neural Engine re-export (#1243) and output-lifetime fixes (#1247).
+        .package(url: "https://github.com/FluidInference/FluidAudio.git", revision: "21da845be254c736aa7f02e68e0b5e129f8deb6f"),
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.9.5"),
     ],
     targets: [

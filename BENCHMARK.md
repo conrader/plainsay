@@ -1,18 +1,66 @@
 # Benchmark
 
-A self-benchmark of Plainsay's own two on-device transcription engines —
-WhisperKit (Whisper large-v3-turbo) and FluidAudio (NVIDIA Parakeet TDT
-0.6B v3) — measured for word error rate and latency on a public dataset with
-published reference transcripts.
+## Apple M4 model comparison (2026-12-11)
 
-This is deliberately **not** a head-to-head against other dictation apps.
-Running a competitor's proprietary software as part of an automated,
-unattended benchmark isn't something we're set up to do fairly or
-consistently, and republishing a competitor's own self-reported numbers
-without independently reproducing them isn't something we're willing to
-present as a fact. What follows is a measurement of what Plainsay itself
-does, with enough method disclosed that anyone can check it or run it
-themselves.
+| Model | EN WER | PL WER | Mean latency | Real-time speed | Download | Weights license |
+|---|---:|---:|---:|---:|---:|---|
+| Parakeet TDT 0.6B v3 | 2.50% | 5.97% | 84 ms | 104.7× | 483.1 MB | CC BY 4.0 |
+| **Parakeet Ultra (default)** | **2.40%** | **4.78%** | **87 ms** | **101.0×** | 632.2 MB | CC BY 4.0 |
+| Cohere Transcribe 2.0 Nano (optional) | 2.50% | 4.40% | 305 ms | 28.8× | 529.8 MB | Apache 2.0 |
+| Cohere Transcribe 2.0 Full (optional) | 2.10% | 2.17% | 1.806 s | 4.9× | 4.26 GB | Apache 2.0 |
+
+The standalone FluidAudio run used a Mac mini (Mac16,10, Apple M4, 16 GiB,
+macOS 26.7.3) with revision
+[`21da845be254c736aa7f02e68e0b5e129f8deb6f`](https://github.com/FluidInference/FluidAudio/tree/21da845be254c736aa7f02e68e0b5e129f8deb6f).
+This revision includes the Cohere Neural Engine re-export and output-lifetime
+fixes from [#1243](https://github.com/FluidInference/FluidAudio/pull/1243) and
+[#1247](https://github.com/FluidInference/FluidAudio/pull/1247).
+
+The sample includes the 50 English LibriSpeech test-clean clips documented
+below and 100 Polish [FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd)
+`pl_pl` clips (60 dev and 40 held-out utterances from the Plainsay manifests).
+The reference totals are 1,002 English words and 1,842 Polish words. Both sets
+contain read speech. The sample contains no deliberately code-switched clips.
+Each of the four configurations transcribed all 150 clips.
+
+Audio was converted to 16 kHz mono Float32 before each timed call. Mean latency
+pools both languages and includes the first inference after model preparation.
+Real-time speed (RTFx) is total audio duration divided by total transcription
+time. Download size is the number of staged model bytes in decimal units
+(4,255.1 MB for Cohere Full). The standalone run used default compute placement
+and excluded Plainsay’s audio tuning, postprocessing, and UI. Inference used
+automatic language detection with the Cohere v3 encoder and v4 decoder in
+verbatim mode with word timestamps disabled. A separate Nano clean-mode run
+had identical WER at 304 ms and 28.9×.
+
+| Model | Polish WER change vs. v3 | 95% interval |
+|---|---:|---:|
+| Parakeet Ultra | −1.19 pp | [−2.40, −0.16] |
+| Cohere Transcribe 2.0 Nano | −1.57 pp | [−2.87, −0.37] |
+| Cohere Transcribe 2.0 Full | −3.80 pp | [−5.15, −2.57] |
+
+Intervals use 10,000 paired utterance bootstrap resamples. They describe this
+sample without adjustment for clustering by speaker or domain. The corresponding
+English intervals all cross zero.
+
+Ultra and v3 support 25 European languages. Both Cohere models support Arabic,
+Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish,
+Portuguese, Spanish, and Vietnamese. Find model provenance and licenses in
+[Third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Tuned Parakeet v3 comparison (2026-11-19)
+
+This earlier Mac mini M4 run used 80 held-out FLEURS clips (40 Polish, 40 US
+English, 1,614 reference words). Overall WER is the mean of the two language
+rates. Latency spans in-memory audio to final text with a loaded model.
+
+| Model | Overall WER | PL WER | EN WER | p90 latency | Download estimate |
+|---|---:|---:|---:|---:|---:|
+| Whisper Turbo | 5.88% | 5.72% | 6.04% | 1.08 s | ~632 MB |
+| Parakeet v3 INT8 (tuned) | 5.68% | 5.20% | 6.15% | 0.21 s | ~475 MB |
+
+The tuned preset uses 320 ms pre-roll, 40 ms post-roll, and up to 4× gain on
+quiet clips. Run `eval/run_eval heldout` after the [eval setup](DATA.md).
 
 ## Results (2026-08-22)
 
@@ -35,7 +83,7 @@ transcript: [`Benchmark/data/results-2026-08-22.json`](Benchmark/data/results-20
 The [2026-08-17 result](Benchmark/data/results-2026-08-17.json) remains
 available as a historical run rather than being silently replaced.
 
-## Dataset
+## Dataset for the August 2026 run
 
 [LibriSpeech](https://www.openslr.org/12/) `test-clean`, from OpenSLR,
 licensed CC BY 4.0 (Panayotov et al., 2015). Downloaded fresh from
@@ -54,7 +102,7 @@ The 50 FLAC clips and their reference transcripts are committed in
 [`Benchmark/data/`](Benchmark/data/) so the benchmark runs standalone,
 without re-downloading the full 346 MB archive.
 
-## Methodology
+## Methodology for the August 2026 run
 
 - **Audio**: loaded via `AVAudioFile` + `AVAudioConverter`, resampled to
   16 kHz mono Float32 — the same sample format `AudioRecorder` produces. The
@@ -84,7 +132,7 @@ without re-downloading the full 346 MB archive.
 - **Source state**: benchmark behavior and engine code at commit
   [`2bc1552b19a5ae4094bd81714461baf4ebaa7202`](https://github.com/conrader/plainsay/commit/2bc1552b19a5ae4094bd81714461baf4ebaa7202).
 
-## Reproduce it
+## Reproduce the August 2026 run
 
 ```sh
 git checkout 2bc1552b19a5ae4094bd81714461baf4ebaa7202
@@ -99,7 +147,7 @@ per-clip timing.
 The harness itself is [`Sources/BenchmarkCLI/main.swift`](Sources/BenchmarkCLI/main.swift) —
 short enough to read end to end in a few minutes.
 
-## What this doesn't claim
+## Scope of the August 2026 run
 
 - Not a claim about accuracy on Polish, or any language other than English —
   `test-clean` is English-only. Parakeet's multilingual coverage and

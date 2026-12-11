@@ -254,6 +254,14 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
     case largeV3Turbo = "openai_whisper-large-v3-v20240930_turbo_632MB"
     case parakeetTDT06BV3 = "nvidia_parakeet-tdt-0.6b-v3"
 
+    case parakeetUltra = "moondream_parakeet-ultra"
+    case cohereTranscribe2Nano = "CohereLabs_cohere-transcribe-2.0-nano"
+    case cohereTranscribe2 = "CohereLabs_cohere-transcribe-2.0"
+
+    public var isParakeet: Bool {
+        self == .parakeetTDT06BV3 || self == .parakeetUltra
+    }
+
     public var displayName: String {
         switch self {
         case .baseEN:
@@ -272,8 +280,14 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
         case .parakeetTDT06BV3:
             Localization.coreString(
                 "model.displayName.parakeetTDT06BV3",
-                fallback: "NVIDIA Parakeet TDT 0.6B v3 — recommended for Polish + English"
+                fallback: "NVIDIA Parakeet TDT 0.6B v3"
             )
+        case .parakeetUltra:
+            Localization.coreString("model.displayName.parakeetUltra", fallback: "Parakeet Ultra")
+        case .cohereTranscribe2Nano:
+            Localization.coreString("model.displayName.cohereTranscribe2Nano", fallback: "Cohere Transcribe 2.0 Nano")
+        case .cohereTranscribe2:
+            Localization.coreString("model.displayName.cohereTranscribe2", fallback: "Cohere Transcribe 2.0 Full")
         }
     }
 
@@ -283,7 +297,10 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
         case .smallEN: Localization.coreString("model.size.small", fallback: "480 MB")
         case .distilLargeV3Turbo: Localization.coreString("model.size.distilLargeV3Turbo", fallback: "600 MB")
         case .largeV3Turbo: Localization.coreString("model.size.largeV3Turbo", fallback: "632 MB")
-        case .parakeetTDT06BV3: Localization.coreString("model.size.parakeetTDT06BV3", fallback: "~475 MB")
+        case .parakeetTDT06BV3: Localization.coreString("model.size.parakeetTDT06BV3", fallback: "~483 MB")
+        case .parakeetUltra: Localization.coreString("model.size.parakeetUltra", fallback: "~632 MB")
+        case .cohereTranscribe2Nano: Localization.coreString("model.size.cohereTranscribe2Nano", fallback: "~530 MB")
+        case .cohereTranscribe2: Localization.coreString("model.size.cohereTranscribe2", fallback: "~4.26 GB")
         }
     }
 
@@ -303,7 +320,7 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
                 "model.preparationTime.parakeetTDT06BV3",
                 fallback: "under a minute on Apple Silicon"
             )
-        case .baseEN, .smallEN, .distilLargeV3Turbo, .largeV3Turbo:
+        default:
             nil
         }
     }
@@ -314,7 +331,7 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
         switch self {
         case .baseEN, .smallEN, .distilLargeV3Turbo, .largeV3Turbo:
             rawValue
-        case .parakeetTDT06BV3:
+        default:
             nil
         }
     }
@@ -325,7 +342,7 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
 
     public var isSupportedOnCurrentHardware: Bool {
         switch self {
-        case .parakeetTDT06BV3:
+        case .parakeetTDT06BV3, .parakeetUltra, .cohereTranscribe2Nano, .cohereTranscribe2:
             #if arch(arm64)
             true
             #else
@@ -340,7 +357,7 @@ public enum OnDeviceModel: String, Codable, CaseIterable, Sendable {
     public var isEnglishOnly: Bool {
         switch self {
         case .baseEN, .smallEN: true
-        case .distilLargeV3Turbo, .largeV3Turbo, .parakeetTDT06BV3: false
+        default: false
         }
     }
 }

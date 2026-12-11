@@ -1,3 +1,4 @@
+import FluidAudio
 import Foundation
 import Testing
 @testable import PlainsayCore
@@ -50,8 +51,8 @@ struct OnDeviceModelTests {
         #expect(PlainsaySettings(defaults: defaults).model == .largeV3Turbo)
 
         settings.spokenLanguages = ["pl-PL", "en-US"]
-        let expected: OnDeviceModel = OnDeviceModel.parakeetTDT06BV3.isSupportedOnCurrentHardware
-            ? .parakeetTDT06BV3 : .largeV3Turbo
+        let expected: OnDeviceModel = OnDeviceModel.parakeetUltra.isSupportedOnCurrentHardware
+            ? .parakeetUltra : .largeV3Turbo
         let resumedSetup = PlainsaySettings(defaults: defaults)
         #expect(resumedSetup.model == expected)
         #expect(defaults.object(forKey: "model") == nil)
@@ -109,21 +110,87 @@ struct OnDeviceModelTests {
 
         #expect(!model.isEnglishOnly)
         #expect(!model.supportsDecoderPrompt)
-        #expect(model.approximateSize.contains("475"))
+        #expect(model.approximateSize.contains("483"))
+    }
+
+    private var expectedRecommendation: OnDeviceModel {
+        OnDeviceModel.parakeetUltra.isSupportedOnCurrentHardware ? .parakeetUltra : .largeV3Turbo
+    }
+
+    @Test("Ultra is the default across the Parakeet language set")
+    func ultraDefault() {
+        #expect(DictationTuning.defaultModel == .parakeetUltra)
+        #expect(OnDeviceModel.parakeetLanguageCodes.count == 25)
+        for language in Language.allCases {
+            let expected = ["be", "bs", "sr"].contains(language.rawValue) ? .largeV3Turbo : expectedRecommendation
+            #expect(OnDeviceModel.recommended(for: [language.rawValue]) == expected)
+        }
+    }
+
+    @Test("New model sizes and capabilities match the downloaded variants")
+    func newModelMetadata() {
+        for (model, size) in [
+            (OnDeviceModel.parakeetUltra, "632"),
+            (.cohereTranscribe2Nano, "530"),
+            (.cohereTranscribe2, "4.26"),
+        ] {
+            #expect(!model.isEnglishOnly)
+            #expect(!model.supportsDecoderPrompt)
+            #expect(model.whisperKitModelID == nil)
+            #expect(model.approximateSize.replacingOccurrences(of: ",", with: ".").contains(size))
+            #expect(model.isSupportedOnCurrentHardware == OnDeviceModel.parakeetTDT06BV3.isSupportedOnCurrentHardware)
+        }
+        let cohereCodes = Set(CohereAsrConfig.Language.allCases.map(\.rawValue))
+        #expect(cohereCodes == Set(["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]))
+    }
+
+    @Test("Factory selects the requested Parakeet weights and preserves the language hint")
+    func factoryParakeetVariants() throws {
+        let settings = makeSettings()
+        for (model, variant) in [(OnDeviceModel.parakeetUltra, ParakeetEngine.Model.ultra), (.parakeetTDT06BV3, .v3)] {
+            settings.model = model
+            for (languages, expected) in [(["pl-PL"], "pl"), (["pl", "en"], nil)] {
+                settings.spokenLanguages = languages
+                let engine = try #require(ProviderFactory.makeOnDeviceEngine(settings) { _ in } as? ParakeetEngine)
+                #expect(engine.model == variant)
+                #expect(engine.configuredLanguage == expected)
+            }
+        }
+    }
+
+    @Test("Factory routes Cohere variants and only prompts with one supported language")
+    func factoryCohereVariants() throws {
+        let settings = makeSettings()
+        let scenarios: [([String], CohereAsrConfig.Language?)] = [
+            (["pl-PL"], .polish), (["en-US", "en-GB"], .english), (["ja"], .japanese),
+            (["en", "pl"], nil), (["uk"], nil), ([], nil),
+        ]
+        for (model, variant) in [
+            (OnDeviceModel.cohereTranscribe2Nano, CohereEngine.Model.transcribe2Nano),
+            (.cohereTranscribe2, .transcribe2),
+        ] {
+            settings.model = model
+            for (languages, expected) in scenarios {
+                settings.spokenLanguages = languages
+                let engine = try #require(ProviderFactory.makeOnDeviceEngine(settings) { _ in } as? CohereEngine)
+                #expect(engine.model == variant)
+                #expect(engine.configuredLanguage == expected)
+            }
+        }
     }
 
     @Test("No languages chosen yet recommends Parakeet")
     func recommendsParakeetByDefault() {
-        #expect(OnDeviceModel.recommended(for: []) == .parakeetTDT06BV3)
+        #expect(OnDeviceModel.recommended(for: []) == expectedRecommendation)
     }
 
     @Test("Languages Parakeet actually covers still recommend Parakeet")
     func recommendsParakeetWhenCovered() {
-        #expect(OnDeviceModel.recommended(for: ["pl", "en"]) == .parakeetTDT06BV3)
-        #expect(OnDeviceModel.recommended(for: ["de"]) == .parakeetTDT06BV3)
+        #expect(OnDeviceModel.recommended(for: ["pl", "en"]) == expectedRecommendation)
+        #expect(OnDeviceModel.recommended(for: ["de"]) == expectedRecommendation)
         // Region-qualified codes match on the primary subtag, same as
         // SupportedLanguage.primaryCode elsewhere.
-        #expect(OnDeviceModel.recommended(for: ["pt-BR"]) == .parakeetTDT06BV3)
+        #expect(OnDeviceModel.recommended(for: ["pt-BR"]) == expectedRecommendation)
     }
 
     @Test("A language outside Parakeet's coverage recommends Whisper instead")

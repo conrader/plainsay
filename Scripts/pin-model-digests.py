@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates Sources/PlainsayCore/Resources/model-digests.json.
+"""Regenerates Sources/PlainsayCore/ModelDigests.swift.
 
 Speech models are downloaded at first run and executed. Neither WhisperKit nor
 FluidAudio verifies what it just fetched: WhisperKit hashes a file only to
@@ -40,8 +40,7 @@ import urllib.request
 
 API = "https://huggingface.co/api/models"
 
-# Every model the app can download. Keys are `OnDeviceModel.rawValue`, except
-# the Parakeet entry, whose files come from FluidAudio's own repo.
+# Every model the app can download, keyed by OnDeviceModel.rawValue.
 MODELS = {
     "openai_whisper-base.en": ("argmaxinc/whisperkit-coreml", "openai_whisper-base.en"),
     "openai_whisper-small.en": ("argmaxinc/whisperkit-coreml", "openai_whisper-small.en"),
@@ -54,6 +53,15 @@ MODELS = {
         "openai_whisper-large-v3-v20240930_turbo_632MB",
     ),
     "nvidia_parakeet-tdt-0.6b-v3": ("FluidInference/parakeet-tdt-0.6b-v3-coreml", ""),
+    "moondream_parakeet-ultra": ("FluidInference/parakeet-ultra-coreml", ""),
+    "CohereLabs_cohere-transcribe-2.0-nano": ("FluidInference/cohere-transcribe-2.0-nano-coreml", "q8"),
+    "CohereLabs_cohere-transcribe-2.0": ("FluidInference/cohere-transcribe-2.0-coreml", "f16"),
+}
+
+BENCHMARK_REVISIONS = {
+    "moondream_parakeet-ultra": "95eaa59a39d4394f047a4dc5cce480388a60d1b6",
+    "CohereLabs_cohere-transcribe-2.0-nano": "98f452ae43451bd13c66d9a9ef697f439c5e8a61",
+    "CohereLabs_cohere-transcribe-2.0": "ac0591f6573091690500983ac4645e098f51cecc",
 }
 
 # What FluidAudio actually fetches, by top-level path. Its repo also carries
@@ -63,16 +71,26 @@ MODELS = {
 # load. This mirrors `ModelNames.ASR.requiredModelsV3(precision: .int8)` plus
 # the config and vocabulary files it downloads beside them — re-check it when
 # FluidAudio is bumped (ParakeetLayoutDump prints the real layout).
+PARAKEET_FILES = {
+    "Preprocessor.mlmodelc",
+    "Encoder.mlmodelc",
+    "Decoder.mlmodelc",
+    "JointDecisionv3.mlmodelc",
+    "config.json",
+    "parakeet_vocab.json",
+    "parakeet_v3_vocab.json",
+}
+# Dictation loads only the text transcription components, as in the benchmark.
+COHERE_FILES = {
+    "cohere_encoder_v3.mlmodelc",
+    "cohere_decoder_cache_external_v4.mlmodelc",
+    "vocab.json",
+}
 DOWNLOADED = {
-    "nvidia_parakeet-tdt-0.6b-v3": {
-        "Preprocessor.mlmodelc",
-        "Encoder.mlmodelc",
-        "Decoder.mlmodelc",
-        "JointDecisionv3.mlmodelc",
-        "config.json",
-        "parakeet_vocab.json",
-        "parakeet_v3_vocab.json",
-    },
+    "nvidia_parakeet-tdt-0.6b-v3": PARAKEET_FILES,
+    "moondream_parakeet-ultra": PARAKEET_FILES,
+    "CohereLabs_cohere-transcribe-2.0-nano": COHERE_FILES,
+    "CohereLabs_cohere-transcribe-2.0": COHERE_FILES,
 }
 
 # Emitted as Swift source, not as a bundled resource.
@@ -170,7 +188,7 @@ def build():
     }
     for name, (repo, path) in MODELS.items():
         sys.stderr.write(f"pinning {name} from {repo}...\n")
-        commit = head_commit(repo)
+        commit = BENCHMARK_REVISIONS.get(name) or head_commit(repo)
         manifest["models"][name] = {
             "repo": repo,
             "commit": commit,
@@ -190,13 +208,13 @@ def main():
         current = MANIFEST.read_text() if MANIFEST.exists() else ""
         if current != swift:
             sys.stderr.write(
-                "model-digests.json is out of date with the upstream repositories.\n"
+                "ModelDigests.swift is out of date with the upstream repositories.\n"
                 "This is expected when a model is republished; review what changed "
                 "before regenerating, because the whole point of the pin is that a "
                 "change is visible.\n"
             )
             return 1
-        sys.stderr.write("model-digests.json matches upstream\n")
+        sys.stderr.write("ModelDigests.swift matches upstream\n")
         return 0
 
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)

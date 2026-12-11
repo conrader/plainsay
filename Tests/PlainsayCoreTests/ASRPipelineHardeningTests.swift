@@ -173,24 +173,14 @@ struct ASRPipelineHardeningTests {
 
     // MARK: - ParakeetEngine
 
-    @Test("Parakeet model directory resolution prefers the v3 folder over older sibling caches")
-    func parakeetResolvePrefersV3Sibling() throws {
-        let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("plainsay-parakeet-resolve-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
+    @Test("Parakeet variants use distinct directories and preserve the v3 cache path")
+    func parakeetVariantsUseSeparateCaches() {
+        let root = URL(fileURLWithPath: "/tmp/plainsay-model-cache")
+        let ultra = ParakeetEngine.modelDirectory(for: .ultra, cacheRoot: root)
+        let v3 = ParakeetEngine.modelDirectory(for: .v3, cacheRoot: root)
 
-        let reported = root.appending(path: "reported")
-        let olderV2 = root.appending(path: "parakeet-tdt-0.6b-v2")
-        let targetV3 = root.appending(path: "parakeet-tdt-0.6b-v3")
-        for dir in [reported, olderV2, targetV3] {
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        }
-        try Data("{}".utf8).write(to: olderV2.appending(path: "parakeet_vocab.json"))
-        try Data("{}".utf8).write(to: targetV3.appending(path: "parakeet_vocab.json"))
-
-        let resolved = ParakeetEngine.resolveModelDirectory(from: reported)
-        #expect(resolved.resolvingSymlinksInPath().path == targetV3.resolvingSymlinksInPath().path)
+        #expect(v3 == root.appending(path: "parakeet-tdt-0.6b-v3"))
+        #expect(ultra == root.appending(path: "parakeet-ultra"))
     }
 
     // MARK: - TermDictionary
