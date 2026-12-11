@@ -108,7 +108,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Offline Voice Dictation on Apple Silicon Macs", "description": "Run Whisper or NVIDIA Parakeet offline on Apple silicon Macs with Plainsay. Model speed, download size, pinned digest verification, and local setup.", "url": "https://plainsay.app/offline-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/offline-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Offline Voice Dictation on Apple Silicon Macs", "item": "https://plainsay.app/offline-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Plainsay work with Wi-Fi completely turned off?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After downloading a WhisperKit or NVIDIA Parakeet TDT 0.6B v3 speech model in Local mode, all audio capture and transcription run on your Apple silicon Mac (macOS 14+) with zero internet access. Keep Polishing off or point it at a local Ollama endpoint to stay 100% offline."}}, {"@type": "Question", "name": "Which Mac hardware and macOS version are required for offline dictation?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay requires an Apple silicon Mac (M1 or newer) running macOS 14 (Sonoma) or later. The native Swift (AppKit and SwiftUI) client runs WhisperKit via CoreML/Metal and Parakeet via FluidAudio directly on-device."}}, {"@type": "Question", "name": "How does Plainsay verify downloaded offline speech models?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay checks every downloaded model file against compiled-in digests (SHA-256 for large weight files and git-blob SHA-1 for smaller files) in the MIT-licensed Swift source before loading it. You can inspect the exact pins in the repository or install the signed and notarized app via DMG or brew install --cask conrader/plainsay/plainsay."}}, {"@type": "Question", "name": "Is offline mode limited in minutes, features, or recording length?", "acceptedAnswer": {"@type": "Answer", "text": "No. Offline Local mode is free and unmetered with no account required, supporting continuous recordings of up to 10 minutes each, per-app profiles, custom vocabulary, and local History. Optional Plainsay Cloud (US$4/month or US$40/year, VAT included) is only needed if you want hosted models."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Offline Voice Dictation on Apple Silicon Macs", "description": "Run Whisper or NVIDIA Parakeet offline on Apple silicon Macs with Plainsay. Model speed, download size, pinned digest verification, and local setup.", "url": "https://plainsay.app/offline-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-11", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/offline-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Offline Voice Dictation on Apple Silicon Macs", "item": "https://plainsay.app/offline-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Plainsay work with Wi-Fi completely turned off?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After downloading a WhisperKit or NVIDIA Parakeet TDT 0.6B v3 speech model in Local mode, all audio capture and transcription run on your Apple silicon Mac (macOS 14+) with zero internet access. Keep Polishing off or point it at a local Ollama endpoint to stay 100% offline."}}, {"@type": "Question", "name": "Which Mac hardware and macOS version are required for offline dictation?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay requires an Apple silicon Mac (M1 or newer) running macOS 14 (Sonoma) or later. The native Swift (AppKit and SwiftUI) client runs WhisperKit via CoreML/Metal and Parakeet via FluidAudio directly on-device."}}, {"@type": "Question", "name": "How does Plainsay verify downloaded offline speech models?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay checks every downloaded model file against compiled-in digests (SHA-256 for large weight files and git-blob SHA-1 for smaller files) in the MIT-licensed Swift source before loading it. You can inspect the exact pins in the repository or install the signed and notarized app via DMG or brew install --cask conrader/plainsay/plainsay."}}, {"@type": "Question", "name": "Is offline mode limited in minutes, features, or recording length?", "acceptedAnswer": {"@type": "Answer", "text": "No. Offline Local mode is free and unmetered with no account required, supporting continuous recordings of up to 10 minutes each, per-app profiles, custom vocabulary, and local History. Optional Plainsay Cloud (US$4/month or US$40/year, VAT included) is only needed if you want hosted models."}}]}]}</script>
 </head>
 <body>
 <div class="page">
@@ -129,7 +129,7 @@
     <header class="hero">
       <div class="eyebrow">Offline Mac dictation</div>
       <h1>Offline voice dictation on Apple Silicon Macs.</h1>
-      <p class="sub">Plainsay is a 12 MB native Swift app that runs Whisper or NVIDIA Parakeet locally through Core ML. After a one-time verified model download, speech recognition works offline with no account and no per-word meter.</p>
+      <p class="sub">Plainsay is a 12 MB native Swift app that runs <strong>Parakeet Ultra</strong> (default), Parakeet v3, opt-in <strong><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Nano &amp; Full</a></strong>, or <strong>Whisper</strong> locally through Core ML. After a one-time verified model download, speech recognition works offline with no account and no per-word meter.</p>
       <div class="cta-row">
         <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
         <span class="note">macOS 14+ · Apple silicon · MIT licensed</span>
@@ -137,8 +137,8 @@
     </header>
 
     <section>
-      <h2 class="big">Whisper vs. NVIDIA Parakeet on Apple Silicon</h2>
-      <p>Local mode ships two Core ML speech runtimes — <strong>Whisper</strong> through <a href="https://github.com/argmaxinc/WhisperKit">WhisperKit</a> and <strong>NVIDIA Parakeet TDT 0.6B v3</strong> through <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a>. You choose which model runs on your Mac.</p>
+      <h2 class="big">Parakeet Ultra, Cohere 2.0, and Whisper on Apple Silicon</h2>
+      <p>Local mode in Plainsay <a href="/changelog/0.2.41/">v0.2.41</a> ships <strong>8 on-device models</strong> across two Core ML speech runtimes — <strong>Parakeet Ultra</strong> (default), <strong>Parakeet TDT 0.6B v3</strong>, and opt-in <strong><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Nano &amp; Full</a></strong> through <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a>, plus four <strong>Whisper</strong> models through <a href="https://github.com/argmaxinc/WhisperKit">WhisperKit</a>. You choose which model runs on your Mac.</p>
       <div class="table-wrap" role="region" aria-label="On-device speech models in Plainsay" tabindex="0">
         <table>
           <thead>
@@ -151,42 +151,104 @@
           </thead>
           <tbody>
             <tr>
+              <th scope="row">Parakeet Ultra (default)</th>
+              <td>FluidAudio (Apple silicon only)</td>
+              <td>25 European languages (default on Apple silicon since v0.2.41)</td>
+              <td class="num">632.2 MB</td>
+            </tr>
+            <tr>
               <th scope="row">NVIDIA Parakeet TDT 0.6B v3 (int8)</th>
               <td>FluidAudio (Apple silicon only)</td>
-              <td>Multilingual (recommended default for Polish + English)</td>
-              <td class="num">~475 MB</td>
+              <td>25 European languages</td>
+              <td class="num">483.1 MB</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Nano</a> (opt-in)</th>
+              <td>FluidAudio (Apple silicon only)</td>
+              <td>14 languages (Apache 2.0)</td>
+              <td class="num">529.8 MB</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Full</a> (opt-in)</th>
+              <td>FluidAudio (Apple silicon only)</td>
+              <td>14 languages (Apache 2.0, lowest WER)</td>
+              <td class="num">4.26 GB</td>
             </tr>
             <tr>
               <th scope="row">Whisper Large v3 Turbo</th>
               <td>WhisperKit</td>
-              <td>Broad multilingual coverage</td>
-              <td class="num">~632 MB</td>
+              <td>99 languages (global coverage)</td>
+              <td class="num">632 MB</td>
             </tr>
             <tr>
               <th scope="row">Whisper Distil Large v3 Turbo</th>
               <td>WhisperKit</td>
-              <td>Multilingual, faster Whisper option</td>
-              <td class="num">~600 MB</td>
+              <td>99 languages, faster Whisper option</td>
+              <td class="num">600 MB</td>
             </tr>
             <tr>
               <th scope="row">Whisper Small (English)</th>
               <td>WhisperKit</td>
               <td>English only</td>
-              <td class="num">~480 MB</td>
+              <td class="num">480 MB</td>
             </tr>
             <tr>
               <th scope="row">Whisper Base (English)</th>
               <td>WhisperKit</td>
               <td>English only, smallest footprint</td>
-              <td class="num">~150 MB</td>
+              <td class="num">150 MB</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p>During setup, <code>OnDeviceModel.recommended(for:)</code> checks the languages you speak against FluidAudio’s <code>Language.allCases</code>. If your languages fall outside Parakeet’s coverage, Plainsay recommends Whisper automatically.</p>
+      <p>During setup, <code>OnDeviceModel.recommended(for:)</code> checks the languages you speak against Parakeet’s 25 European languages and recommends <strong>Parakeet Ultra</strong> on Apple silicon, or <strong>Whisper Large v3 Turbo</strong> if your languages fall outside that set.</p>
 
       <h3 class="sub">Measured speed and accuracy</h3>
-      <p>Plainsay publishes two reproducible on-device measurements with full methodology and source pins:</p>
+      <p>Plainsay publishes reproducible on-device measurements with full methodology and source pins. On December 11, 2026 (Mac mini M4, 16 GiB, FluidAudio <code>21da845be</code>, 50 English LibriSpeech + 100 Polish FLEURS clips):</p>
+      <div class="table-wrap" role="region" aria-label="Apple M4 4-model benchmark comparison" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model (2026-12-11 M4 run)</th>
+              <th scope="col" class="num">EN WER</th>
+              <th scope="col" class="num">PL WER</th>
+              <th scope="col" class="num">Mean latency</th>
+              <th scope="col" class="num">Real-time speed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Parakeet TDT 0.6B v3</th>
+              <td class="num">2.50%</td>
+              <td class="num">5.97%</td>
+              <td class="num">84 ms</td>
+              <td class="num">104.7×</td>
+            </tr>
+            <tr>
+              <th scope="row">Parakeet Ultra (default)</th>
+              <td class="num">2.40%</td>
+              <td class="num">4.78%</td>
+              <td class="num">87 ms</td>
+              <td class="num">101.0×</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Nano</a></th>
+              <td class="num">2.50%</td>
+              <td class="num">4.40%</td>
+              <td class="num">305 ms</td>
+              <td class="num">28.8×</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Full</a></th>
+              <td class="num">2.10%</td>
+              <td class="num">2.17%</td>
+              <td class="num">1.806 s</td>
+              <td class="num">4.9×</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Earlier WhisperKit vs. Parakeet v3 reference runs:</p>
       <div class="table-wrap" role="region" aria-label="Measured on-device benchmarks" tabindex="0">
         <table>
           <thead>
@@ -302,7 +364,7 @@
 
     <section>
       <h2 class="kicker">Related guides</h2>
-      <p><a href="/parakeet-vs-whisper-mac/">NVIDIA Parakeet v3 vs. Whisper on Apple Silicon</a> — compare all 5 local models, download sizes, and language coverage. <a href="/dictation-for-legal-medical/">Offline dictation for legal, medical &amp; regulated work</a> — Private next dictation, History off/retention, and local Ollama Polishing. <a href="/dictation-for-students/">Free offline dictation for students &amp; researchers</a> — 10-minute capture in Docs, Word, Obsidian, Notion, and Overleaf. <a href="/accessibility-mac-dictation/">Hands-free &amp; RSI-friendly Mac dictation</a> — tap-to-toggle hotkeys, foot-pedal presets, and Voice Filter. <a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/dictation-for-writers/">Dictation for writers &amp; journalists</a> — offline long-form drafting in Scrivener, Ulysses, iA Writer, Google Docs, Pages, and Word. <a href="/dictation-for-obsidian-notion/">Dictation for Obsidian, Notion &amp; Apple Notes</a> — PKM daily notes and per-app profiles. <a href="/how-it-works/">How it works</a> — engine internals and paste insertion. <a href="/why-on-device/">Why on-device</a> — full privacy and storage details. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside seventeen alternatives.</p>
+      <p><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 on Mac</a> — Nano &amp; Full M4 benchmarks, 14 languages, Apache 2.0 license, and setup. <a href="/parakeet-vs-whisper-mac/">Parakeet Ultra, Parakeet v3, Cohere 2.0 &amp; Whisper on Apple Silicon</a> — compare all 8 local models, download sizes, and language coverage. <a href="/dictation-for-legal-medical/">Offline dictation for legal, medical &amp; regulated work</a> — Private next dictation, History off/retention, and local Ollama Polishing. <a href="/dictation-for-students/">Free offline dictation for students &amp; researchers</a> — 10-minute capture in Docs, Word, Obsidian, Notion, and Overleaf. <a href="/accessibility-mac-dictation/">Hands-free &amp; RSI-friendly Mac dictation</a> — tap-to-toggle hotkeys, foot-pedal presets, and Voice Filter. <a href="/dictation-for-developers/">Dictation for developers</a> — terminals, IDEs, per-app profiles, and custom vocabulary. <a href="/dictation-for-writers/">Dictation for writers &amp; journalists</a> — offline long-form drafting in Scrivener, Ulysses, iA Writer, Google Docs, Pages, and Word. <a href="/dictation-for-obsidian-notion/">Dictation for Obsidian, Notion &amp; Apple Notes</a> — PKM daily notes and per-app profiles. <a href="/how-it-works/">How it works</a> — engine internals and paste insertion. <a href="/why-on-device/">Why on-device</a> — full privacy and storage details. <a href="/compare/">Compare Mac dictation apps</a> — Plainsay alongside twenty-nine alternatives.</p>
     </section>
 
     <div class="final">

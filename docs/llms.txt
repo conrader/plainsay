@@ -1,15 +1,17 @@
 # Plainsay
 
-> Plainsay is a free, MIT-licensed dictation app for Mac. In Local mode,
-> Whisper or Parakeet transcribes entirely on your Mac — no account or
-> subscription. Optional Plainsay Cloud sends recorded audio for hosted
-> transcription and transcript text for hosted Polishing, without a
-> transcription-model download, for US$4/month or US$40/year (VAT included),
-> with 900 transcription minutes per rolling 30 days.
+> Plainsay is a free, MIT-licensed dictation app for Mac. In Local mode (v0.2.41),
+> 8 verified on-device Core ML models—Parakeet Ultra (default on Apple silicon),
+> Parakeet v3, opt-in Cohere Transcribe 2.0 Nano & Full, and four WhisperKit
+> models—transcribe entirely on your Mac with no account or subscription. Optional
+> Plainsay Cloud sends recorded audio for hosted transcription and transcript text
+> for hosted Polishing, without a transcription-model download, for US$4/month or
+> US$40/year (VAT included), with 900 transcription minutes per rolling 30 days.
 
 Plainsay is a from-scratch Swift/SwiftUI menu-bar app: global hotkey capture,
-a choice of local Core ML transcription (WhisperKit or NVIDIA Parakeet TDT
-0.6B v3 via FluidAudio), hosted transcription, an optional Polishing pass that
+a choice of 8 local Core ML speech models (Parakeet Ultra default, Parakeet TDT
+0.6B v3, and opt-in Cohere Transcribe 2.0 Nano & Full via FluidAudio; plus four
+OpenAI Whisper models via WhisperKit), hosted transcription, an optional Polishing pass that
 turns spoken language into written language, an out-of-list language guard,
 Cloud-gated Auto-translate and automatic email layout, and paste-based text insertion.
 The client is fully open source; a separate, deliberately opt-in Plainsay
@@ -85,7 +87,8 @@ compare active recording time with the samples actually captured.
 - [Local Whisper & Parakeet dictation for Mac](https://plainsay.app/whisper-mac-dictation/): WhisperKit (OpenAI Whisper on Core ML / Apple Neural Engine) vs. FluidAudio NVIDIA Parakeet TDT 0.6B v3 (int8, 23 pinned files), compiled-in SHA-256 and git-blob SHA-1 model verification, free Local mode, optional Cloud, and honest Apple Silicon tradeoffs
 - [Private voice dictation for Mac](https://plainsay.app/private-mac-dictation/): keeping confidential notes on-device in free Local mode, v0.2.39 Private next dictation and per-app profiles, compiled-in model verification, and optional zero-data-retention Cloud boundaries without overstated compliance claims
 - [Hands-free & RSI-friendly voice dictation on Mac](https://plainsay.app/accessibility-mac-dictation/): tap-to-toggle and hybrid hotkey modes, single-key foot-pedal presets (including F13), on-device Voice Filter, output muting, custom vocabulary, remembered corrections, and free MIT-licensed Local mode for carpal tunnel, RSI, and motor accessibility
-- [NVIDIA Parakeet v3 vs. Whisper on Apple Silicon Mac](https://plainsay.app/parakeet-vs-whisper-mac/): exact comparison of all 5 on-device models shipped in Plainsay (FluidAudio Parakeet TDT 0.6B v3 int8 vs. WhisperKit Large v3 Turbo, Distil Large v3 Turbo, Small EN, and Base EN), download sizes, 25 vs. 99 languages, decoder prompt support, wrong-language retry, M4 benchmarks, and compiled-in SHA-256 + git-blob SHA-1 digest verification
+- [NVIDIA Parakeet v3 vs. Whisper on Apple Silicon Mac](https://plainsay.app/parakeet-vs-whisper-mac/): exact comparison of all 8 on-device models shipped in Plainsay v0.2.41 (Parakeet Ultra default, Parakeet TDT 0.6B v3, opt-in Cohere Transcribe 2.0 Nano & Full, and four WhisperKit models), download sizes, 14 vs. 25 vs. 99 languages, decoder prompt support, wrong-language retry, 2026-12-11 M4 benchmarks, and compiled-in SHA-256 + git-blob SHA-1 digest verification
+- [Cohere Transcribe 2.0 on Mac (Apple Silicon)](https://plainsay.app/cohere-transcribe-mac/): opt-in Cohere Transcribe 2.0 Nano (529.8 MB, 305 ms, 4.40% PL WER) and Full (4.26 GB, 1.806 s, 2.17% PL WER) on Apple silicon Macs, 14 supported languages, Apache 2.0 license, compiled-in SHA-256 verification, and honest speed-vs-accuracy guidance vs. Parakeet Ultra and WhisperKit
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
 - [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation, macOS Voice Control, Talon Voice, Typeless, AudioPen, Voicenotes, Vibe, Whispering, Otter.ai, Buzz, Granola, OpenWhispr, Muesli, SpeechPulse, and Letterly — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
