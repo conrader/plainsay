@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cohere Transcribe 2.0 on Mac (Apple Silicon) — Plainsay</title>
+<meta name="description" content="Run Cohere Transcribe 2.0 Nano and Full locally on Apple silicon Macs with Plainsay v0.2.41: M4 WER &amp; latency benchmarks, 14 languages, Apache 2.0, and SHA-256.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plainsay">
+<meta property="og:title" content="Cohere Transcribe 2.0 on Mac (Apple Silicon) — Plainsay">
+<meta property="og:description" content="Run Cohere Transcribe 2.0 Nano and Full locally on Apple silicon Macs with Plainsay v0.2.41: M4 WER &amp; latency benchmarks, 14 languages, Apache 2.0, and SHA-256.">
+<meta property="og:url" content="https://plainsay.app/cohere-transcribe-mac/">
+<meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cohere Transcribe 2.0 on Mac (Apple Silicon) — Plainsay">
+<meta name="twitter:description" content="Run Cohere Transcribe 2.0 Nano and Full locally on Apple silicon Macs with Plainsay v0.2.41: M4 WER &amp; latency benchmarks, 14 languages, Apache 2.0, and SHA-256.">
+<meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plainsay.app/cohere-transcribe-mac/">
+<style>
+  :root{
+    --ink:#14161a; --bone:#f2efe9; --slate:#7a8194; --signal:#6fd3c7; --ember:#e8896b;
+    --sys-accent:#0a84ff; --hairline:rgba(255,255,255,0.16); --label-secondary:#a8aebd;
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace; --radius-card:18px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0,0,0.58,1); --dur-phase:180ms;
+    --win:rgba(111,211,199,0.10); --win-line:rgba(111,211,199,0.30);
+    --warn:rgba(232,137,107,0.10); --warn-line:rgba(232,137,107,0.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--bone);text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--bone)}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:760px;padding:0 32px;display:flex;flex-direction:column}
+  @media(max-width:620px){.wrap{padding:0 20px}}
+  nav.top{display:flex;align-items:center;gap:10px;padding:30px 0;width:100%;max-width:920px}
+  nav.top .word{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  nav.top .word a{text-decoration:none;color:var(--bone)}
+  nav.top .spacer{flex:1}
+  nav.top .links{display:flex;align-items:center;gap:22px;font-size:13px}
+  nav.top .links a{text-decoration:none;color:var(--bone);opacity:.9}
+  nav.top .links a:hover{opacity:1;text-decoration:underline;text-decoration-color:rgba(242,239,233,0.35)}
+  @media(max-width:480px){nav.top .links{gap:14px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font-ui);font-weight:500;line-height:1;text-decoration:none;cursor:pointer;transition:filter var(--dur-phase) var(--ease-out);height:30px;padding:0 16px;border-radius:7px;font-size:13px;background:var(--sys-accent);border:1px solid transparent;color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+  .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 7px 5px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--hairline);border-radius:8px}
+  .brew-install code{background:none;padding:0;font-size:12.5px;color:var(--bone);min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .brew-copy{flex-shrink:0;border:1px solid var(--hairline);background:rgba(255,255,255,0.07);color:var(--signal);border-radius:6px;padding:4px 10px;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-phase) var(--ease-out),color var(--dur-phase) var(--ease-out),border-color var(--dur-phase) var(--ease-out)}
+  .brew-copy:hover{background:rgba(111,211,199,0.16);border-color:var(--win-line)}
+  .brew-copy[data-copied="true"]{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  header.hero{padding:64px 0 20px;display:flex;flex-direction:column;gap:18px}
+  header.hero .eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:1.1px;color:var(--signal);text-transform:uppercase}
+  header.hero h1{margin:0;font-size:44px;line-height:1.13;font-weight:700;letter-spacing:-1px;text-wrap:balance}
+  header.hero .sub{margin:0;font-size:18px;line-height:1.6;color:var(--label-secondary);text-wrap:pretty}
+  @media(max-width:620px){header.hero h1{font-size:32px}}
+  section{border-top:1px solid var(--hairline);padding:40px 0 44px}
+  section:first-of-type{border-top:none}
+  h2.big{margin:0 0 12px;font-size:23px;font-weight:650;letter-spacing:-0.4px}
+  h3.sub{margin:24px 0 8px;font-size:16px;font-weight:650;color:var(--bone)}
+  p{font-size:16px;line-height:1.7;color:var(--bone)}
+  p.dim{color:var(--label-secondary)}
+  .kicker{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--slate)}
+  .flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;margin:18px 0;font-family:var(--font-mono);font-size:13px}
+  .flow .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--hairline)}
+  .flow .step:last-child{border-bottom:none}
+  .flow .where{flex:0 0 128px;font-weight:600;letter-spacing:0.5px}
+  .flow .where.local{color:var(--signal)}
+  .flow .where.cloud{color:var(--ember)}
+  .flow .what{color:var(--label-secondary);line-height:1.55}
+  .callout{border:1px solid var(--warn-line);background:var(--warn);border-radius:var(--radius-card);padding:18px 20px;margin:18px 0;font-size:15px;line-height:1.65}
+  .callout.win{border-color:var(--win-line);background:var(--win)}
+  .callout .t{font-weight:650;margin-bottom:5px}
+  ul.plain, ol.plain{padding-left:22px;margin:12px 0}
+  ul.plain li, ol.plain li{margin:10px 0;font-size:16px;line-height:1.65}
+  ul.plain li b, ol.plain li b{color:var(--signal)}
+  code{font-family:var(--font-mono);font-size:0.9em;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:5px}
+  pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(255,255,255,0.04);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;overflow-x:auto;margin:14px 0;color:var(--bone)}
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--hairline);border-radius:var(--radius-card)}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  th, td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  tr:last-child td, tr:last-child th{border-bottom:none}
+  thead th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.4px;text-transform:uppercase;color:var(--slate);background:rgba(255,255,255,0.03)}
+  tbody th{font-weight:600;color:var(--bone)}
+  td{color:var(--label-secondary)}
+  td.num, th.num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+  .note{font-size:13.5px;color:var(--slate);line-height:1.6}
+  .faq{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .faq details{border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 18px;background:rgba(255,255,255,0.02)}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;color:var(--bone);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{margin:10px 0 0;font-size:15px;color:var(--label-secondary)}
+  .final{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 0 56px}
+  .final .headline{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.4px}
+  .final .req{font-size:12px;color:var(--slate)}
+  footer{border-top:1px solid var(--hairline);padding:28px 0 44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:920px}
+  footer .text{font-size:12px;color:var(--slate)}
+  footer .spacer{flex:1}
+  footer .links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:12px}
+  footer .links a{color:var(--slate);text-decoration:none}
+  footer .links a:hover{color:var(--bone)}
+  footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
+  @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Cohere Transcribe 2.0 on Mac (Apple Silicon): Nano vs. Full Benchmarks & Setup", "description": "Run Cohere Transcribe 2.0 Nano and Full locally on Apple silicon Macs with Plainsay v0.2.41: M4 WER & latency benchmarks, 14 languages, Apache 2.0, and SHA-256.", "url": "https://plainsay.app/cohere-transcribe-mac/", "inLanguage": "en", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/cohere-transcribe-mac/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Cohere Transcribe 2.0 on Mac", "item": "https://plainsay.app/cohere-transcribe-mac/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How fast are Cohere Transcribe 2.0 Nano and Full on Apple silicon?", "acceptedAnswer": {"@type": "Answer", "text": "In Plainsay’s 2026-12-11 Apple M4 benchmark (50 English LibriSpeech + 100 Polish FLEURS clips via FluidAudio 21da845be), Cohere Transcribe 2.0 Nano averaged 305 ms latency (28.8× real-time) and Cohere Transcribe 2.0 Full averaged 1.806 s (4.9× real-time), compared with 87 ms (101.0×) for Parakeet Ultra."}}, {"@type": "Question", "name": "Which languages do Cohere Transcribe 2.0 Nano and Full support?", "acceptedAnswer": {"@type": "Answer", "text": "Both Cohere Transcribe 2.0 models support 14 languages: Arabic, Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, and Vietnamese. If you select a spoken language outside that set, Plainsay’s Settings shows a localized unsupported-language warning."}}, {"@type": "Question", "name": "Why is Parakeet Ultra the default instead of Cohere Transcribe 2.0?", "acceptedAnswer": {"@type": "Answer", "text": "Parakeet Ultra is ~3.5× faster than Cohere Nano and ~20× faster than Cohere Full (87 ms vs. 305 ms / 1.806 s on M4) while covering 25 European languages in a 632.2 MB download. Cohere Nano (529.8 MB) and Full (4.26 GB) are opt-in in Settings for users who want lower Polish WER (4.40% / 2.17%) or Cohere’s 14-language set including Japanese, Korean, Chinese, Arabic, and Vietnamese."}}, {"@type": "Question", "name": "Are Cohere Transcribe 2.0 downloads verified before Core ML loads them?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Plainsay pins exact SHA-256 and git-blob SHA-1 digests for all 11 text-only files in both Cohere Transcribe 2.0 Nano and Full (cohere_encoder_v3.mlmodelc, cohere_decoder_cache_external_v4.mlmodelc, and vocab.json) inside the Apple-signed, notarized binary and deletes the download on any mismatch."}}, {"@type": "Question", "name": "What license do Cohere Transcribe 2.0 weights use?", "acceptedAnswer": {"@type": "Answer", "text": "Both Cohere Transcribe 2.0 and Cohere Transcribe 2.0 Nano weights are licensed under the Apache License 2.0. Plainsay’s Mac client itself is MIT licensed and free in Local mode with no account or subscription."}}]}]}</script>
+</head>
+<body>
+<div class="page">
+  <nav class="top">
+    <img src="/assets/logo.svg" alt="" width="28" height="28" style="display:block">
+    <span class="word"><a href="/">Plainsay</a></span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="https://github.com/conrader/plainsay" aria-label="Star Plainsay on GitHub">★ GitHub</a>
+      <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">On-device speech model guide</div>
+      <h1>Cohere Transcribe 2.0 on Apple Silicon Macs.</h1>
+      <p class="sub">Plainsay <a href="/changelog/0.2.41/">v0.2.41</a> adds opt-in <strong>Cohere Transcribe 2.0 Nano</strong> (529.8 MB) and <strong>Cohere Transcribe 2.0 Full</strong> (4.26 GB) via Core ML and FluidAudio—alongside the new <strong>Parakeet Ultra</strong> default, Parakeet v3, and four WhisperKit models. Here are the measured Apple M4 numbers, 14-language coverage, Apache 2.0 licensing, and honest tradeoffs.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="note">Free MIT Local mode · Apache 2.0 weights · macOS 14+, Apple silicon</span>
+    </header>
+
+    <section>
+      <h2 class="big">Apple M4 benchmark: Cohere 2.0 vs. Parakeet Ultra &amp; v3</h2>
+      <p>On December 11, 2026, we benchmarked all four FluidAudio Core ML models on a Mac mini (<code>Mac16,10</code>, Apple M4, 16 GiB, macOS 26.7.3) using FluidAudio revision <a href="https://github.com/FluidInference/FluidAudio/tree/21da845be254c736aa7f02e68e0b5e129f8deb6f"><code>21da845be</code></a> (which includes the Cohere Neural Engine re-export and output-lifetime fixes from PRs #1243 and #1247). Full methodology is in <a href="https://github.com/conrader/plainsay/blob/main/BENCHMARK.md">BENCHMARK.md</a>.</p>
+      <div class="table-wrap" role="region" aria-label="Apple M4 4-model benchmark comparison" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">EN WER</th>
+              <th scope="col" class="num">PL WER</th>
+              <th scope="col" class="num">Mean latency</th>
+              <th scope="col" class="num">Real-time speed</th>
+              <th scope="col" class="num">Download</th>
+              <th scope="col">License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Parakeet TDT 0.6B v3</th>
+              <td class="num">2.50%</td>
+              <td class="num">5.97%</td>
+              <td class="num">84 ms</td>
+              <td class="num">104.7×</td>
+              <td class="num">483.1 MB</td>
+              <td>CC BY 4.0</td>
+            </tr>
+            <tr>
+              <th scope="row">Parakeet Ultra (default)</th>
+              <td class="num">2.40%</td>
+              <td class="num">4.78%</td>
+              <td class="num">87 ms</td>
+              <td class="num">101.0×</td>
+              <td class="num">632.2 MB</td>
+              <td>CC BY 4.0</td>
+            </tr>
+            <tr>
+              <th scope="row">Cohere Transcribe 2.0 Nano</th>
+              <td class="num">2.50%</td>
+              <td class="num">4.40%</td>
+              <td class="num">305 ms</td>
+              <td class="num">28.8×</td>
+              <td class="num">529.8 MB</td>
+              <td>Apache 2.0</td>
+            </tr>
+            <tr>
+              <th scope="row">Cohere Transcribe 2.0 Full</th>
+              <td class="num">2.10%</td>
+              <td class="num">2.17%</td>
+              <td class="num">1.806 s</td>
+              <td class="num">4.9×</td>
+              <td class="num">4.26 GB</td>
+              <td>Apache 2.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Sample: 50 English LibriSpeech <code>test-clean</code> clips (1,002 reference words) + 100 Polish FLEURS <code>pl_pl</code> clips (1,842 reference words), verbatim mode with word timestamps disabled, 16 kHz mono Float32 PCM in memory. Mean latency pools both languages and includes the first inference after model preparation. Download size is decimal staged bytes (4,255.1 MB for Cohere Full). Relative to Parakeet v3 on Polish, paired 10,000-resample utterance bootstrap 95% CIs are: Parakeet Ultra −1.19 pp [−2.40, −0.16], Cohere Nano −1.57 pp [−2.87, −0.37], and Cohere Full −3.80 pp [−5.15, −2.57]; all English CIs cross zero. Both datasets are clean read speech without deliberate code-switching.</p>
+    </section>
+
+    <section>
+      <h2 class="big">Honest speed-vs-accuracy guidance: which model to pick</h2>
+      <p>Plainsay v0.2.41 ships <strong>8 on-device Core ML models</strong> in free Local mode. None of them is best at everything—here is how to choose based on what you actually dictate:</p>
+      <ul class="plain">
+        <li><b>Keep Parakeet Ultra (default, 632.2 MB)</b> for everyday dictation in English and any of its 25 European languages. At 87 ms mean latency (101.0× real-time) and 4.78% Polish / 2.40% English WER, it feels instantaneous while cutting Polish errors by 1.19 percentage points over Parakeet v3.</li>
+        <li><b>Switch to Cohere Transcribe 2.0 Nano (529.8 MB)</b> if you want a compact Apache 2.0 model with slightly lower Polish WER (4.40%) or if you dictate in Japanese, Korean, Chinese, Arabic, or Vietnamese and want faster turnaround (305 ms, 28.8× real-time) than Whisper Large v3 Turbo.</li>
+        <li><b>Switch to Cohere Transcribe 2.0 Full (4.26 GB)</b> when maximum accuracy matters more than instant paste—especially in Polish (2.17% WER, −3.80 pp vs. v3) or other supported languages. Expect ~1.8 s mean latency on M4 (4.9× real-time) and a 4.26 GB disk footprint.</li>
+        <li><b>Pick WhisperKit (4 models, 150–632 MB)</b> if you speak languages outside Parakeet’s 25 and Cohere’s 14 (Whisper Large v3 Turbo covers 99 languages), need decoder-level custom vocabulary prompting, or run on an Intel Mac.</li>
+      </ul>
+      <div class="callout">
+        <div class="t">Long recordings (&gt;35 seconds) on Cohere</div>
+        Plainsay runs Cohere Transcribe 2.0 with the v3 encoder and v4 decoder in verbatim mode (word timestamps disabled) and automatically uses pause-aligned chunking for clips longer than 35 seconds so recordings up to the 10-minute cap transcribe cleanly without hitting single-window limits.
+      </div>
+    </section>
+
+    <section>
+      <h2 class="big">14 supported languages &amp; Settings mismatch guidance</h2>
+      <p>Both Cohere Transcribe 2.0 Nano and Full support <strong>14 languages</strong>:</p>
+      <p><strong>Arabic, Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, and Vietnamese.</strong></p>
+      <p>If your configured spoken languages in Plainsay include a language outside that 14-language list (for example, Czech, Swedish, Ukrainian, or Hindi), <strong>Settings → Speech</strong> now displays a localized unsupported-language warning across all 13 UI locales so you know immediately when to switch to Parakeet Ultra (25 European languages) or Whisper Large v3 Turbo (99 languages).</p>
+    </section>
+
+    <section>
+      <h2 class="big">Apache 2.0 license &amp; compiled-in SHA-256 verification</h2>
+      <p>Cohere Labs publishes both <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Transcribe 2.0</a> and <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Transcribe 2.0 Nano</a> under the <strong>Apache License 2.0</strong>. Plainsay downloads FluidInference’s Core ML conversions (<a href="https://huggingface.co/FluidInference/cohere-transcribe-2.0-coreml">Full</a> and <a href="https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml">Nano</a>) unmodified.</p>
+      <div class="callout win">
+        <div class="t">11 pinned files verified before Core ML ever loads</div>
+        Plainsay compiles expected digests directly into its Apple-signed, notarized binary (<code>ModelDigests.swift</code>): <strong>SHA-256</strong> for weight and binary files and <strong>git-blob SHA-1</strong> for metadata, MIL, and vocabulary files. For both Cohere Transcribe 2.0 Nano and Full, Plainsay pins the exact text-only subdirectories and files—<code>cohere_encoder_v3.mlmodelc</code>, <code>cohere_decoder_cache_external_v4.mlmodelc</code>, and <code>vocab.json</code> (11 files each)—and deletes the download if any file mismatches.
+      </div>
+      <p>Read the full supply-chain write-up in <a href="/verifying-models/">Nobody was checking the speech models</a>.</p>
+    </section>
+
+    <section>
+      <h2 class="big">How to switch to Cohere Transcribe 2.0 in Plainsay v0.2.41</h2>
+      <ol class="plain">
+        <li><b>Install or update to v0.2.41.</b> Download the notarized DMG above, run <code>brew install --cask conrader/plainsay/plainsay</code>, or choose <strong>Check for Updates…</strong> from the Plainsay menu bar icon.</li>
+        <li><b>Open model settings.</b> Go to <strong>Settings → Speech → On-device model</strong>.</li>
+        <li><b>Select Nano or Full.</b> Choose <strong>Cohere Transcribe 2.0 Nano</strong> (~530 MB) or <strong>Cohere Transcribe 2.0 Full</strong> (~4.26 GB). Plainsay downloads the model once, verifies every pinned file against its compiled-in digests, compiles it with Core ML, and releases the previous engine’s memory automatically.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 class="big">Frequently asked questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>How fast are Cohere Transcribe 2.0 Nano and Full on Apple silicon?</summary>
+          <p>In Plainsay’s 2026-12-11 Apple M4 benchmark (50 English LibriSpeech + 100 Polish FLEURS clips via FluidAudio <code>21da845be</code>), Cohere Transcribe 2.0 Nano averaged 305 ms latency (28.8× real-time) and Cohere Transcribe 2.0 Full averaged 1.806 s (4.9× real-time), compared with 87 ms (101.0×) for Parakeet Ultra.</p>
+        </details>
+        <details>
+          <summary>Which languages do Cohere Transcribe 2.0 Nano and Full support?</summary>
+          <p>Both Cohere Transcribe 2.0 models support 14 languages: Arabic, Chinese, Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, and Vietnamese. If you select a spoken language outside that set, Plainsay’s Settings shows a localized unsupported-language warning.</p>
+        </details>
+        <details>
+          <summary>Why is Parakeet Ultra the default instead of Cohere Transcribe 2.0?</summary>
+          <p>Parakeet Ultra is ~3.5× faster than Cohere Nano and ~20× faster than Cohere Full (87 ms vs. 305 ms / 1.806 s on M4) while covering 25 European languages in a 632.2 MB download. Cohere Nano (529.8 MB) and Full (4.26 GB) are opt-in in Settings for users who want lower Polish WER (4.40% / 2.17%) or Cohere’s 14-language set including Japanese, Korean, Chinese, Arabic, and Vietnamese.</p>
+        </details>
+        <details>
+          <summary>Are Cohere Transcribe 2.0 downloads verified before Core ML loads them?</summary>
+          <p>Yes. Plainsay pins exact SHA-256 and git-blob SHA-1 digests for all 11 text-only files in both Cohere Transcribe 2.0 Nano and Full (<code>cohere_encoder_v3.mlmodelc</code>, <code>cohere_decoder_cache_external_v4.mlmodelc</code>, and <code>vocab.json</code>) inside the Apple-signed, notarized binary and deletes the download on any mismatch.</p>
+        </details>
+        <details>
+          <summary>What license do Cohere Transcribe 2.0 weights use?</summary>
+          <p>Both Cohere Transcribe 2.0 and Cohere Transcribe 2.0 Nano weights are licensed under the Apache License 2.0. Plainsay’s Mac client itself is MIT licensed and free in Local mode with no account or subscription.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="kicker">Related guides</h2>
+      <p><a href="/parakeet-vs-whisper-mac/">Parakeet Ultra, Parakeet v3, Cohere 2.0 &amp; Whisper on Mac</a> — compare all 8 on-device models shipped in Plainsay v0.2.41. <a href="/multilingual-mac-dictation/">Multilingual &amp; bilingual Mac dictation</a> — 14 vs. 25 vs. 99 languages, M4 benchmarks, and Auto-translate. <a href="/offline-mac-dictation/">Offline Mac dictation</a> — zero-account local setup and privacy boundaries. <a href="/verifying-models/">Verifying the speech models</a> — compiled-in digest architecture. <a href="/changelog/0.2.41/">Plainsay 0.2.41 release notes</a>. <a href="/guides/">All Mac dictation guides</a>.</p>
+    </section>
+
+    <div class="final">
+      <p class="headline">Try Cohere Transcribe 2.0 and Parakeet Ultra locally on your Mac.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download for macOS</a>
+        <div class="brew-install" role="group" aria-label="Install with Homebrew">
+          <code id="brew-command-bottom">brew install --cask conrader/plainsay/plainsay</code>
+          <button type="button" class="brew-copy" data-copy-target="brew-command-bottom" aria-label="Copy Homebrew install command" hidden>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+      <span class="req">Free Local mode · MIT-licensed Mac client · macOS 14+, Apple silicon</span>
+    </div>
+
+  </div>
+
+  <footer>
+    <img src="/assets/logo.svg" alt="" width="18" height="18" style="display:block">
+    <span class="text">Plainsay · dictation for macOS · MIT licensed</span>
+    <span class="spacer"></span>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/compare/">Compare</a>
+      <a href="/parakeet-vs-whisper-mac/">Model comparison</a>
+      <a href="/verifying-models/">Model verification</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="https://github.com/conrader/plainsay">Source</a>
+    </div>
+    <div class="imprint">DMT sp. z o.o. · ul. Budowlanych 1A, 62-081 Baranowo, Poland · KRS 0000836521 · NIP 7812007881 · Kapitał zakładowy: 25 000 PLN · Sąd Rejonowy Poznań–Nowe Miasto i Wilda w Poznaniu, VIII Wydział Gospodarczy KRS</div>
+  </footer>
+</div>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/platform-notice.js" defer></script>
+</body>
+</html>
