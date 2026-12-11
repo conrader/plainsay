@@ -236,6 +236,8 @@ struct MenuContent: View {
 
             Divider()
 
+            speechModelMenu
+
             translationMenu
 
             privateDictationMenu
