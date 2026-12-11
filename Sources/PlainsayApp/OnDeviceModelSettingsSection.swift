@@ -6,6 +6,10 @@ struct OnDeviceModelSettingsSection: View {
     let coordinator: DictationCoordinator
     let onRestart: () -> Void
 
+    @State private var cachedModels: [CachedOnDeviceModel] = []
+    @State private var removingModel: OnDeviceModel?
+    @State private var removalError: String?
+
     var body: some View {
         Section("On-device model") {
             Picker("Model", selection: $settings.model) {
@@ -36,6 +40,108 @@ struct OnDeviceModelSettingsSection: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+
+            if !cachedModels.isEmpty {
+                downloadedModelsView
+            }
+        }
+        .task {
+            await refreshCachedModels()
+        }
+        .onChange(of: settings.model) { _, _ in
+            removalError = nil
+            Task { await refreshCachedModels() }
+        }
+        .onChange(of: coordinator.modelState) { _, newState in
+            if newState == .ready || newState == .idle {
+                Task { await refreshCachedModels() }
+            }
+        }
+    }
+
+    private var downloadedModelsView: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Divider()
+            HStack {
+                Text(Localization.appString("settings.downloadedModels.title", fallback: "Downloaded models"))
+                    .font(.subheadline.weight(.medium))
+                Spacer()
+                Text(
+                    Localization.appFormat(
+                        "settings.downloadedModels.total",
+                        fallback: "%@ total",
+                        Self.formattedByteCount(totalCachedBytes)
+                    )
+                )
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+            }
+
+            ForEach(cachedModels) { cached in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(cached.model.displayName)
+                        .font(.callout)
+                    Spacer()
+                    Text(Self.formattedByteCount(cached.sizeBytes))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    if cached.model == settings.model {
+                        Text(Localization.appString("settings.downloadedModels.inUse", fallback: "In use"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Button(Localization.appString("settings.downloadedModels.remove", fallback: "Remove")) {
+                            removeCachedModel(cached.model)
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.red)
+                        .disabled(removingModel != nil)
+                    }
+                }
+            }
+
+            if let removalError {
+                Label(removalError, systemImage: "exclamationmark.triangle")
+                    .font(.callout)
+                    .foregroundStyle(.red)
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private var totalCachedBytes: Int64 {
+        cachedModels.reduce(0) { $0 + $1.sizeBytes }
+    }
+
+    private static func formattedByteCount(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
+    private func refreshCachedModels() async {
+        let scanned = await Task.detached(priority: .utility) {
+            OnDeviceModelStorage.scanCachedModels()
+        }.value
+        cachedModels = scanned
+    }
+
+    private func removeCachedModel(_ model: OnDeviceModel) {
+        let activeModel = settings.model
+        guard model != activeModel, removingModel == nil else { return }
+        removingModel = model
+        removalError = nil
+
+        Task {
+            do {
+                try await Task.detached(priority: .utility) {
+                    try OnDeviceModelStorage.removeCachedModel(model, activeModel: activeModel)
+                }.value
+                await refreshCachedModels()
+            } catch {
+                removalError = error.localizedDescription
+            }
+            removingModel = nil
         }
     }
 
@@ -68,7 +174,7 @@ struct OnDeviceModelSettingsSection: View {
         let names = unsupported.map { locale.localizedString(forLanguageCode: $0) ?? $0 }
         let languages = formatter.string(from: names) ?? names.joined(separator: ", ")
         let recommendation = OnDeviceModel.recommended(for: settings.spokenLanguages)
-        let modelName = recommendation == .parakeetUltra ? "Parakeet Ultra" : "Whisper Large v3 Turbo"
+        let modelName = recommendation.displayName
         return Localization.appFormat(
             "settings.modelCoverage.unsupportedLanguages",
             fallback: "This model does not support %@. Try %@.",

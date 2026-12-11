@@ -1395,6 +1395,88 @@
         }
       }
     },
+    "cleanup.truncated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Bearbeitungsanbieter hat sein Ausgabelimit erreicht und nur einen Teil des Textes zurückgegeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleanup provider hit its output limit and returned partial text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proveedor de edición alcanzó su límite de salida y devolvió un texto parcial"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fournisseur d’édition a atteint sa limite de sortie et a renvoyé un texte partiel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il provider di editing ha raggiunto il limite di output e ha restituito un testo parziale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集プロバイダが出力上限に達したため、一部のテキストのみが返されました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집 제공업체가 출력 한도에 도달하여 일부 텍스트만 반환했습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bewerkingsprovider heeft de uitvoerlimiet bereikt en slechts een deel van de tekst teruggegeven"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostawca korekty tekstu osiągnął limit odpowiedzi i zwrócił niepełny tekst"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O fornecedor de edição atingiu o limite de saída e devolveu texto parcial"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Провайдер редактирования достиг лимита вывода и вернул неполный текст"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Провайдер редагування досяг ліміту виводу й повернув неповний текст"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑服务商达到输出上限，仅返回了部分文本"
+          }
+        }
+      }
+    },
     "cleanupProvider.displayName.claude": {
       "localizations": {
         "de": {
@@ -1801,6 +1883,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenRouter"
+          }
+        }
+      }
+    },
+    "cleanupProvider.displayName.plainsay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plainsay"
           }
         }
       }
@@ -2871,6 +3035,88 @@
         }
       }
     },
+    "coordinator.noAudioCaptured": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Mikrofon wurde kein Audio aufgenommen. Überprüfe dein Eingabegerät und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No audio was captured from the microphone. Check your input device and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se capturó audio del micrófono. Comprueba tu dispositivo de entrada e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun son n’a été capté depuis le microphone. Vérifiez votre périphérique d’entrée et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato acquisito alcun audio dal microfono. Controlla il dispositivo di ingresso e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクから音声が取り込まれませんでした。入力デバイスを確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크에서 오디오가 녹음되지 않았습니다. 입력 장치를 확인하고 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen audio opgenomen via de microfoon. Controleer je invoerapparaat en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie przechwycono żadnego dźwięku z mikrofonu. Sprawdź urządzenie wejściowe i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi captado áudio do microfone. Verifica o dispositivo de entrada e tenta novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук с микрофона не был записан. Проверьте устройство ввода и попробуйте снова."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук із мікрофона не записався. Перевірте пристрій вводу й спробуйте ще раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未从麦克风捕获到音频。请检查输入设备后重试。"
+          }
+        }
+      }
+    },
     "coordinator.private.blocksEditing": {
       "localizations": {
         "de": {
@@ -3195,88 +3441,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "仍处于开启状态：下一次听写将为私密模式。"
-          }
-        }
-      }
-    },
-    "engine.cohereNeedsAppleSilicon": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe erfordert einen Mac mit Apple-Chip."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe requires a Mac with Apple silicon."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe requiere un Mac con chip de Apple."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe nécessite un Mac avec une puce Apple."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe richiede un Mac con chip Apple."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe には Apple シリコン搭載の Mac が必要です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe를 사용하려면 Apple Silicon이 탑재된 Mac이 필요합니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe vereist een Mac met Apple silicon."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe wymaga Maca z czipem Apple."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Cohere Transcribe requer um Mac com processador Apple."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для Cohere Transcribe требуется Mac с чипом Apple."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для Cohere Transcribe потрібен Mac із чипом Apple."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cohere Transcribe 需要搭载 Apple 芯片的 Mac。"
           }
         }
       }
@@ -3851,6 +4015,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plainsay Cloud 返回了意外的响应"
+          }
+        }
+      }
+    },
+    "engine.cohereNeedsAppleSilicon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe erfordert einen Mac mit Apple-Chip."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe requires a Mac with Apple silicon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe requiere un Mac con chip de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe nécessite un Mac avec une puce Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe richiede un Mac con chip Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe には Apple シリコン搭載の Mac が必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe를 사용하려면 Apple Silicon이 탑재된 Mac이 필요합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe vereist een Mac met Apple silicon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe wymaga Maca z czipem Apple."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Cohere Transcribe requer um Mac com processador Apple."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для Cohere Transcribe требуется Mac с чипом Apple."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для Cohere Transcribe потрібен Mac із чипом Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 需要搭载 Apple 芯片的 Mac。"
           }
         }
       }
@@ -6315,6 +6561,88 @@
         }
       }
     },
+    "model.displayName.base": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (Englisch) — am schnellsten, am wenigsten genau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (English) — fastest, least accurate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (inglés) — el más rápido, el menos preciso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (anglais) — le plus rapide, le moins précis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (inglese) — il più veloce, il meno preciso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base（英語）— 最速、精度は最も低い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (영어) — 가장 빠름, 정확도는 가장 낮음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (Engels) — snelst, minst nauwkeurig"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (angielski) — najszybszy, najmniej dokładny"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (inglês) — o mais rápido, o menos preciso"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (английский) — самая быстрая, наименее точная"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base (англійська) — найшвидша, найменш точна"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base（英语）— 速度最快，准确度最低"
+          }
+        }
+      }
+    },
     "model.displayName.cohereTranscribe2": {
       "localizations": {
         "de": {
@@ -6475,170 +6803,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cohere Transcribe 2.0 Nano"
-          }
-        }
-      }
-    },
-    "model.displayName.parakeetUltra": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parakeet Ultra"
-          }
-        }
-      }
-    },
-    "model.displayName.base": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (Englisch) — am schnellsten, am wenigsten genau"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (English) — fastest, least accurate"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (inglés) — el más rápido, el menos preciso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (anglais) — le plus rapide, le moins précis"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (inglese) — il più veloce, il meno preciso"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base（英語）— 最速、精度は最も低い"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (영어) — 가장 빠름, 정확도는 가장 낮음"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (Engels) — snelst, minst nauwkeurig"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (angielski) — najszybszy, najmniej dokładny"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (inglês) — o mais rápido, o menos preciso"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (английский) — самая быстрая, наименее точная"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base (англійська) — найшвидша, найменш точна"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base（英语）— 速度最快，准确度最低"
           }
         }
       }
@@ -6889,6 +7053,88 @@
         }
       }
     },
+    "model.displayName.parakeetUltra": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        }
+      }
+    },
     "model.displayName.small": {
       "localizations": {
         "de": {
@@ -6967,6 +7213,252 @@
           "stringUnit": {
             "state": "translated",
             "value": "Small（英语）— 平衡之选"
+          }
+        }
+      }
+    },
+    "model.integrityFailed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das heruntergeladene Sprachmodell stimmt nicht mit den Erwartungen dieser Plainsay-Version überein und wurde verworfen, statt ausgeführt zu werden: %@%@. Plainsay lädt es beim nächsten Mal erneut herunter. Falls dies wiederholt auftritt, prüfe deine Netzwerkverbindung — %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded speech model does not match what this version of Plainsay expects, so it was discarded rather than run: %@%@. Plainsay will download it again next time. If this keeps happening, check your network — %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo de voz descargado no coincide con lo que espera esta versión de Plainsay, por lo que se descartó en lugar de ejecutarse: %@%@. Plainsay lo volverá a descargar la próxima vez. Si sigue ocurriendo, comprueba tu red — %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle vocal téléchargé ne correspond pas à ce qu’attend cette version de Plainsay et a été écarté au lieu d’être exécuté : %@%@. Plainsay le téléchargera à nouveau la prochaine fois. Si cela se reproduit, vérifiez votre réseau — %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello vocale scaricato non corrisponde a quanto previsto da questa versione di Plainsay ed è stato scartato anziché eseguito: %@%@. Plainsay lo scaricherà di nuovo la prossima volta. Se il problema persiste, controlla la rete — %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードした音声モデルがこのバージョンの Plainsay が期待するものと一致しないため、実行せずに破棄しました: %@%@。次回、Plainsay が再ダウンロードします。繰り返し発生する場合はネットワークを確認してください — %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드한 음성 모델이 이 버전의 Plainsay에서 예상하는 모델과 일치하지 않아 실행하지 않고 삭제했습니다: %@%@. 다음에 Plainsay가 다시 다운로드합니다. 계속 발생하면 네트워크를 확인하세요 — %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het gedownloade spraakmodel komt niet overeen met wat deze versie van Plainsay verwacht en is daarom verwijderd in plaats van uitgevoerd: %@%@. Plainsay downloadt het de volgende keer opnieuw. Als dit blijft gebeuren, controleer dan je netwerk — %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobrany model mowy nie zgadza się z tym, czego oczekuje ta wersja Plainsay, więc został odrzucony zamiast uruchomiony: %@%@. Plainsay pobierze go ponownie następnym razem. Jeśli problem się powtarza, sprawdź sieć — %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo de voz transferido não corresponde ao esperado por esta versão do Plainsay e foi descartado em vez de executado: %@%@. O Plainsay voltará a transferi-lo da próxima vez. Se isto continuar a acontecer, verifica a tua rede — %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загруженная модель речи не соответствует ожиданиям этой версии Plainsay и была удалена вместо запуска: %@%@. В следующий раз Plainsay загрузит её заново. Если это повторится, проверьте сеть — %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажена модель мовлення не відповідає очікуванням цієї версії Plainsay, тому її видалено замість запуску: %@%@. Наступного разу Plainsay завантажить її знову. Якщо проблема повторюється, перевірте мережу — %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的语音模型与此版本 Plainsay 预期的不一致，已丢弃而未运行：%@%@。Plainsay 下次会重新下载。如果反复出现，请检查网络 — %@"
+          }
+        }
+      }
+    },
+    "model.preparationTime.parakeetTDT06BV3": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unter einer Minute auf Apple Silicon"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "under a minute on Apple Silicon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menos de un minuto en Apple Silicon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moins d’une minute sur puce Apple"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meno di un minuto su Apple Silicon"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple シリコンでは 1 分未満"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Silicon에서 1분 미만"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "minder dan een minuut op Apple Silicon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "poniżej minuty na Apple Silicon"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menos de um minuto em Apple Silicon"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "меньше минуты на Apple Silicon"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "менше хвилини на Apple Silicon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Apple 芯片上不到一分钟"
+          }
+        }
+      }
+    },
+    "model.size.base": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 Mo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150MB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150MB"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 МБ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 МБ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150 MB"
           }
         }
       }
@@ -7131,170 +7623,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "约 530 MB"
-          }
-        }
-      }
-    },
-    "model.size.parakeetUltra": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "約632 MB"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "약 632 MB"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 MB"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 МБ"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~632 МБ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "约 632 MB"
-          }
-        }
-      }
-    },
-    "model.size.base": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 Mo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150MB"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150MB"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 МБ"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 МБ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "150 MB"
           }
         }
       }
@@ -7545,6 +7873,88 @@
         }
       }
     },
+    "model.size.parakeetUltra": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約632 MB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "약 632 MB"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 МБ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 МБ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约 632 MB"
+          }
+        }
+      }
+    },
     "model.size.small": {
       "localizations": {
         "de": {
@@ -7623,6 +8033,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "480 MB"
+          }
+        }
+      }
+    },
+    "permission.afterGranting.relaunch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS beendet Plainsay, wenn du diesen Schalter umlegst. Es öffnet sich wieder genau dort, wo du aufgehört hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS quits Plainsay when you flip this switch. It reopens where you left off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS cierra Plainsay al activar este interruptor. Se volverá a abrir donde lo dejaste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS quitte Plainsay lorsque vous activez cette option. L’app se rouvre là où vous vous êtes arrêté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS chiude Plainsay quando attivi questa opzione. Si riaprirà esattamente da dove avevi interrotto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスイッチを切り替えると macOS が Plainsay を終了します。中断したところから再開されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 스위치를 켜면 macOS가 Plainsay를 종료합니다. 중단한 위치에서 다시 열립니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS sluit Plainsay wanneer je deze schakelaar omzet. De app opent opnieuw waar je gebleven was."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zamyka Plainsay po włączeniu tego przełącznika. Aplikacja otworzy się z powrotem w tym samym miejscu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS fecha o Plainsay quando ativas esta opção. Volta a abrir onde ficaste."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS закроет Plainsay при включении этого переключателя. Приложение снова откроется на том же шаге."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS закриє Plainsay після ввімкнення цього перемикача. Програма знову відкриється на тому самому кроці."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启此开关时，macOS 会退出 Plainsay。重新打开后会回到刚才的步骤。"
           }
         }
       }
@@ -8365,6 +8857,172 @@
         }
       }
     },
+    "storage.error.cannotRemoveActiveModel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kann nicht entfernt werden, solange es aktuell ausgewählt ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot remove %@ while it is currently selected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede eliminar %@ mientras está seleccionado actualmente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer %@ tant qu’il est actuellement sélectionné."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile rimuovere %@ mentre è attualmente selezionato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在選択されているため、%@ を削除できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 선택되어 있는 %@ 모델은 삭제할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan %@ niet verwijderen zolang dit model is geselecteerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można usunąć modelu %@, gdy jest aktualnie wybrany."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível remover %@ enquanto está selecionado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нельзя удалить %@, пока эта модель выбрана."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неможливо видалити %@, поки цю модель вибрано."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法移除当前已选择的 %@。"
+          }
+        }
+      }
+    },
+    "storage.error.unsafeRemovalPath": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unerwarteter Modell-Cache-Pfad wurde nicht entfernt: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refused to remove unexpected model cache path: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se rechazó eliminar una ruta de caché de modelo inesperada: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression refusée pour un chemin de cache de modèle inattendu : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimozione rifiutata per un percorso cache del modello imprevisto: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予期しないモデルキャッシュパスの削除を拒否しました: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예기치 않은 모델 캐시 경로 삭제를 거부했습니다: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijdering van onverwacht modelcachepad geweigerd: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmówiono usunięcia nieoczekiwanej ścieżki pamięci podręcznej modelu: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remoção recusada para caminho inesperado de cache do modelo: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказано в удалении неожиданного пути кэша модели: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відмовлено у видаленні неочікуваного шляху кешу моделі: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒绝移除意外的模型缓存路径：%@"
+          }
+        }
+      }
+    },
     "voiceFilter.notReady": {
       "localizations": {
         "de": {
@@ -8525,498 +9183,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "这段录音太短，无法据此识别声音。"
-          }
-        }
-      }
-    },
-    "cleanup.truncated": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Bearbeitungsanbieter hat sein Ausgabelimit erreicht und nur einen Teil des Textes zurückgegeben"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cleanup provider hit its output limit and returned partial text"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El proveedor de edición alcanzó su límite de salida y devolvió un texto parcial"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le fournisseur d’édition a atteint sa limite de sortie et a renvoyé un texte partiel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il provider di editing ha raggiunto il limite di output e ha restituito un testo parziale"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "編集プロバイダが出力上限に達したため、一部のテキストのみが返されました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "편집 제공업체가 출력 한도에 도달하여 일부 텍스트만 반환했습니다"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De bewerkingsprovider heeft de uitvoerlimiet bereikt en slechts een deel van de tekst teruggegeven"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dostawca korekty tekstu osiągnął limit odpowiedzi i zwrócił niepełny tekst"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O fornecedor de edição atingiu o limite de saída e devolveu texto parcial"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Провайдер редактирования достиг лимита вывода и вернул неполный текст"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Провайдер редагування досяг ліміту виводу й повернув неповний текст"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "编辑服务商达到输出上限，仅返回了部分文本"
-          }
-        }
-      }
-    },
-    "cleanupProvider.displayName.plainsay": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plainsay"
-          }
-        }
-      }
-    },
-    "coordinator.noAudioCaptured": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vom Mikrofon wurde kein Audio aufgenommen. Überprüfe dein Eingabegerät und versuche es erneut."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No audio was captured from the microphone. Check your input device and try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se capturó audio del micrófono. Comprueba tu dispositivo de entrada e inténtalo de nuevo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun son n’a été capté depuis le microphone. Vérifiez votre périphérique d’entrée et réessayez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non è stato acquisito alcun audio dal microfono. Controlla il dispositivo di ingresso e riprova."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マイクから音声が取り込まれませんでした。入力デバイスを確認して、もう一度お試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마이크에서 오디오가 녹음되지 않았습니다. 입력 장치를 확인하고 다시 시도하세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er is geen audio opgenomen via de microfoon. Controleer je invoerapparaat en probeer het opnieuw."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie przechwycono żadnego dźwięku z mikrofonu. Sprawdź urządzenie wejściowe i spróbuj ponownie."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi captado áudio do microfone. Verifica o dispositivo de entrada e tenta novamente."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Звук с микрофона не был записан. Проверьте устройство ввода и попробуйте снова."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Звук із мікрофона не записався. Перевірте пристрій вводу й спробуйте ще раз."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未从麦克风捕获到音频。请检查输入设备后重试。"
-          }
-        }
-      }
-    },
-    "model.integrityFailed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das heruntergeladene Sprachmodell stimmt nicht mit den Erwartungen dieser Plainsay-Version überein und wurde verworfen, statt ausgeführt zu werden: %@%@. Plainsay lädt es beim nächsten Mal erneut herunter. Falls dies wiederholt auftritt, prüfe deine Netzwerkverbindung — %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The downloaded speech model does not match what this version of Plainsay expects, so it was discarded rather than run: %@%@. Plainsay will download it again next time. If this keeps happening, check your network — %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modelo de voz descargado no coincide con lo que espera esta versión de Plainsay, por lo que se descartó en lugar de ejecutarse: %@%@. Plainsay lo volverá a descargar la próxima vez. Si sigue ocurriendo, comprueba tu red — %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle vocal téléchargé ne correspond pas à ce qu’attend cette version de Plainsay et a été écarté au lieu d’être exécuté : %@%@. Plainsay le téléchargera à nouveau la prochaine fois. Si cela se reproduit, vérifiez votre réseau — %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il modello vocale scaricato non corrisponde a quanto previsto da questa versione di Plainsay ed è stato scartato anziché eseguito: %@%@. Plainsay lo scaricherà di nuovo la prossima volta. Se il problema persiste, controlla la rete — %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ダウンロードした音声モデルがこのバージョンの Plainsay が期待するものと一致しないため、実行せずに破棄しました: %@%@。次回、Plainsay が再ダウンロードします。繰り返し発生する場合はネットワークを確認してください — %@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다운로드한 음성 모델이 이 버전의 Plainsay에서 예상하는 모델과 일치하지 않아 실행하지 않고 삭제했습니다: %@%@. 다음에 Plainsay가 다시 다운로드합니다. 계속 발생하면 네트워크를 확인하세요 — %@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Het gedownloade spraakmodel komt niet overeen met wat deze versie van Plainsay verwacht en is daarom verwijderd in plaats van uitgevoerd: %@%@. Plainsay downloadt het de volgende keer opnieuw. Als dit blijft gebeuren, controleer dan je netwerk — %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pobrany model mowy nie zgadza się z tym, czego oczekuje ta wersja Plainsay, więc został odrzucony zamiast uruchomiony: %@%@. Plainsay pobierze go ponownie następnym razem. Jeśli problem się powtarza, sprawdź sieć — %@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O modelo de voz transferido não corresponde ao esperado por esta versão do Plainsay e foi descartado em vez de executado: %@%@. O Plainsay voltará a transferi-lo da próxima vez. Se isto continuar a acontecer, verifica a tua rede — %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загруженная модель речи не соответствует ожиданиям этой версии Plainsay и была удалена вместо запуска: %@%@. В следующий раз Plainsay загрузит её заново. Если это повторится, проверьте сеть — %@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завантажена модель мовлення не відповідає очікуванням цієї версії Plainsay, тому її видалено замість запуску: %@%@. Наступного разу Plainsay завантажить її знову. Якщо проблема повторюється, перевірте мережу — %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下载的语音模型与此版本 Plainsay 预期的不一致，已丢弃而未运行：%@%@。Plainsay 下次会重新下载。如果反复出现，请检查网络 — %@"
-          }
-        }
-      }
-    },
-    "model.preparationTime.parakeetTDT06BV3": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "unter einer Minute auf Apple Silicon"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "under a minute on Apple Silicon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "menos de un minuto en Apple Silicon"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "moins d’une minute sur puce Apple"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "meno di un minuto su Apple Silicon"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple シリコンでは 1 分未満"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Silicon에서 1분 미만"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "minder dan een minuut op Apple Silicon"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "poniżej minuty na Apple Silicon"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "menos de um minuto em Apple Silicon"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "меньше минуты на Apple Silicon"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "менше хвилини на Apple Silicon"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Apple 芯片上不到一分钟"
-          }
-        }
-      }
-    },
-    "permission.afterGranting.relaunch": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS beendet Plainsay, wenn du diesen Schalter umlegst. Es öffnet sich wieder genau dort, wo du aufgehört hast."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS quits Plainsay when you flip this switch. It reopens where you left off."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS cierra Plainsay al activar este interruptor. Se volverá a abrir donde lo dejaste."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS quitte Plainsay lorsque vous activez cette option. L’app se rouvre là où vous vous êtes arrêté."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS chiude Plainsay quando attivi questa opzione. Si riaprirà esattamente da dove avevi interrotto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このスイッチを切り替えると macOS が Plainsay を終了します。中断したところから再開されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 스위치를 켜면 macOS가 Plainsay를 종료합니다. 중단한 위치에서 다시 열립니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS sluit Plainsay wanneer je deze schakelaar omzet. De app opent opnieuw waar je gebleven was."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS zamyka Plainsay po włączeniu tego przełącznika. Aplikacja otworzy się z powrotem w tym samym miejscu."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O macOS fecha o Plainsay quando ativas esta opção. Volta a abrir onde ficaste."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS закроет Plainsay при включении этого переключателя. Приложение снова откроется на том же шаге."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS закриє Plainsay після ввімкнення цього перемикача. Програма знову відкриється на тому самому кроці."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开启此开关时，macOS 会退出 Plainsay。重新打开后会回到刚才的步骤。"
           }
         }
       }

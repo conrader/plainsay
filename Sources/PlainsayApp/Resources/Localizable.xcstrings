@@ -1,498 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "wizard.model.parakeetUltra.detail": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 europäische Sprachen · %@ · CC BY 4.0"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 European languages · %@ · CC BY 4.0"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 idiomas europeos · %@ · CC BY 4.0"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 langues européennes · %@ · CC BY 4.0"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 lingue europee · %@ · CC BY 4.0"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "欧州25言語 · %@ · CC BY 4.0"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "유럽 25개 언어 · %@ · CC BY 4.0"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 Europese talen · %@ · CC BY 4.0"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 języków europejskich · %@ · CC BY 4.0"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 línguas europeias · %@ · CC BY 4.0"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 европейских языков · %@ · CC BY 4.0"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 європейських мов · %@ · CC BY 4.0"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "25 种欧洲语言 · %@ · CC BY 4.0"
-          }
-        }
-      }
-    },
-    "settings.modelCoverage.unsupportedLanguages": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Modell unterstützt folgende Sprachen nicht: %@. Versuche es mit %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This model does not support %@. Try %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este modelo no admite los siguientes idiomas: %@. Prueba %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce modèle ne prend pas en charge les langues suivantes : %@. Essayez %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questo modello non supporta le seguenti lingue: %@. Prova %@."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このモデルは次の言語に対応していません：%@。%@をお試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 모델은 다음 언어를 지원하지 않습니다: %@. %@ 모델을 사용해 보세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dit model ondersteunt de volgende talen niet: %@. Probeer %@."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ten model nie obsługuje następujących języków: %@. Wypróbuj %@."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este modelo não suporta os seguintes idiomas: %@. Experimente %@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эта модель не поддерживает следующие языки: %@. Попробуйте %@."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ця модель не підтримує такі мови: %@. Спробуйте %@."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此模型不支持以下语言：%@。请试用 %@。"
-          }
-        }
-      }
-    },
-    "settings.modelCoverage.cohereFull": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Genaueres Cohere-Modell für 14 Sprachen. Apache 2.0."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Higher-accuracy Cohere model with 14 supported languages. Apache 2.0."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo Cohere más preciso, compatible con 14 idiomas. Apache 2.0."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèle Cohere plus précis, compatible avec 14 langues. Apache 2.0."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modello Cohere più preciso, con supporto per 14 lingue. Apache 2.0."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "14言語に対応する高精度な Cohere モデルです。Apache 2.0。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "14개 언어를 지원하는 더 정확한 Cohere 모델입니다. Apache 2.0."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nauwkeuriger Cohere-model met ondersteuning voor 14 talen. Apache 2.0."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dokładniejszy model Cohere obsługujący 14 języków. Apache 2.0."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo Cohere mais preciso, com suporte para 14 línguas. Apache 2.0."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Более точная модель Cohere с поддержкой 14 языков. Apache 2.0."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Точніша модель Cohere з підтримкою 14 мов. Apache 2.0."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "准确率更高的 Cohere 模型，支持 14 种语言。Apache 2.0。"
-          }
-        }
-      }
-    },
-    "settings.modelCoverage.cohereNano": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schnelleres Cohere-Modell für 14 Sprachen. Apache 2.0."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faster Cohere model with 14 supported languages. Apache 2.0."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo Cohere más rápido, compatible con 14 idiomas. Apache 2.0."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèle Cohere plus rapide, compatible avec 14 langues. Apache 2.0."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modello Cohere più veloce, con supporto per 14 lingue. Apache 2.0."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "14言語に対応する高速な Cohere モデルです。Apache 2.0。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "14개 언어를 지원하는 더 빠른 Cohere 모델입니다. Apache 2.0."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sneller Cohere-model met ondersteuning voor 14 talen. Apache 2.0."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szybszy model Cohere obsługujący 14 języków. Apache 2.0."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo Cohere mais rápido, com suporte para 14 línguas. Apache 2.0."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Более быстрая модель Cohere с поддержкой 14 языков. Apache 2.0."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Швидша модель Cohere з підтримкою 14 мов. Apache 2.0."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "速度更快的 Cohere 模型，支持 14 种语言。Apache 2.0。"
-          }
-        }
-      }
-    },
-    "settings.modelCoverage.parakeetV3": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unterstützt 25 europäische Sprachen. CC BY 4.0."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supports 25 European languages. CC BY 4.0."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admite 25 idiomas europeos. CC BY 4.0."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prend en charge 25 langues européennes. CC BY 4.0."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supporta 25 lingue europee. CC BY 4.0."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "欧州25言語に対応しています。CC BY 4.0。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "유럽 25개 언어를 지원합니다. CC BY 4.0."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ondersteunt 25 Europese talen. CC BY 4.0."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obsługuje 25 języków europejskich. CC BY 4.0."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suporta 25 línguas europeias. CC BY 4.0."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поддерживает 25 европейских языков. CC BY 4.0."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Підтримує 25 європейських мов. CC BY 4.0."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持 25 种欧洲语言。CC BY 4.0。"
-          }
-        }
-      }
-    },
-    "settings.modelCoverage.parakeetUltra": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standardmodell für 25 europäische Sprachen auf Apple-Chips. CC BY 4.0."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default for 25 European languages on Apple silicon. CC BY 4.0."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo predeterminado para 25 idiomas europeos en equipos con chip de Apple. CC BY 4.0."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèle par défaut pour 25 langues européennes sur les Mac avec puce Apple. CC BY 4.0."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modello predefinito per 25 lingue europee sui Mac con chip Apple. CC BY 4.0."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple シリコンで欧州25言語に対応する既定モデルです。CC BY 4.0。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Silicon에서 유럽 25개 언어를 지원하는 기본 모델입니다. CC BY 4.0."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standaardmodel voor 25 Europese talen op Apple silicon. CC BY 4.0."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Domyślny model dla 25 języków europejskich na Macach z czipem Apple. CC BY 4.0."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo predefinido para 25 línguas europeias em Macs com processador Apple. CC BY 4.0."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель по умолчанию для 25 европейских языков на Mac с чипом Apple. CC BY 4.0."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Типова модель для 25 європейських мов на Mac із чипом Apple. CC BY 4.0."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "适用于 Apple 芯片的默认模型，支持 25 种欧洲语言。CC BY 4.0。"
-          }
-        }
-      }
-    },
     "A proven model family with several size and language options": {
       "localizations": {
         "de": {
@@ -11850,16 +11358,16 @@
         "es": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d día"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d días"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d día"
                 }
               },
               "other": {
@@ -11874,16 +11382,16 @@
         "fr": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d jour"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d jours"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d jour"
                 }
               },
               "other": {
@@ -11898,16 +11406,16 @@
         "it": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d giorno"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d giorni"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d giorno"
                 }
               },
               "other": {
@@ -11964,12 +11472,6 @@
         "pl": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d dzień"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -11980,6 +11482,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d dni"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d dzień"
                 }
               },
               "other": {
@@ -11994,16 +11502,16 @@
         "pt": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d dia"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d dias"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d dia"
                 }
               },
               "other": {
@@ -12018,12 +11526,6 @@
         "ru": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d день"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -12034,6 +11536,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d дней"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d день"
                 }
               },
               "other": {
@@ -12048,12 +11556,6 @@
         "uk": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d день"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -12064,6 +11566,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d днів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d день"
                 }
               },
               "other": {
@@ -22831,6 +22339,334 @@
         }
       }
     },
+    "modelStatus.a11y.voiceDownloading": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmerkennungsmodell wird heruntergeladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading voice recognition model"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando modelo de reconocimiento de voz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement du modèle de reconnaissance vocale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download del modello di riconoscimento vocale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声紋認識モデルをダウンロード中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 인식 모델 다운로드 중"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stemherkenningsmodel downloaden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobieranie modelu rozpoznawania głosu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A transferir modelo de reconhecimento de voz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка модели распознавания голоса"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантаження моделі розпізнавання голосу"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载声纹识别模型"
+          }
+        }
+      }
+    },
+    "modelStatus.a11y.voiceFailed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmerkennungsmodell konnte nicht geladen werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice recognition model failed to load"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al cargar el modelo de reconocimiento de voz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec du chargement du modèle de reconnaissance vocale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare il modello di riconoscimento vocale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声紋認識モデルの読み込みに失敗しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 인식 모델을 불러오지 못했습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stemherkenningsmodel kon niet worden geladen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się załadować modelu rozpoznawania głosu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao carregar o modelo de reconhecimento de voz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить модель распознавания голоса"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завантажити модель розпізнавання голосу"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声纹识别模型加载失败"
+          }
+        }
+      }
+    },
+    "modelStatus.a11y.voiceNotReady": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmerkennungsmodell nicht bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice recognition model not ready"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo de reconocimiento de voz no está listo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle de reconnaissance vocale n’est pas prêt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello di riconoscimento vocale non pronto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声紋認識モデルの準備ができていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 인식 모델이 준비되지 않았습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stemherkenningsmodel niet gereed"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model rozpoznawania głosu nie jest gotowy"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de reconhecimento de voz não está pronto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель распознавания голоса не готова"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель розпізнавання голосу не готова"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声纹识别模型尚未就绪"
+          }
+        }
+      }
+    },
+    "modelStatus.a11y.voiceReady": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmerkennungsmodell bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice recognition model ready"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de reconocimiento de voz listo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle de reconnaissance vocale prêt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello di riconoscimento vocale pronto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声紋認識モデルの準備完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 인식 모델 준비 완료"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stemherkenningsmodel gereed"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model rozpoznawania głosu jest gotowy"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de reconhecimento de voz pronto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель распознавания голоса готова"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель розпізнавання голосу готова"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声纹识别模型已就绪"
+          }
+        }
+      }
+    },
     "modelStatus.attention.actionRequired": {
       "localizations": {
         "de": {
@@ -26398,16 +26234,16 @@
         "es": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Puede que %d término no quepa en la pista de voz; aun así recibirá correcciones locales."
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Puede que %d términos no quepan en la pista de voz; aun así recibirán correcciones locales."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Puede que %d término no quepa en la pista de voz; aun así recibirá correcciones locales."
                 }
               },
               "other": {
@@ -26422,16 +26258,16 @@
         "fr": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d terme risque de ne pas tenir dans l’indice vocal ; les corrections locales s’appliquent tout de même."
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d termes risquent de ne pas tenir dans l’indice vocal ; les corrections locales s’appliquent tout de même."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d terme risque de ne pas tenir dans l’indice vocal ; les corrections locales s’appliquent tout de même."
                 }
               },
               "other": {
@@ -26446,16 +26282,16 @@
         "it": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d termine potrebbe non rientrare nel suggerimento vocale; riceve comunque le correzioni locali."
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d termini potrebbero non rientrare nel suggerimento vocale; ricevono comunque le correzioni locali."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d termine potrebbe non rientrare nel suggerimento vocale; riceve comunque le correzioni locali."
                 }
               },
               "other": {
@@ -26512,12 +26348,6 @@
         "pl": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d termin może nie zmieścić się w podpowiedzi dla modelu mowy; nadal obejmują go lokalne poprawki."
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -26528,6 +26358,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d terminów może nie zmieścić się w podpowiedzi dla modelu mowy; nadal obejmują je lokalne poprawki."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d termin może nie zmieścić się w podpowiedzi dla modelu mowy; nadal obejmują go lokalne poprawki."
                 }
               },
               "other": {
@@ -26542,16 +26378,16 @@
         "pt": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d termo pode não caber na pista de voz; ainda assim recebe correções locais."
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d termos podem não caber na pista de voz; ainda assim recebem correções locais."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d termo pode não caber na pista de voz; ainda assim recebe correções locais."
                 }
               },
               "other": {
@@ -26566,12 +26402,6 @@
         "ru": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d термин может не поместиться в подсказку речи; локальные исправления всё равно сработают."
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -26582,6 +26412,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d терминов могут не поместиться в подсказку речи; локальные исправления всё равно сработают."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d термин может не поместиться в подсказку речи; локальные исправления всё равно сработают."
                 }
               },
               "other": {
@@ -26596,12 +26432,6 @@
         "uk": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d термін може не вміститися в підказку мовлення; локальні виправлення все одно спрацюють."
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -26612,6 +26442,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%d термінів можуть не вміститися в підказку мовлення; локальні виправлення все одно спрацюють."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%d термін може не вміститися в підказку мовлення; локальні виправлення все одно спрацюють."
                 }
               },
               "other": {
@@ -29999,6 +29835,338 @@
         }
       }
     },
+    "settings.downloadedModels.inUse": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Verwendung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En uso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In uso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 중"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In gebruik"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W użyciu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em uso"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используется"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовується"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        }
+      }
+    },
+    "settings.downloadedModels.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "삭제"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        }
+      }
+    },
+    "settings.downloadedModels.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladene Modelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded models"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos descargados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèles téléchargés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli scaricati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード済みのモデル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드된 모델"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedownloade modellen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobrane modele"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos baixados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загруженные модели"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажені моделі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下载的模型"
+          }
+        }
+      }
+    },
+    "settings.downloadedModels.total": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gesamt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ total"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ en total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ au total"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in totale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計 %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "총 %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ totaal"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Łącznie %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no total"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всего %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усього %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %@"
+          }
+        }
+      }
+    },
     "settings.editingStatus.configured": {
       "localizations": {
         "de": {
@@ -30405,6 +30573,416 @@
           "stringUnit": {
             "state": "translated",
             "value": "将听写格式化为邮件"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.cohereFull": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genaueres Cohere-Modell für 14 Sprachen. Apache 2.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higher-accuracy Cohere model with 14 supported languages. Apache 2.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere más preciso, compatible con 14 idiomas. Apache 2.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle Cohere plus précis, compatible avec 14 langues. Apache 2.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello Cohere più preciso, con supporto per 14 lingue. Apache 2.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14言語に対応する高精度な Cohere モデルです。Apache 2.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14개 언어를 지원하는 더 정확한 Cohere 모델입니다. Apache 2.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nauwkeuriger Cohere-model met ondersteuning voor 14 talen. Apache 2.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokładniejszy model Cohere obsługujący 14 języków. Apache 2.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere mais preciso, com suporte para 14 línguas. Apache 2.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Более точная модель Cohere с поддержкой 14 языков. Apache 2.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Точніша модель Cohere з підтримкою 14 мов. Apache 2.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准确率更高的 Cohere 模型，支持 14 种语言。Apache 2.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.cohereNano": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnelleres Cohere-Modell für 14 Sprachen. Apache 2.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster Cohere model with 14 supported languages. Apache 2.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere más rápido, compatible con 14 idiomas. Apache 2.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle Cohere plus rapide, compatible avec 14 langues. Apache 2.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello Cohere più veloce, con supporto per 14 lingue. Apache 2.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14言語に対応する高速な Cohere モデルです。Apache 2.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14개 언어를 지원하는 더 빠른 Cohere 모델입니다. Apache 2.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sneller Cohere-model met ondersteuning voor 14 talen. Apache 2.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybszy model Cohere obsługujący 14 języków. Apache 2.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo Cohere mais rápido, com suporte para 14 línguas. Apache 2.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Более быстрая модель Cohere с поддержкой 14 языков. Apache 2.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидша модель Cohere з підтримкою 14 мов. Apache 2.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度更快的 Cohere 模型，支持 14 种语言。Apache 2.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.parakeetUltra": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardmodell für 25 europäische Sprachen auf Apple-Chips. CC BY 4.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default for 25 European languages on Apple silicon. CC BY 4.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo predeterminado para 25 idiomas europeos en equipos con chip de Apple. CC BY 4.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle par défaut pour 25 langues européennes sur les Mac avec puce Apple. CC BY 4.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello predefinito per 25 lingue europee sui Mac con chip Apple. CC BY 4.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple シリコンで欧州25言語に対応する既定モデルです。CC BY 4.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Silicon에서 유럽 25개 언어를 지원하는 기본 모델입니다. CC BY 4.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardmodel voor 25 Europese talen op Apple silicon. CC BY 4.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domyślny model dla 25 języków europejskich na Macach z czipem Apple. CC BY 4.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo predefinido para 25 línguas europeias em Macs com processador Apple. CC BY 4.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель по умолчанию для 25 европейских языков на Mac с чипом Apple. CC BY 4.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Типова модель для 25 європейських мов на Mac із чипом Apple. CC BY 4.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于 Apple 芯片的默认模型，支持 25 种欧洲语言。CC BY 4.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.parakeetV3": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterstützt 25 europäische Sprachen. CC BY 4.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports 25 European languages. CC BY 4.0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admite 25 idiomas europeos. CC BY 4.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prend en charge 25 langues européennes. CC BY 4.0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supporta 25 lingue europee. CC BY 4.0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欧州25言語に対応しています。CC BY 4.0。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유럽 25개 언어를 지원합니다. CC BY 4.0."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondersteunt 25 Europese talen. CC BY 4.0."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsługuje 25 języków europejskich. CC BY 4.0."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suporta 25 línguas europeias. CC BY 4.0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддерживает 25 европейских языков. CC BY 4.0."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підтримує 25 європейських мов. CC BY 4.0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 25 种欧洲语言。CC BY 4.0。"
+          }
+        }
+      }
+    },
+    "settings.modelCoverage.unsupportedLanguages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Modell unterstützt folgende Sprachen nicht: %@. Versuche es mit %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This model does not support %@. Try %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este modelo no admite los siguientes idiomas: %@. Prueba %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce modèle ne prend pas en charge les langues suivantes : %@. Essayez %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo modello non supporta le seguenti lingue: %@. Prova %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このモデルは次の言語に対応していません：%@。%@をお試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 모델은 다음 언어를 지원하지 않습니다: %@. %@ 모델을 사용해 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit model ondersteunt de volgende talen niet: %@. Probeer %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten model nie obsługuje następujących języków: %@. Wypróbuj %@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este modelo não suporta os seguintes idiomas: %@. Experimente %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта модель не поддерживает следующие языки: %@. Попробуйте %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця модель не підтримує такі мови: %@. Спробуйте %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此模型不支持以下语言：%@。请试用 %@。"
           }
         }
       }
@@ -32418,16 +32996,16 @@
         "es": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "en %d dictado"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "en %d dictados"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %d dictado"
                 }
               },
               "other": {
@@ -32442,16 +33020,16 @@
         "fr": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "dans %d dictée"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "dans %d dictées"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dans %d dictée"
                 }
               },
               "other": {
@@ -32466,16 +33044,16 @@
         "it": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "in %d dettato"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "in %d dettati"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in %d dettato"
                 }
               },
               "other": {
@@ -32532,12 +33110,6 @@
         "pl": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "w %d dyktowaniu"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -32548,6 +33120,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "w %d dyktowaniach"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "w %d dyktowaniu"
                 }
               },
               "other": {
@@ -32562,16 +33140,16 @@
         "pt": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "em %d ditado"
-                }
-              },
               "many": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "em %d ditados"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em %d ditado"
                 }
               },
               "other": {
@@ -32586,12 +33164,6 @@
         "ru": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "в %d записи"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -32602,6 +33174,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "в %d записях"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "в %d записи"
                 }
               },
               "other": {
@@ -32616,12 +33194,6 @@
         "uk": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "у %d записі"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -32632,6 +33204,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "у %d записах"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "у %d записі"
                 }
               },
               "other": {
@@ -33313,6 +33891,252 @@
         }
       }
     },
+    "usageStatistics.detail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Hilf uns, Plainsay zu verbessern: Teile tägliche Nutzungsbereiche, App- und macOS-Versionen, Sprachmodus, Sprachhinweise und Fehlerzahlen. Diktatinhalte und Kontodaten werden nie übertragen. Unter Einstellungen › Allgemein kannst du die Freigabe beenden und ausstehende Statistiken löschen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Help improve Plainsay by sharing daily usage ranges, app and macOS versions, speech mode, language hints, and failure counts. Dictation content and account details are never included. Turn this off in Settings › General to stop sharing and delete pending statistics."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Ayuda a mejorar Plainsay compartiendo intervalos de uso diario, versiones de la app y de macOS, modo de reconocimiento de voz, indicaciones de idioma y recuentos de fallos. Nunca se incluye el contenido de los dictados ni datos de la cuenta. Desactívalo en Ajustes › General para dejar de compartir y borrar las estadísticas pendientes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatif. Aidez à améliorer Plainsay en partageant des plages d’utilisation quotidienne, les versions de l’app et de macOS, le mode de reconnaissance vocale, les indications de langue et le nombre d’échecs. Le contenu des dictées et les données du compte sont toujours exclus. Désactivez le partage dans Réglages › Général pour supprimer les statistiques en attente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facoltativo. Aiuta a migliorare Plainsay condividendo intervalli di utilizzo giornaliero, versioni dell’app e di macOS, modalità di riconoscimento vocale, indicazioni sulla lingua e conteggi degli errori. Il contenuto delle dettature e i dati dell’account sono sempre esclusi. Disattiva l’opzione in Impostazioni › Generali per interrompere la condivisione ed eliminare le statistiche in attesa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意です。日ごとの使用量の範囲、アプリとmacOSのバージョン、音声認識モード、言語のヒント、失敗件数を共有すると、Plainsayの改善に役立ちます。音声入力の内容やアカウント情報は含まれません。共有を停止して未送信の統計を削除するには、「設定」›「一般」でオフにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택 사항입니다. 일일 사용량 범위, 앱 및 macOS 버전, 음성 인식 모드, 언어 힌트, 실패 횟수를 공유하면 Plainsay 개선에 도움이 됩니다. 받아쓰기 내용과 계정 정보는 포함되지 않습니다. 설정 › 일반에서 끄면 공유가 중지되고 전송 대기 중인 통계가 삭제됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel. Help Plainsay te verbeteren door dagelijkse gebruiksbereiken, app- en macOS-versies, spraakmodus, taalhints en aantallen fouten te delen. Dicteerinhoud en accountgegevens worden nooit meegestuurd. Zet dit uit onder Instellingen › Algemeen om het delen te stoppen en openstaande statistieken te wissen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcjonalnie. Pomóż ulepszać Plainsay, udostępniając dzienne przedziały użycia, wersje aplikacji i macOS, tryb rozpoznawania mowy, wskazówki językowe i liczbę błędów. Statystyki nigdy nie zawierają treści dyktowania ani danych konta. Wyłącz tę opcję w Ustawieniach › Ogólne, aby zatrzymać udostępnianie i usunąć oczekujące statystyki."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Ajude a melhorar o Plainsay partilhando intervalos de utilização diária, versões da aplicação e do macOS, modo de reconhecimento de voz, indicações de idioma e contagens de falhas. Nunca são incluídos conteúdos dos ditados nem dados da conta. Desative em Definições › Geral para parar a partilha e apagar as estatísticas pendentes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. Помогите улучшить Plainsay, поделившись диапазонами использования за день, версиями приложения и macOS, режимом распознавания речи, языковыми подсказками и числом сбоев. Содержимое диктовок и данные аккаунта не передаются. Отключите эту опцию в разделе «Настройки › Основные», чтобы прекратить отправку и удалить неотправленную статистику."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необов’язково. Допоможіть удосконалити Plainsay, поділившись денними діапазонами використання, версіями застосунку та macOS, режимом розпізнавання мовлення, мовними підказками й кількістю помилок. Зміст диктувань і дані облікового запису не надсилаються. Вимкніть у розділі «Налаштування › Загальні», щоб припинити надсилання та видалити ненадіслану статистику."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选。分享每日使用量范围、App 和 macOS 版本、语音识别模式、语言提示及失败次数，帮助改进 Plainsay。统计从不包含听写内容或账户信息。可在“设置 › 通用”中关闭分享并删除待发送的统计。"
+          }
+        }
+      }
+    },
+    "usageStatistics.privacyLink": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz für Nutzungsstatistiken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage statistics privacy details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad de las estadísticas de uso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité des statistiques d’utilisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy delle statistiche di utilizzo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用状況統計のプライバシー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 통계 개인정보 처리 안내"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy van gebruiksstatistieken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prywatność statystyk użycia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade das estatísticas de utilização"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфиденциальность статистики использования"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфіденційність статистики використання"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用统计隐私详情"
+          }
+        }
+      }
+    },
+    "usageStatistics.toggle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme Nutzungsstatistiken teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share anonymous usage statistics"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir estadísticas de uso anónimas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager des statistiques d’utilisation anonymes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi statistiche di utilizzo anonime"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匿名の使用状況統計を共有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "익명 사용 통계 공유"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonieme gebruiksstatistieken delen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Udostępniaj anonimowe statystyki użycia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partilhar estatísticas de utilização anónimas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Делиться анонимной статистикой использования"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ділитися анонімною статистикою використання"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享匿名使用统计"
+          }
+        }
+      }
+    },
     "voice.filterDetail": {
       "localizations": {
         "de": {
@@ -33801,252 +34625,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "声音太小或时间太短——请再试一次，并清晰地说话。"
-          }
-        }
-      }
-    },
-    "usageStatistics.detail": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional. Hilf uns, Plainsay zu verbessern: Teile tägliche Nutzungsbereiche, App- und macOS-Versionen, Sprachmodus, Sprachhinweise und Fehlerzahlen. Diktatinhalte und Kontodaten werden nie übertragen. Unter Einstellungen › Allgemein kannst du die Freigabe beenden und ausstehende Statistiken löschen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional. Help improve Plainsay by sharing daily usage ranges, app and macOS versions, speech mode, language hints, and failure counts. Dictation content and account details are never included. Turn this off in Settings › General to stop sharing and delete pending statistics."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcional. Ayuda a mejorar Plainsay compartiendo intervalos de uso diario, versiones de la app y de macOS, modo de reconocimiento de voz, indicaciones de idioma y recuentos de fallos. Nunca se incluye el contenido de los dictados ni datos de la cuenta. Desactívalo en Ajustes › General para dejar de compartir y borrar las estadísticas pendientes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facultatif. Aidez à améliorer Plainsay en partageant des plages d’utilisation quotidienne, les versions de l’app et de macOS, le mode de reconnaissance vocale, les indications de langue et le nombre d’échecs. Le contenu des dictées et les données du compte sont toujours exclus. Désactivez le partage dans Réglages › Général pour supprimer les statistiques en attente."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facoltativo. Aiuta a migliorare Plainsay condividendo intervalli di utilizzo giornaliero, versioni dell’app e di macOS, modalità di riconoscimento vocale, indicazioni sulla lingua e conteggi degli errori. Il contenuto delle dettature e i dati dell’account sono sempre esclusi. Disattiva l’opzione in Impostazioni › Generali per interrompere la condivisione ed eliminare le statistiche in attesa."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "任意です。日ごとの使用量の範囲、アプリとmacOSのバージョン、音声認識モード、言語のヒント、失敗件数を共有すると、Plainsayの改善に役立ちます。音声入力の内容やアカウント情報は含まれません。共有を停止して未送信の統計を削除するには、「設定」›「一般」でオフにしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "선택 사항입니다. 일일 사용량 범위, 앱 및 macOS 버전, 음성 인식 모드, 언어 힌트, 실패 횟수를 공유하면 Plainsay 개선에 도움이 됩니다. 받아쓰기 내용과 계정 정보는 포함되지 않습니다. 설정 › 일반에서 끄면 공유가 중지되고 전송 대기 중인 통계가 삭제됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optioneel. Help Plainsay te verbeteren door dagelijkse gebruiksbereiken, app- en macOS-versies, spraakmodus, taalhints en aantallen fouten te delen. Dicteerinhoud en accountgegevens worden nooit meegestuurd. Zet dit uit onder Instellingen › Algemeen om het delen te stoppen en openstaande statistieken te wissen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcjonalnie. Pomóż ulepszać Plainsay, udostępniając dzienne przedziały użycia, wersje aplikacji i macOS, tryb rozpoznawania mowy, wskazówki językowe i liczbę błędów. Statystyki nigdy nie zawierają treści dyktowania ani danych konta. Wyłącz tę opcję w Ustawieniach › Ogólne, aby zatrzymać udostępnianie i usunąć oczekujące statystyki."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcional. Ajude a melhorar o Plainsay partilhando intervalos de utilização diária, versões da aplicação e do macOS, modo de reconhecimento de voz, indicações de idioma e contagens de falhas. Nunca são incluídos conteúdos dos ditados nem dados da conta. Desative em Definições › Geral para parar a partilha e apagar as estatísticas pendentes."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. Помогите улучшить Plainsay, поделившись диапазонами использования за день, версиями приложения и macOS, режимом распознавания речи, языковыми подсказками и числом сбоев. Содержимое диктовок и данные аккаунта не передаются. Отключите эту опцию в разделе «Настройки › Основные», чтобы прекратить отправку и удалить неотправленную статистику."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необов’язково. Допоможіть удосконалити Plainsay, поділившись денними діапазонами використання, версіями застосунку та macOS, режимом розпізнавання мовлення, мовними підказками й кількістю помилок. Зміст диктувань і дані облікового запису не надсилаються. Вимкніть у розділі «Налаштування › Загальні», щоб припинити надсилання та видалити ненадіслану статистику."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可选。分享每日使用量范围、App 和 macOS 版本、语音识别模式、语言提示及失败次数，帮助改进 Plainsay。统计从不包含听写内容或账户信息。可在“设置 › 通用”中关闭分享并删除待发送的统计。"
-          }
-        }
-      }
-    },
-    "usageStatistics.privacyLink": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datenschutz für Nutzungsstatistiken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usage statistics privacy details"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacidad de las estadísticas de uso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confidentialité des statistiques d’utilisation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacy delle statistiche di utilizzo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使用状況統計のプライバシー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용 통계 개인정보 처리 안내"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacy van gebruiksstatistieken"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prywatność statystyk użycia"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacidade das estatísticas de utilização"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Конфиденциальность статистики использования"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Конфіденційність статистики використання"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使用统计隐私详情"
-          }
-        }
-      }
-    },
-    "usageStatistics.toggle": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anonyme Nutzungsstatistiken teilen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share anonymous usage statistics"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir estadísticas de uso anónimas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager des statistiques d’utilisation anonymes"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condividi statistiche di utilizzo anonime"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匿名の使用状況統計を共有"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "익명 사용 통계 공유"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anonieme gebruiksstatistieken delen"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Udostępniaj anonimowe statystyki użycia"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partilhar estatísticas de utilização anónimas"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Делиться анонимной статистикой использования"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ділитися анонімною статистикою використання"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享匿名使用统计"
           }
         }
       }
@@ -34953,6 +35531,170 @@
         }
       }
     },
+    "wizard.continueRequirement.customBaseURL": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib oben eine gültige http(s)-Basis-URL ein, um fortzufahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid http(s) Base URL above to continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce arriba una URL base http(s) válida para continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une URL de base http(s) valide ci-dessus pour continuer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci sopra un URL di base http(s) valido per continuare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続行するには上で有効な http(s) ベース URL を入力してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속하려면 위에 유효한 http(s) 기본 URL을 입력하세요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer hierboven een geldige http(s)-basis-URL in om door te gaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz powyżej prawidłowy adres Base URL (http lub https), aby kontynuować"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduz acima um URL base http(s) válido para continuar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите выше корректный базовый URL http(s), чтобы продолжить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть вище дійсну базову URL-адресу http(s), щоб продовжити"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在上方输入有效的 http(s) 基础 URL 以继续"
+          }
+        }
+      }
+    },
+    "wizard.continueRequirement.customModel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib oben einen Modellnamen ein, um fortzufahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a model name above to continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce arriba un nombre de modelo para continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nom de modèle ci-dessus pour continuer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci sopra il nome di un modello per continuare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続行するには上でモデル名を入力してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속하려면 위에 모델 이름을 입력하세요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer hierboven een modelnaam in om door te gaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz powyżej nazwę modelu, aby kontynuować"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduz acima um nome de modelo para continuar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите выше название модели, чтобы продолжить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть вище назву моделі, щоб продовжити"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在上方输入模型名称以继续"
+          }
+        }
+      }
+    },
     "wizard.continueTitle.byok": {
       "localizations": {
         "de": {
@@ -35851,6 +36593,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parakeet TDT 0.6B v3"
+          }
+        }
+      }
+    },
+    "wizard.model.parakeetUltra.detail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 europäische Sprachen · %@ · CC BY 4.0"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 European languages · %@ · CC BY 4.0"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 idiomas europeos · %@ · CC BY 4.0"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 langues européennes · %@ · CC BY 4.0"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 lingue europee · %@ · CC BY 4.0"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欧州25言語 · %@ · CC BY 4.0"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유럽 25개 언어 · %@ · CC BY 4.0"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 Europese talen · %@ · CC BY 4.0"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 języków europejskich · %@ · CC BY 4.0"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 línguas europeias · %@ · CC BY 4.0"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 европейских языков · %@ · CC BY 4.0"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 європейських мов · %@ · CC BY 4.0"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 种欧洲语言 · %@ · CC BY 4.0"
           }
         }
       }
@@ -40935,498 +41759,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "·"
-          }
-        }
-      }
-    },
-    "modelStatus.a11y.voiceDownloading": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stimmerkennungsmodell wird heruntergeladen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Downloading voice recognition model"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descargando modelo de reconocimiento de voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Téléchargement du modèle de reconnaissance vocale"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download del modello di riconoscimento vocale"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声紋認識モデルをダウンロード中"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음성 인식 모델 다운로드 중"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stemherkenningsmodel downloaden"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pobieranie modelu rozpoznawania głosu"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A transferir modelo de reconhecimento de voz"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка модели распознавания голоса"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завантаження моделі розпізнавання голосу"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在下载声纹识别模型"
-          }
-        }
-      }
-    },
-    "modelStatus.a11y.voiceFailed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stimmerkennungsmodell konnte nicht geladen werden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice recognition model failed to load"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Error al cargar el modelo de reconocimiento de voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec du chargement du modèle de reconnaissance vocale"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare il modello di riconoscimento vocale"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声紋認識モデルの読み込みに失敗しました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음성 인식 모델을 불러오지 못했습니다"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stemherkenningsmodel kon niet worden geladen"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się załadować modelu rozpoznawania głosu"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falha ao carregar o modelo de reconhecimento de voz"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось загрузить модель распознавания голоса"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не вдалося завантажити модель розпізнавання голосу"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声纹识别模型加载失败"
-          }
-        }
-      }
-    },
-    "modelStatus.a11y.voiceNotReady": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stimmerkennungsmodell nicht bereit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice recognition model not ready"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modelo de reconocimiento de voz no está listo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle de reconnaissance vocale n’est pas prêt"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modello di riconoscimento vocale non pronto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声紋認識モデルの準備ができていません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음성 인식 모델이 준비되지 않았습니다"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stemherkenningsmodel niet gereed"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model rozpoznawania głosu nie jest gotowy"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo de reconhecimento de voz não está pronto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель распознавания голоса не готова"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель розпізнавання голосу не готова"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声纹识别模型尚未就绪"
-          }
-        }
-      }
-    },
-    "modelStatus.a11y.voiceReady": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stimmerkennungsmodell bereit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice recognition model ready"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo de reconocimiento de voz listo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèle de reconnaissance vocale prêt"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modello di riconoscimento vocale pronto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声紋認識モデルの準備完了"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음성 인식 모델 준비 완료"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stemherkenningsmodel gereed"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model rozpoznawania głosu jest gotowy"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo de reconhecimento de voz pronto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель распознавания голоса готова"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель розпізнавання голосу готова"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声纹识别模型已就绪"
-          }
-        }
-      }
-    },
-    "wizard.continueRequirement.customBaseURL": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gib oben eine gültige http(s)-Basis-URL ein, um fortzufahren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a valid http(s) Base URL above to continue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduce arriba una URL base http(s) válida para continuar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saisissez une URL de base http(s) valide ci-dessus pour continuer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inserisci sopra un URL di base http(s) valido per continuare"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "続行するには上で有効な http(s) ベース URL を入力してください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "계속하려면 위에 유효한 http(s) 기본 URL을 입력하세요"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voer hierboven een geldige http(s)-basis-URL in om door te gaan"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wpisz powyżej prawidłowy adres Base URL (http lub https), aby kontynuować"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduz acima um URL base http(s) válido para continuar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введите выше корректный базовый URL http(s), чтобы продолжить"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введіть вище дійсну базову URL-адресу http(s), щоб продовжити"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在上方输入有效的 http(s) 基础 URL 以继续"
-          }
-        }
-      }
-    },
-    "wizard.continueRequirement.customModel": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gib oben einen Modellnamen ein, um fortzufahren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a model name above to continue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduce arriba un nombre de modelo para continuar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saisissez un nom de modèle ci-dessus pour continuer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inserisci sopra il nome di un modello per continuare"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "続行するには上でモデル名を入力してください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "계속하려면 위에 모델 이름을 입력하세요"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voer hierboven een modelnaam in om door te gaan"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wpisz powyżej nazwę modelu, aby kontynuować"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduz acima um nome de modelo para continuar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введите выше название модели, чтобы продолжить"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введіть вище назву моделі, щоб продовжити"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在上方输入模型名称以继续"
           }
         }
       }
