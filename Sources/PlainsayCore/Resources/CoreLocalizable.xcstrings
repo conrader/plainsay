@@ -3199,6 +3199,88 @@
         }
       }
     },
+    "engine.cohereNeedsAppleSilicon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe erfordert einen Mac mit Apple-Chip."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe requires a Mac with Apple silicon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe requiere un Mac con chip de Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe nécessite un Mac avec une puce Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe richiede un Mac con chip Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe には Apple シリコン搭載の Mac が必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe를 사용하려면 Apple Silicon이 탑재된 Mac이 필요합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe vereist een Mac met Apple silicon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe wymaga Maca z czipem Apple."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Cohere Transcribe requer um Mac com processador Apple."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для Cohere Transcribe требуется Mac с чипом Apple."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для Cohere Transcribe потрібен Mac із чипом Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 需要搭载 Apple 芯片的 Mac。"
+          }
+        }
+      }
+    },
     "engine.cloud.encodeFailed": {
       "localizations": {
         "de": {
@@ -6233,6 +6315,252 @@
         }
       }
     },
+    "model.displayName.cohereTranscribe2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Full"
+          }
+        }
+      }
+    },
+    "model.displayName.cohereTranscribe2Nano": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cohere Transcribe 2.0 Nano"
+          }
+        }
+      }
+    },
+    "model.displayName.parakeetUltra": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet Ultra"
+          }
+        }
+      }
+    },
     "model.displayName.base": {
       "localizations": {
         "de": {
@@ -6484,79 +6812,79 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — empfohlen für Polnisch + Englisch"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — recommended for Polish + English"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — recomendado para polaco + inglés"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — recommandé pour le polonais + l'anglais"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — consigliato per polacco + inglese"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — ポーランド語＋英語におすすめ"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — 폴란드어 + 영어에 추천"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — aanbevolen voor Pools + Engels"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — zalecany dla polskiego i angielskiego"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — recomendado para polaco + inglês"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — рекомендуется для польского и английского"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — рекомендовано для польської та англійської"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "NVIDIA Parakeet TDT 0.6B v3 — 推荐用于波兰语 + 英语"
+            "value": "NVIDIA Parakeet TDT 0.6B v3"
           }
         }
       }
@@ -6639,6 +6967,252 @@
           "stringUnit": {
             "state": "translated",
             "value": "Small（英语）— 平衡之选"
+          }
+        }
+      }
+    },
+    "model.size.cohereTranscribe2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 GB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4.26 GB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 GB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 Go"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 GB"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約4.26 GB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "약 4.26 GB"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 GB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 GB"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 GB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 ГБ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~4,26 ГБ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约 4.26 GB"
+          }
+        }
+      }
+    },
+    "model.size.cohereTranscribe2Nano": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約530 MB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "약 530 MB"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 MB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 МБ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~530 МБ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约 530 MB"
+          }
+        }
+      }
+    },
+    "model.size.parakeetUltra": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約632 MB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "약 632 MB"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 MB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 МБ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~632 МБ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约 632 MB"
           }
         }
       }
@@ -6894,79 +7468,79 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 Mo"
+            "value": "~483 MB"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約475MB"
+            "value": "約483 MB"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "약 475MB"
+            "value": "약 483 MB"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 MB"
+            "value": "~483 MB"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 МБ"
+            "value": "~483 МБ"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "~475 МБ"
+            "value": "~483 МБ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "约 475 MB"
+            "value": "约 483 MB"
           }
         }
       }

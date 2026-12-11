@@ -128,8 +128,8 @@ struct MiniTranscribeServer {
             return token
         }()
 
-        print("Loading Parakeet TDT 0.6B v3 (this compiles the CoreML model on first run)...")
-        let parakeet = ParakeetEngine(language: nil)
+        print("Loading Parakeet Ultra (this compiles the CoreML model on first run)...")
+        let parakeet = ParakeetEngine(model: .ultra)
         try await parakeet.prepare()
         if host == "127.0.0.1", explicitBind == nil {
             print("No tailnet address found — listening on loopback only. The proxy will not reach this.")

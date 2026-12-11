@@ -23,7 +23,10 @@ struct ParakeetLayoutDump {
         #if canImport(FluidAudio)
         let dir = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("plainsay-parakeet-layout")
-        let target = try await AsrModels.download(to: dir, version: .v3, encoderPrecision: .int8)
+        let target = ParakeetEngine.modelDirectory(for: .v3, cacheRoot: dir)
+        try await FluidSpeechModelCache.downloadIfNeeded(
+            model: .parakeetTDT06BV3, repo: .parakeetV3, directory: target
+        ) { _ in }
         print("DOWNLOADED_TO: \(target.path)")
         let enumerator = FileManager.default.enumerator(at: target, includingPropertiesForKeys: [.isRegularFileKey])
         var files: [String] = []

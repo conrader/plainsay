@@ -232,9 +232,9 @@ struct BenchmarkCLI {
         }
         await whisper.shutdown()
 
-        // --- Parakeet TDT 0.6B v3 (the recommended default) ---
+        // --- Parakeet TDT 0.6B v3 (historical comparison) ---
         print("\n=== Parakeet TDT 0.6B v3 ===")
-        let parakeet = ParakeetEngine(language: "en")
+        let parakeet = ParakeetEngine(model: .v3, language: "en")
         do {
             try await parakeet.prepare()
             var r = EngineResult()

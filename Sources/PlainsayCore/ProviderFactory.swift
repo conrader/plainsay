@@ -137,8 +137,17 @@ public enum ProviderFactory {
         onState: @escaping @Sendable (SpeechModelLoadState) -> Void
     ) -> any TranscriptionEngine {
         switch settings.model {
-        case .parakeetTDT06BV3:
+        case .parakeetUltra, .parakeetTDT06BV3:
             ParakeetEngine(
+                model: settings.model == .parakeetUltra ? .ultra : .v3,
+                language: settings.singleSpokenLanguage,
+                spokenLanguages: settings.spokenLanguages,
+                modelCache: modelCache,
+                onStateChange: onState
+            )
+        case .cohereTranscribe2Nano, .cohereTranscribe2:
+            CohereEngine(
+                model: settings.model == .cohereTranscribe2Nano ? .transcribe2Nano : .transcribe2,
                 language: settings.singleSpokenLanguage,
                 spokenLanguages: settings.spokenLanguages,
                 modelCache: modelCache,

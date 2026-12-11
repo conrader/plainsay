@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/logo.svg" alt="Plainsay" width="96" height="96"></p>
 <h1 align="center">Plainsay</h1>
 <p align="center"><strong>Hold a key. Speak. Release. Get text at your cursor—or safely on the clipboard.</strong><br>
-A native Mac dictation app in a 12 MB download, with Whisper and Parakeet running locally.<br>
+A native Mac dictation app in a 12 MB download, with Whisper, Parakeet, and Cohere running locally.<br>
 Free, open-source alternative to Wispr Flow and Superwhisper — runs on your Mac.</p>
 <p align="center">
   <a href="https://github.com/conrader/plainsay/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/conrader/plainsay?style=flat-square"></a>
@@ -125,13 +125,10 @@ It is the simplest way to help more Mac users find the project.
 
 - **Small, native Mac app.** The current notarized DMG is about 12 MB. Plainsay
   is written in Swift and stays out of the way in the menu bar.
-- **Two genuinely local engines.** Choose Whisper through
-  [WhisperKit](https://github.com/argmaxinc/WhisperKit) or multilingual NVIDIA
-  Parakeet through [FluidAudio](https://github.com/FluidInference/FluidAudio).
-- **Measured, not hand-waved.** The committed benchmark records every
-  reference, hypothesis, and timing. On the benchmark machine and its disclosed
-  50-clip English sample, prepared-model average latency was 0.10 s for Parakeet
-  and 0.68 s for Whisper, with the first inference included.
+- **On-device speech recognition.** Parakeet Ultra is the default for its 25
+  supported European languages on Apple silicon. Choose the optional Cohere
+  models for higher Polish accuracy on our sample, or Whisper for wider
+  language coverage. [Benchmark results](BENCHMARK.md)
 - **Broad insertion support.** Plainsay uses the standard paste flow across
   many native apps, Electron apps, web views, and terminals, then attempts to
   restore the previous clipboard contents.
@@ -171,7 +168,7 @@ price, what stays on your Mac, what needs an account.
 
 | App | Speech processing | Free Mac usage | Paid option | License |
 |---|---|---|---|---|
-| **Plainsay** (12 MB DMG) | Local Whisper or Parakeet; optional Cloud | No word/minute quotas in Local mode (up to 10 min/recording), no account | Optional Cloud: US$4/mo or US$40/yr (VAT incl.) | MIT (Mac client) |
+| **Plainsay** (12 MB DMG) | Local Whisper, Parakeet, or Cohere. Optional Cloud | No word/minute quotas in Local mode (up to 10 min/recording), no account | Optional Cloud: US$4/mo or US$40/yr (VAT incl.) | MIT (Mac client) |
 | [Wispr Flow](https://plainsay.app/vs/wispr-flow/) | Cloud transcription | 2,000 words/week on desktop (slows down at 2,000; blocked at 5,000 until weekly reset) | Pro: US$15/mo (US$12/mo annual) | Proprietary |
 | [Superwhisper](https://plainsay.app/vs/superwhisper/) | Local models (Fast/Nano/Standard free); Pro adds cloud transcription via proxy | Free catalog models | Pro: US$8.49/mo, US$84.99/yr, or US$249.99 once | Proprietary |
 | [VoiceInk](https://plainsay.app/vs/voiceink/) | Local models incl. Whisper & Parakeet; optional cloud providers | Build from source or 7-day trial of official build | Paid one-time license | GPL-3.0 |
@@ -400,42 +397,23 @@ Read [How it works](https://plainsay.app/how-it-works/) for the pipeline and
 
 ## Speech model benchmarks
 
-Measured on a Mac mini M4 on 2026-11-19 using 80 held-out FLEURS read-speech
-clips (40 Polish, 40 US English, 1,614 reference words). Overall word error
-rate (WER) is the mean of the Polish and English rates. Latency runs from audio
-already in memory to final text with the model loaded.
+Measured on Apple M4 on 2026-12-11 with FluidAudio
+`21da845be254c736aa7f02e68e0b5e129f8deb6f`. The sample contains 50 English
+LibriSpeech test-clean clips and 100 Polish FLEURS clips. Both Cohere models
+use verbatim mode.
 
-| Model | WER overall | WER PL | WER EN | p90 latency | Model download size |
-|---|---:|---:|---:|---:|---:|
-| Whisper Turbo (previous PL+EN fallback) | 5.88% | 5.72% | 6.04% | 1.08 s | ~632 MB |
-| Parakeet v3 INT8 (tuned) | 5.68% | 5.20% | 6.15% | 0.21 s | ~475 MB |
+| Model | EN WER | PL WER | Mean latency | Real-time speed | Download | Weights license |
+|---|---:|---:|---:|---:|---:|---|
+| Parakeet TDT 0.6B v3 | 2.50% | 5.97% | 84 ms | 104.7× | 483.1 MB | CC BY 4.0 |
+| **Parakeet Ultra (default)** | **2.40%** | **4.78%** | **87 ms** | **101.0×** | 632.2 MB | CC BY 4.0 |
+| Cohere Transcribe 2.0 Nano (optional) | 2.50% | 4.40% | 305 ms | 28.8× | 529.8 MB | Apache 2.0 |
+| Cohere Transcribe 2.0 Full (optional) | 2.10% | 2.17% | 1.806 s | 4.9× | 4.26 GB | Apache 2.0 |
 
-The WER difference is within noise (95 vs. 92 word errors). The main gain is
-about 5× lower p90 latency. The tuned preset uses 320 ms pre-roll, 40 ms
-post-roll, and up to 4× gain on quiet clips. Live microphone audio and clips
-longer than 30 seconds remain untested.
-
-Parakeet is the default for new Polish-primary, English-secondary setups on
-Apple silicon. Intel Macs default to Whisper Turbo. Existing installs using
-Whisper Turbo keep it.
-
-On Apple silicon, follow the [eval data and model setup](DATA.md), then run
-`eval/run_eval heldout` to evaluate Parakeet. The paired rerun used the same
-command in unpublished autoresearch runs.
-
-## Reproducible benchmark
-
-| Local engine | Word error rate | Average latency | Real-time factor |
-|---|---:|---:|---:|
-| Parakeet TDT 0.6B v3 | **2.50%** | **0.10 s** | 0.014 |
-| Whisper large-v3-turbo | **2.89%** | **0.68 s** | 0.095 |
-
-These are prepared-model results on a disclosed 50-utterance sample from
-LibriSpeech `test-clean`; the first inference is included and no hidden
-transcription warm-up is subtracted. They are not a claim about every language
-or noisy real-world dictation. The exact Mac, source commit, dependency pins,
-methodology, limitations, raw results, and one-command harness are in
-[BENCHMARK.md](BENCHMARK.md).
+Select Cohere Nano or Full in **Settings → Speech → On-device model**. Both
+support 14 languages. Existing saved model choices, including Parakeet TDT v3,
+carry forward. Whisper Large v3 Turbo is recommended on Intel and for languages
+outside Parakeet Ultra’s coverage. See the [benchmark methodology](BENCHMARK.md)
+for dataset details, uncertainty intervals, and the historical Whisper comparison.
 
 ## Screenshots
 

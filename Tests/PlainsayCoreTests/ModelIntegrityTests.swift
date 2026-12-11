@@ -94,6 +94,39 @@ struct ModelIntegrityTests {
             "pinned but never downloaded: \(pinned.subtracting(required.union(sidecars)).sorted())"
         )
     }
+    @Test("New model pins match the benchmark revisions and downloaded artifacts")
+    func benchmarkedModelPinsMatchLayout() {
+        let ultra = ModelNames.ASR.requiredModelsV3().union(["config.json", ModelNames.ASR.vocabularyFile, "parakeet_v3_vocab.json"])
+        let cohere: Set<String> = [
+            ModelNames.CohereTranscribe.encoderV3CompiledFile,
+            CoherePipeline.DecoderVariant.v4.compiledFileName,
+            ModelNames.CohereTranscribe.vocab,
+        ]
+        let layouts: [(OnDeviceModel, String, Set<String>)] = [
+            (.parakeetUltra, "95eaa59a39d4394f047a4dc5cce480388a60d1b6", ultra),
+            (.cohereTranscribe2Nano, "98f452ae43451bd13c66d9a9ef697f439c5e8a61", cohere),
+            (.cohereTranscribe2, "ac0591f6573091690500983ac4645e098f51cecc", cohere),
+        ]
+        for (model, revision, expected) in layouts {
+            let paths = ModelIntegrity.pinnedPaths(for: model.rawValue)
+            let roots = Set(paths.map { String($0.split(separator: "/", maxSplits: 1)[0]) })
+            #expect(roots == expected)
+            #expect(ModelIntegrity.pinnedRevision(for: model.rawValue) == revision)
+        }
+    }
+
+    @Test("Strict integrity verification rejects missing assets")
+    func strictVerificationRejectsIncompleteCache() {
+        let directory = makeDirectory()
+        let model = OnDeviceModel.cohereTranscribe2Nano.rawValue
+        let result = ModelIntegrity.verify(model: model, in: directory, requireAllPins: true)
+        guard case let .failed(_, problems) = result else {
+            Issue.record("Expected failure for an empty cache")
+            return
+        }
+        #expect(problems.count == ModelIntegrity.pinnedFileCount(for: model))
+        #expect(problems.allSatisfy { $0.hasPrefix("missing: ") })
+    }
     #endif
 
     @Test("A model whose file was modified is rejected")
@@ -342,37 +375,6 @@ struct IntegrityResilienceTests {
             return
         }
         #expect(problems.contains { $0.contains(name) })
-    }
-
-    @Test("The model directory is found even when the download reports a sibling")
-    func resolvesSiblingDirectory() throws {
-        // `AsrModels.download` returns a path next to the one it wrote to.
-        let root = makeDirectory()
-        let reported = root.appending(path: "reported")
-        let actual = root.appending(path: "parakeet-tdt-0.6b-v3")
-        try FileManager.default.createDirectory(at: reported, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: actual, withIntermediateDirectories: true)
-        try Data("{}".utf8).write(to: actual.appending(path: "parakeet_vocab.json"))
-
-        // Resolved on both sides: macOS hands back /private/var for /var,
-        // and a raw string compare would fail on the prefix alone.
-        #expect(
-            ParakeetEngine.resolveModelDirectory(from: reported).resolvingSymlinksInPath().path
-                == actual.resolvingSymlinksInPath().path
-        )
-    }
-
-    @Test("A directory that already holds the model is used as-is")
-    func prefersTheReportedDirectory() throws {
-        let root = makeDirectory()
-        let reported = root.appending(path: "here")
-        try FileManager.default.createDirectory(at: reported, withIntermediateDirectories: true)
-        try Data("{}".utf8).write(to: reported.appending(path: "parakeet_vocab.json"))
-
-        #expect(
-            ParakeetEngine.resolveModelDirectory(from: reported).resolvingSymlinksInPath().path
-                == reported.resolvingSymlinksInPath().path
-        )
     }
 }
 

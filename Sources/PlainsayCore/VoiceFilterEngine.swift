@@ -105,6 +105,8 @@ public actor VoiceFilterEngine {
                 return
             }
 
+            // The diarizer shares FluidAudio's process-wide model registry.
+            FluidSpeechModelCache.configureRegistry()
             let models = try await DiarizerModels.downloadIfNeeded(
                 progressHandler: { [weak self] progress in
                     Task { [weak self] in

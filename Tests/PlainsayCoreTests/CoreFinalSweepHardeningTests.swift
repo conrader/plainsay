@@ -530,8 +530,8 @@ struct CoreFinalSweepHardeningTests {
 
     @Test("OnDeviceModel.recommended ignores blank language entries and trims whitespace")
     func modelRecommendationNormalizesBlankAndPaddedCodes() {
-        let expectedLocal: OnDeviceModel = OnDeviceModel.parakeetTDT06BV3.isSupportedOnCurrentHardware
-            ? .parakeetTDT06BV3 : .largeV3Turbo
+        let expectedLocal: OnDeviceModel = OnDeviceModel.parakeetUltra.isSupportedOnCurrentHardware
+            ? .parakeetUltra : .largeV3Turbo
         #expect(OnDeviceModel.recommended(for: [""]) == expectedLocal)
         #expect(OnDeviceModel.recommended(for: ["", "   \n"]) == expectedLocal)
         #expect(OnDeviceModel.recommended(for: [" en ", "pl-PL", ""]) == expectedLocal)

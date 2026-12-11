@@ -4,7 +4,7 @@ import Foundation
 
 /// The only source file varied by the dictation quality loop.
 enum DictationTuning {
-    static let defaultModel: OnDeviceModel = .parakeetTDT06BV3
+    static let defaultModel: OnDeviceModel = .parakeetUltra
 
     static let whisperTemperature: Float = 0
     static let whisperFallbackIncrement: Float = 0.2

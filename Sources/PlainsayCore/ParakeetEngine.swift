@@ -1,7 +1,7 @@
 import FluidAudio
 import Foundation
 
-/// On-device NVIDIA Parakeet TDT 0.6B v3 through FluidAudio and Core ML.
+/// On-device Parakeet Ultra and TDT 0.6B v3 through FluidAudio and Core ML.
 ///
 /// Plainsay already captures exactly the input this model expects: mono
 /// Float32 PCM at 16 kHz. The manager stays resident between dictations, while
@@ -10,7 +10,17 @@ import Foundation
 public actor ParakeetEngine: TranscriptionEngine {
     public typealias LoadState = SpeechModelLoadState
 
+    public enum Model: Sendable {
+        case ultra
+        case v3
+
+        var deviceModel: OnDeviceModel { self == .ultra ? .parakeetUltra : .parakeetTDT06BV3 }
+        var version: AsrModelVersion { self == .ultra ? .ultra : .v3 }
+        var repo: Repo { self == .ultra ? .parakeetUltra : .parakeetV3 }
+    }
+
     private var manager: AsrManager?
+    nonisolated let model: Model
     nonisolated let configuredLanguage: String?
     private let modelCache: URL?
     /// Every language the speaker listed, not just the primary. The hint
@@ -25,15 +35,18 @@ public actor ParakeetEngine: TranscriptionEngine {
     private var activeTranscriptions = 0
     private var shutdownRequested = false
     private var activeLoadID: UUID?
+    private var preparation: Task<Void, Error>?
     private var acceptsFluidProgress = false
     private var progressPresentation = ProgressPresentation()
 
     public init(
+        model: Model = .v3,
         language: String? = nil,
         spokenLanguages: [String] = [],
         modelCache: URL? = nil,
         onStateChange: @escaping @Sendable (LoadState) -> Void = { _ in }
     ) {
+        self.model = model
         self.configuredLanguage = language
         self.modelCache = modelCache
         let languages = spokenLanguages.isEmpty ? [language].compactMap { $0 } : spokenLanguages
@@ -54,13 +67,10 @@ public actor ParakeetEngine: TranscriptionEngine {
         onStateChange(newState)
     }
 
-    /// `AsrModels.downloadAndLoad` performs several FluidAudio repo operations.
-    /// Each operation restarts its own 0...1 fraction, so treating every event
-    /// as whole-model progress makes the UI jump from Loading 100% back to
-    /// Downloading 0%. The first operation downloads the complete repository;
-    /// once compilation begins, keep a stable indeterminate preparation state
-    /// and ignore the later per-component resets.
+    /// ModelHub reserves the first half of its progress range for downloads.
+    /// Callbacks arrive asynchronously, so ignore fractions below the high-water mark.
     struct ProgressPresentation: Sendable {
+        private var highestDownload = 0.0
         private(set) var hasBegunLoading = false
 
         mutating func state(
@@ -72,9 +82,10 @@ public actor ParakeetEngine: TranscriptionEngine {
                 hasBegunLoading = true
                 return .loading(progress: nil)
             }
-            return .downloading(
-                progress: LoadState.clampedProgress(fractionCompleted * 2)
-            )
+            let progress = LoadState.clampedProgress(fractionCompleted * 2)
+            guard progress > highestDownload else { return nil }
+            highestDownload = progress
+            return .downloading(progress: progress)
         }
     }
 
@@ -92,10 +103,28 @@ public actor ParakeetEngine: TranscriptionEngine {
     }
 
     public func prepare() async throws {
-        if manager != nil { return }
         guard !shutdownRequested else { throw CancellationError() }
         try Task.checkCancellation()
+        if manager != nil { return }
+        if let preparation {
+            try await preparation.value
+            try Task.checkCancellation()
+            return
+        }
 
+        let task = Task { try await load() }
+        preparation = task
+        defer { preparation = nil }
+        try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
+        try Task.checkCancellation()
+    }
+
+    private func load() async throws {
+        try Task.checkCancellation()
         #if !arch(arm64)
         let message = Localization.coreString(
             "engine.parakeetNeedsAppleSilicon", fallback: "NVIDIA Parakeet requires a Mac with Apple silicon."
@@ -110,29 +139,19 @@ public actor ParakeetEngine: TranscriptionEngine {
         setState(.downloading(progress: 0))
 
         do {
-            // `downloadAndLoad` is deliberately not used: it loads the model
-            // in the same call that fetches it, leaving nowhere to check what
-            // arrived. FluidAudio never hashes downloaded files at all — it
-            // uses ETags only to resume interrupted transfers (#27).
-            let modelDirectory: URL
-            if let modelCache {
-                modelDirectory = modelCache.appending(path: Repo.parakeetV3.folderName)
+            let repo = model.repo
+            let modelDirectory = Self.modelDirectory(for: model, cacheRoot: modelCache)
+            if modelCache != nil {
                 guard FileManager.default.fileExists(atPath: modelDirectory.path) else {
                     throw TranscriptionError.failed("Missing cached Parakeet model at \(modelDirectory.path)")
                 }
             } else {
-                modelDirectory = try await AsrModels.download(
-                    version: .v3,
-                    encoderPrecision: .int8,
+                try await FluidSpeechModelCache.downloadIfNeeded(
+                    model: model.deviceModel, repo: repo, directory: modelDirectory,
                     progressHandler: { [weak self] progress in
-                        let isCompiling: Bool
-                        switch progress.phase {
-                        case .compiling:
-                            isCompiling = true
-                        case .listing, .downloading:
-                            isCompiling = false
-                        }
                         let fraction = progress.fractionCompleted
+                        let isCompiling: Bool
+                        if case .compiling = progress.phase { isCompiling = true } else { isCompiling = false }
                         Task { [weak self] in
                             await self?.receiveFluidProgress(
                                 fractionCompleted: fraction,
@@ -154,25 +173,25 @@ public actor ParakeetEngine: TranscriptionEngine {
             acceptsFluidProgress = false
             setState(.loading(progress: nil))
 
-            // `AsrModels.download` does not return the directory it wrote to.
-            // It writes into a *sibling* of the path it hands back — the repo
-            // folder beside it — so verifying the returned URL checks an empty
-            // directory and finds nothing. That mistake shipped: it made every
-            // Parakeet load fail, and because a failure also deletes, the app
-            // re-downloaded the model on every launch, for ever.
-            let contentDirectory = Self.resolveModelDirectory(from: modelDirectory)
             try ModelIntegrity.verifyOrDiscard(
-                model: OnDeviceModel.parakeetTDT06BV3.rawValue,
-                in: contentDirectory
+                model: model.deviceModel.rawValue,
+                in: modelDirectory,
+                requireAllPins: model == .ultra
             )
             try Task.checkCancellation()
             guard !shutdownRequested, activeLoadID == loadID else { throw CancellationError() }
 
-            let models = try await AsrModels.load(
-                from: modelDirectory,
-                version: .v3,
-                encoderPrecision: .int8
-            )
+            // The local loader never downloads during a recovery attempt.
+            // These variants have no auxiliary CTC head to load.
+            guard !FileManager.default.fileExists(
+                atPath: modelDirectory.appending(path: ModelNames.ASR.ctcHeadFile).path
+            ) else {
+                try FileManager.default.removeItem(at: modelDirectory)
+                throw ModelIntegrityError.verificationFailed(
+                    model: model.deviceModel.rawValue, problems: ["unexpected CTC head"]
+                )
+            }
+            let models = try AsrModels.loadLocal(from: modelDirectory, version: model.version)
             try Task.checkCancellation()
             guard activeLoadID == loadID else { throw CancellationError() }
 
@@ -265,6 +284,7 @@ public actor ParakeetEngine: TranscriptionEngine {
 
     public func shutdown() async {
         shutdownRequested = true
+        preparation?.cancel()
         activeLoadID = nil
         acceptsFluidProgress = false
         progressPresentation = ProgressPresentation()
@@ -290,34 +310,9 @@ public actor ParakeetEngine: TranscriptionEngine {
         setState(.idle)
     }
 
-    /// FluidAudio's hint filters writing scripts rather than choosing a model.
-    /// The directory that actually holds the model files.
-    ///
-    /// Located by looking for the vocabulary, which every Parakeet layout has:
-    /// first where the download said, then among its siblings. Searching for a
-    /// known file rather than reconstructing FluidAudio's private path scheme
-    /// means a future change to that scheme degrades to "not found" — which is
-    /// now merely unverified — instead of silently checking somewhere empty.
-    static func resolveModelDirectory(from downloaded: URL) -> URL {
-        let vocabulary = "parakeet_vocab.json"
-        let manager = FileManager.default
-
-        if manager.fileExists(atPath: downloaded.appending(path: vocabulary).path) {
-            return downloaded
-        }
-        let parent = downloaded.deletingLastPathComponent()
-        let preferred = parent.appending(path: Repo.parakeetV3.folderName)
-        if manager.fileExists(atPath: preferred.appending(path: vocabulary).path) {
-            return preferred
-        }
-        let siblings = ((try? manager.contentsOfDirectory(
-            at: parent, includingPropertiesForKeys: [.isDirectoryKey]
-        )) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }
-        for sibling in siblings
-        where manager.fileExists(atPath: sibling.appending(path: vocabulary).path) {
-            return sibling
-        }
-        return downloaded
+    static func modelDirectory(for model: Model, cacheRoot: URL?) -> URL {
+        cacheRoot?.appending(path: model.repo.folderName)
+            ?? AsrModels.defaultCacheDirectory(for: model.version)
     }
 
     /// Nil keeps automatic multilingual decoding, which is the right default
