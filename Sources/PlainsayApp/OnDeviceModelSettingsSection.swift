@@ -165,21 +165,10 @@ struct OnDeviceModelSettingsSection: View {
     }
 
     private var modelLanguageWarning: String? {
-        let unsupported = settings.model.unsupportedSpokenLanguages(in: settings.spokenLanguages)
-        guard !unsupported.isEmpty else { return nil }
-
-        let locale = Locale(identifier: Localization.resolvedCode(override: settings.interfaceLanguage))
-        let formatter = ListFormatter()
-        formatter.locale = locale
-        let names = unsupported.map { locale.localizedString(forLanguageCode: $0) ?? $0 }
-        let languages = formatter.string(from: names) ?? names.joined(separator: ", ")
-        let recommendation = OnDeviceModel.recommended(for: settings.spokenLanguages)
-        let modelName = recommendation.displayName
-        return Localization.appFormat(
-            "settings.modelCoverage.unsupportedLanguages",
-            fallback: "This model does not support %@. Try %@.",
-            languages,
-            modelName
+        OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+            for: settings.model,
+            spokenLanguages: settings.spokenLanguages,
+            interfaceLanguage: settings.interfaceLanguage
         )
     }
 
@@ -205,5 +194,30 @@ struct OnDeviceModelSettingsSection: View {
         default:
             nil
         }
+    }
+}
+
+enum OnDeviceModelCoveragePresentation {
+    static func unsupportedLanguagesWarning(
+        for model: OnDeviceModel,
+        spokenLanguages: [String],
+        interfaceLanguage: String?
+    ) -> String? {
+        let unsupported = model.unsupportedSpokenLanguages(in: spokenLanguages)
+        guard !unsupported.isEmpty else { return nil }
+
+        let locale = Locale(identifier: Localization.resolvedCode(override: interfaceLanguage))
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        let names = unsupported.map { locale.localizedString(forLanguageCode: $0) ?? $0 }
+        let languages = formatter.string(from: names) ?? names.joined(separator: ", ")
+        let recommendation = OnDeviceModel.recommended(for: spokenLanguages)
+        let modelName = recommendation.displayName
+        return Localization.appFormat(
+            "settings.modelCoverage.unsupportedLanguages",
+            fallback: "This model does not support %@. Try %@.",
+            languages,
+            modelName
+        )
     }
 }

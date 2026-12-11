@@ -685,11 +685,24 @@ private struct ConfigureSpeechSetupStep: View {
                 }
             )
 
+            cohereChoice
+
             whisperChoice
 
-            if !isWhisperSelected, model != .parakeetUltra {
+            if !isWhisperSelected, !isCohereSelected, model != .parakeetUltra {
                 Label(model.displayName, systemImage: "checkmark.circle.fill")
                     .font(.callout)
+            }
+
+            if let modelLanguageWarning = OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+                for: model,
+                spokenLanguages: settings.spokenLanguages,
+                interfaceLanguage: settings.interfaceLanguage
+            ) {
+                Label(modelLanguageWarning, systemImage: "exclamationmark.triangle")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Divider()
@@ -711,6 +724,91 @@ private struct ConfigureSpeechSetupStep: View {
         }
         .padding(18)
         .background(Color.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var cohereChoice: some View {
+        let isSupported = OnDeviceModel.cohereTranscribe2Nano.isSupportedOnCurrentHardware
+        return VStack(alignment: .leading, spacing: 13) {
+            Button {
+                if !isCohereSelected {
+                    model = .cohereTranscribe2Nano
+                }
+                modelWasManuallyChosen = true
+            } label: {
+                HStack(spacing: 14) {
+                    ModelMark(icon: "waveform", colors: [.teal, .blue])
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 8) {
+                            Text("COHERE LABS")
+                                .font(.caption2.bold())
+                                .tracking(1)
+                                .foregroundStyle(.teal)
+                            if recommendedModel == .cohereTranscribe2Nano || recommendedModel == .cohereTranscribe2 {
+                                Text(Localization.appString("wizard.model.parakeet.badge", fallback: "RECOMMENDED"))
+                                    .font(.caption2.bold())
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 3)
+                                    .background(Color.teal.opacity(0.13), in: Capsule())
+                                    .foregroundStyle(.teal)
+                            }
+                        }
+                        Text(Localization.appString("wizard.model.cohere.title", fallback: "Cohere Transcribe 2.0"))
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(
+                            isSupported
+                                ? Localization.appString(
+                                    "wizard.model.cohere.detail",
+                                    fallback: "14 languages · Nano or Full · Apache 2.0"
+                                )
+                                : Localization.appString(
+                                    "wizard.model.parakeet.detail.unsupported",
+                                    fallback: "Requires an Apple silicon Mac"
+                                )
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: isCohereSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isCohereSelected ? Color.accentColor : Color.secondary.opacity(0.5))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!isSupported)
+
+            if isCohereSelected {
+                Divider()
+
+                Picker(
+                    Localization.appString("wizard.cohere.variant", fallback: "Cohere variant"),
+                    selection: Binding(
+                        get: { model },
+                        set: { model = $0; modelWasManuallyChosen = true }
+                    )
+                ) {
+                    ForEach(cohereModels, id: \.self) { option in
+                        Text(cohereTitle(option)).tag(option)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+        }
+        .padding(15)
+        .background(Color.primary.opacity(isCohereSelected ? 0.055 : 0.028), in: RoundedRectangle(cornerRadius: 14))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(
+                    isCohereSelected ? Color.accentColor.opacity(0.8) : Color.secondary.opacity(0.16),
+                    lineWidth: isCohereSelected ? 2 : 1
+                )
+        }
+        .opacity(isSupported ? 1 : 0.55)
     }
 
     private var whisperChoice: some View {
@@ -841,6 +939,35 @@ private struct ConfigureSpeechSetupStep: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var isCohereSelected: Bool {
+        model == .cohereTranscribe2Nano || model == .cohereTranscribe2
+    }
+
+    private var cohereModels: [OnDeviceModel] {
+        [.cohereTranscribe2Nano, .cohereTranscribe2]
+    }
+
+    private func cohereTitle(_ model: OnDeviceModel) -> String {
+        switch model {
+        case .cohereTranscribe2Nano:
+            Localization.appFormat(
+                "wizard.cohere.nano",
+                fallback: "%@ · %@ · fast",
+                model.displayName,
+                model.approximateSize
+            )
+        case .cohereTranscribe2:
+            Localization.appFormat(
+                "wizard.cohere.full",
+                fallback: "%@ · %@ · highest accuracy",
+                model.displayName,
+                model.approximateSize
+            )
+        default:
+            model.displayName
+        }
     }
 
     private var isWhisperSelected: Bool {
