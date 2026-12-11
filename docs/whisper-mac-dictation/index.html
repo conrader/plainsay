@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Local Whisper &amp; Parakeet Dictation for Mac — Plainsay</title>
-<meta name="description" content="Run OpenAI Whisper via WhisperKit or NVIDIA Parakeet via FluidAudio locally on Apple silicon Macs. Free MIT Local mode, pinned digests, Homebrew cask.">
+<meta name="description" content="Run Parakeet Ultra (default), NVIDIA Parakeet v3, opt-in Cohere Transcribe 2.0, or 4 WhisperKit models locally on Apple silicon Macs. Free MIT Local mode, pinned digests.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Plainsay">
 <meta property="og:title" content="Local Whisper &amp; Parakeet Dictation for Mac — Plainsay">
-<meta property="og:description" content="Run OpenAI Whisper via WhisperKit or NVIDIA Parakeet via FluidAudio locally on Apple silicon Macs. Free MIT Local mode, pinned digests, Homebrew cask.">
+<meta property="og:description" content="Run Parakeet Ultra (default), NVIDIA Parakeet v3, opt-in Cohere Transcribe 2.0, or 4 WhisperKit models locally on Apple silicon Macs. Free MIT Local mode, pinned digests.">
 <meta property="og:url" content="https://plainsay.app/whisper-mac-dictation/">
 <meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Local Whisper &amp; Parakeet Dictation for Mac — Plainsay">
-<meta name="twitter:description" content="Run OpenAI Whisper via WhisperKit or NVIDIA Parakeet via FluidAudio locally on Apple silicon Macs. Free MIT Local mode, pinned digests, Homebrew cask.">
+<meta name="twitter:description" content="Run Parakeet Ultra (default), NVIDIA Parakeet v3, opt-in Cohere Transcribe 2.0, or 4 WhisperKit models locally on Apple silicon Macs. Free MIT Local mode, pinned digests.">
 <meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/whisper-mac-dictation/">
@@ -108,7 +108,7 @@
   footer .imprint{flex:0 0 100%;margin-top:4px;color:var(--slate);font-size:10.5px;line-height:1.55;overflow-wrap:anywhere}
   @media(max-width:620px){footer .spacer{display:none}footer .links{width:100%;justify-content:flex-start;gap:12px 18px}footer .imprint{margin-top:0;font-size:10px;line-height:1.6}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Local Whisper & Parakeet Dictation for Mac (Apple Silicon)", "description": "Run OpenAI Whisper via WhisperKit or NVIDIA Parakeet via FluidAudio locally on Apple silicon Macs. Free MIT Local mode, pinned digests, Homebrew cask.", "url": "https://plainsay.app/whisper-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-08", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/whisper-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Local Whisper & Parakeet Dictation for Mac", "item": "https://plainsay.app/whisper-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between WhisperKit and NVIDIA Parakeet TDT 0.6B v3 in Plainsay?", "acceptedAnswer": {"@type": "Answer", "text": "WhisperKit supports up to 99 languages with decoder vocabulary prompts and automatic forced-language retry, while FluidAudio’s NVIDIA Parakeet TDT 0.6B v3 covers 25 European languages with very fast Apple silicon inference. Both run locally on macOS 14+ without an account or subscription."}}, {"@type": "Question", "name": "How big are the local Whisper and Parakeet model downloads?", "acceptedAnswer": {"@type": "Answer", "text": "English-only Whisper models start around 150 MB, while recommended multilingual Whisper and Parakeet TDT 0.6B v3 models are roughly 475–632 MB. Every download is verified against compiled-in digests (SHA-256 for large weight files and git-blob SHA-1 for smaller files) in the MIT-licensed Swift app."}}, {"@type": "Question", "name": "Can I customize terminology and fix recurring Whisper misspellings?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In v0.2.39 you can add up to 200 custom terms per app profile for Whisper decoder prompts and save Remembered corrections locally so recurring names, acronyms, and code identifiers are fixed automatically."}}, {"@type": "Question", "name": "How do I install Plainsay and start using local Whisper or Parakeet?", "acceptedAnswer": {"@type": "Answer", "text": "Download the signed and notarized DMG or run brew install --cask conrader/plainsay/plainsay on an Apple silicon Mac (macOS 14+). Choose Local mode during onboarding to download a model for free, or optionally use BYOK (including local Ollama) or Plainsay Cloud (US$4/month or US$40/year, VAT included)."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Local Whisper & Parakeet Dictation for Mac (Apple Silicon)", "description": "Run Parakeet Ultra (default), NVIDIA Parakeet v3, opt-in Cohere Transcribe 2.0, or 4 WhisperKit models locally on Apple silicon Macs. Free MIT Local mode, pinned digests.", "url": "https://plainsay.app/whisper-mac-dictation/", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-11", "isPartOf": {"@type": "WebSite", "name": "Plainsay", "url": "https://plainsay.app/"}, "publisher": {"@type": "Organization", "name": "DMT Sp. z o.o.", "legalName": "DMT Sp. z o.o.", "url": "https://plainsay.app/about/", "email": "hi@plainsay.app", "vatID": "PL7812007881", "taxID": "7812007881", "identifier": [{"@type": "PropertyValue", "name": "KRS", "value": "0000836521"}, {"@type": "PropertyValue", "name": "REGON", "value": "385877414"}], "address": {"@type": "PostalAddress", "streetAddress": "ul. Budowlanych 1A", "postalCode": "62-081", "addressLocality": "Baranowo", "addressCountry": "PL"}, "sameAs": ["https://github.com/conrader/plainsay"]}, "about": [{"@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT"}], "author": {"@type": "Organization", "name": "Plainsay team", "url": "https://plainsay.app/about/"}, "mainEntityOfPage": "https://plainsay.app/whisper-mac-dictation/", "image": "https://plainsay.app/assets/social-preview.png"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://plainsay.app/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://plainsay.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Local Whisper & Parakeet Dictation for Mac", "item": "https://plainsay.app/whisper-mac-dictation/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between WhisperKit and NVIDIA Parakeet TDT 0.6B v3 in Plainsay?", "acceptedAnswer": {"@type": "Answer", "text": "Plainsay v0.2.41 ships 8 on-device Core ML models: Parakeet Ultra (default on Apple silicon, 87 ms mean latency, 25 European languages), NVIDIA Parakeet TDT 0.6B v3 (84 ms, 25 European languages), opt-in Cohere Transcribe 2.0 Nano (305 ms, 14 languages) and Full (1.806 s, 14 languages), plus 4 WhisperKit models (99 languages, decoder vocabulary prompts, and forced-language retry). All 8 run locally on macOS 14+ without an account or subscription."}}, {"@type": "Question", "name": "How big are the local Whisper and Parakeet model downloads?", "acceptedAnswer": {"@type": "Answer", "text": "English-only Whisper models start around 150 MB, NVIDIA Parakeet TDT 0.6B v3 is 483.1 MB, Cohere Transcribe 2.0 Nano is 529.8 MB, Parakeet Ultra is 632.2 MB, Whisper Large v3 Turbo is ~632 MB, and opt-in Cohere Transcribe 2.0 Full is 4.26 GB. Every download is verified against compiled-in digests (SHA-256 and git-blob SHA-1 in ModelDigests.swift) before Core ML loads it."}}, {"@type": "Question", "name": "Can I customize terminology and fix recurring Whisper misspellings?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can add up to 200 custom terms per app profile for Whisper decoder prompts and save Remembered corrections locally so recurring names, acronyms, and code identifiers are fixed automatically."}}, {"@type": "Question", "name": "How do I install Plainsay and start using local Whisper or Parakeet?", "acceptedAnswer": {"@type": "Answer", "text": "Download the signed and notarized DMG or run brew install --cask conrader/plainsay/plainsay on an Apple silicon Mac (macOS 14+). Choose Local mode during onboarding to download a model for free, or optionally use BYOK (including local Ollama) or Plainsay Cloud (US$4/month or US$40/year, VAT included)."}}]}]}</script>
 </head>
 <body>
 <div class="page">
@@ -129,7 +129,7 @@
     <header class="hero">
       <div class="eyebrow">Whisper &amp; Parakeet on Mac</div>
       <h1>Local Whisper &amp; Parakeet dictation for Apple Silicon Macs.</h1>
-      <p class="sub">Plainsay v0.2.39 runs OpenAI Whisper through WhisperKit and NVIDIA Parakeet TDT 0.6B v3 through FluidAudio directly on Core ML and the Apple Neural Engine. Free, MIT-licensed Local mode requires no account, verifies every model file against compiled-in digests, and inserts text into any Mac app.</p>
+      <p class="sub">Plainsay v0.2.41 ships 8 on-device Core ML speech models in free Local mode: <strong>Parakeet Ultra</strong> (default on Apple silicon), NVIDIA Parakeet TDT 0.6B v3, opt-in <a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0</a> (Nano &amp; Full), and 4 WhisperKit models. Free, MIT-licensed Local mode requires no account, verifies every model file against compiled-in digests, and inserts text into any Mac app.</p>
       <div class="cta-row">
         <a class="btn" href="https://api.plainsay.app/releases/Plainsay-latest.dmg">Download notarized DMG</a>
         <div class="brew-install" role="group" aria-label="Install with Homebrew">
@@ -141,11 +141,13 @@
     </header>
 
     <section>
-      <h2 class="big">WhisperKit vs. FluidAudio Parakeet on Apple Silicon</h2>
-      <p>Instead of locking you into one speech engine, Plainsay ships both local Core ML runtimes and lets you switch models in Settings:</p>
+      <h2 class="big">8 on-device Core ML models: Parakeet, Cohere, and WhisperKit</h2>
+      <p>Instead of locking you into one speech engine, Plainsay v0.2.41 ships 8 local Core ML models across three families and lets you switch models in Settings:</p>
       <div class="flow">
-        <div class="step"><span class="where local">WHISPERKIT</span><span class="what">Runs OpenAI Whisper models (Large v3 Turbo ~632 MB, Distil Large v3 Turbo ~600 MB, Small English ~480 MB, Base English ~150 MB) on Core ML and the Apple Neural Engine. Covers a broad set of global languages, supports decoder vocabulary prompts, and lets Plainsay retry in your main language when an out-of-list language is detected.</span></div>
-        <div class="step"><span class="where local">FLUIDAUDIO PARAKEET</span><span class="what">Runs <strong>NVIDIA Parakeet TDT 0.6B v3</strong> in <strong>int8</strong> precision (~475 MB across 23 pinned files) on Apple silicon. Fast European-language transcription (25 languages) with a fresh <code>TdtDecoderState</code> per utterance and <code>melChunkContext: false</code> to protect against chunk-boundary language drift.</span></div>
+        <div class="step"><span class="where local">PARAKEET ULTRA</span><span class="what"><strong>Default on Apple silicon.</strong> 632.2 MB, 25 European languages (CC BY 4.0), 87 ms mean latency (101.0× real-time), 4.78% PL / 2.40% EN WER on Apple M4.</span></div>
+        <div class="step"><span class="where local">PARAKEET V3</span><span class="what">Runs <strong>NVIDIA Parakeet TDT 0.6B v3</strong> (483.1 MB, 25 European languages, CC BY 4.0, 84 ms mean latency) with a fresh <code>TdtDecoderState</code> per utterance and <code>melChunkContext: false</code> to protect against chunk-boundary language drift.</span></div>
+        <div class="step"><span class="where local">COHERE 2.0</span><span class="what">Opt-in <a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0</a> (14 languages, Apache 2.0): <strong>Nano</strong> (529.8 MB, 305 ms, 4.40% PL / 2.50% EN WER) and <strong>Full</strong> (4.26 GB, 1.806 s, 2.17% PL / 2.10% EN WER) for maximum accuracy on supported languages.</span></div>
+        <div class="step"><span class="where local">WHISPERKIT</span><span class="what">4 OpenAI Whisper models (150–632 MB: Large v3 Turbo, Distil Large v3 Turbo, Small English, Base English) covering 99 languages (Apple silicon + Intel) with decoder vocabulary prompts and automatic forced-language retry.</span></div>
       </div>
       <p>During setup, <code>OnDeviceModel.recommended(for:)</code> checks the spoken languages you choose against FluidAudio’s own <code>Language.allCases</code>. If your languages are covered by Parakeet, Plainsay recommends it; if you speak a language outside that list, it automatically recommends Whisper. Read the full engine internals in <a href="/how-it-works/">How Plainsay actually works</a>.</p>
 
@@ -162,28 +164,34 @@
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Parakeet TDT 0.6B v3 (int8)<br><span class="note">FluidAudio · 23 pinned files</span></th>
-              <td>Fast European-language dictation (25 languages, including English and Polish)</td>
-              <td class="num">~475 MB</td>
-              <td class="num">0.10 s avg (LibriSpeech)<br>0.21 s p90 (FLEURS PL+EN)</td>
+              <th scope="row">Parakeet Ultra (default)<br><span class="note">Core ML · 25 European languages · CC BY 4.0</span></th>
+              <td>Default everyday dictation on Apple silicon (4.78% PL / 2.40% EN WER)</td>
+              <td class="num">632.2 MB</td>
+              <td class="num">87 ms mean<br>101.0× real-time</td>
             </tr>
             <tr>
-              <th scope="row">Whisper Large v3 Turbo<br><span class="note">WhisperKit · Core ML / ANE</span></th>
-              <td>Broad global language coverage and wrong-language retry</td>
-              <td class="num">~632 MB</td>
-              <td class="num">0.68 s avg (LibriSpeech)<br>1.08 s p90 (FLEURS PL+EN)</td>
+              <th scope="row">Parakeet TDT 0.6B v3<br><span class="note">FluidAudio · 25 European languages · CC BY 4.0</span></th>
+              <td>Fast, compact European-language dictation</td>
+              <td class="num">483.1 MB</td>
+              <td class="num">84 ms mean</td>
             </tr>
             <tr>
-              <th scope="row">Whisper Distil Large v3 Turbo<br><span class="note">WhisperKit · Core ML / ANE</span></th>
-              <td>Multilingual Whisper with lower latency than full Large v3 Turbo</td>
-              <td class="num">~600 MB</td>
-              <td class="num">—</td>
+              <th scope="row"><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Nano</a><br><span class="note">Opt-in · 14 languages · Apache 2.0</span></th>
+              <td>Higher accuracy at compact size (4.40% PL / 2.50% EN WER)</td>
+              <td class="num">529.8 MB</td>
+              <td class="num">305 ms mean</td>
             </tr>
             <tr>
-              <th scope="row">Whisper Small / Base (English)<br><span class="note">WhisperKit · Core ML / ANE</span></th>
-              <td>English-only Macs where disk or memory headroom is tight</td>
-              <td class="num">~480 MB / ~150 MB</td>
-              <td class="num">—</td>
+              <th scope="row"><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 Full</a><br><span class="note">Opt-in · 14 languages · Apache 2.0</span></th>
+              <td>Lowest WER on supported languages (2.17% PL / 2.10% EN WER)</td>
+              <td class="num">4.26 GB</td>
+              <td class="num">1.806 s mean</td>
+            </tr>
+            <tr>
+              <th scope="row">4 WhisperKit models<br><span class="note">Core ML / ANE · 99 languages · Apple silicon + Intel</span></th>
+              <td>Broad global language coverage (Large v3 Turbo, Distil, Small, Base) and wrong-language retry</td>
+              <td class="num">150–632 MB</td>
+              <td class="num">0.68 s avg (LibriSpeech)</td>
             </tr>
           </tbody>
         </table>
@@ -203,7 +211,7 @@
 
     <section>
       <h2 class="big">Free Local mode vs. optional Plainsay Cloud</h2>
-      <p>Local Whisper and Parakeet dictation in Plainsay is free and MIT-licensed with no account, no weekly word cap, and no trial expiration. Each recording can run up to 10 minutes, and daily features such as per-app profiles (v0.2.39), custom vocabulary with local matching, remembered corrections, Private next dictation, and local History all work in Local mode.</p>
+      <p>Local dictation across all 8 verified models in Plainsay v0.2.41 is free and MIT-licensed with no account, no weekly word cap, and no trial expiration. Each recording can run up to 10 minutes, and daily features such as per-app profiles, custom vocabulary with local matching, remembered corrections, Private next dictation, and local History all work in Local mode. See <a href="/changelog/0.2.41/">v0.2.41 release notes</a>.</p>
       <p>If you prefer hosted transcription and Polishing without downloading a local model or managing your own API key, optional <strong>Plainsay Cloud</strong> is <strong>US$4/month</strong> or <strong>US$40/year</strong> (VAT included), covering up to 900 transcription minutes per rolling 30 days plus Auto-translate (<code>⌃⌥⌘T</code>) and automatic email layout. Cloud is strictly opt-in and never gates local dictation.</p>
     </section>
 
@@ -224,15 +232,15 @@
       <div class="faq">
         <details open>
           <summary>What is the difference between WhisperKit and NVIDIA Parakeet TDT 0.6B v3 in Plainsay?</summary>
-          <p>WhisperKit supports up to 99 languages with decoder vocabulary prompts and automatic forced-language retry, while FluidAudio’s NVIDIA Parakeet TDT 0.6B v3 covers 25 European languages with very fast Apple silicon inference. Both run locally on macOS 14+ without an account or subscription.</p>
+          <p>Plainsay v0.2.41 ships 8 on-device Core ML models: Parakeet Ultra (default on Apple silicon, 87 ms mean latency, 25 European languages), NVIDIA Parakeet TDT 0.6B v3 (84 ms, 25 European languages), opt-in <a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0</a> Nano (305 ms, 14 languages) and Full (1.806 s, 14 languages), plus 4 WhisperKit models (99 languages, decoder vocabulary prompts, and forced-language retry). All 8 run locally on macOS 14+ without an account or subscription.</p>
         </details>
         <details>
           <summary>How big are the local Whisper and Parakeet model downloads?</summary>
-          <p>English-only Whisper models start around 150 MB, while recommended multilingual Whisper and Parakeet TDT 0.6B v3 models are roughly 475–632 MB. Every download is verified against compiled-in digests (SHA-256 for large weight files and git-blob SHA-1 for smaller files) in the MIT-licensed Swift app.</p>
+          <p>English-only Whisper models start around 150 MB, NVIDIA Parakeet TDT 0.6B v3 is 483.1 MB, Cohere Transcribe 2.0 Nano is 529.8 MB, Parakeet Ultra is 632.2 MB, Whisper Large v3 Turbo is ~632 MB, and opt-in Cohere Transcribe 2.0 Full is 4.26 GB. Every download is verified against compiled-in digests (SHA-256 and git-blob SHA-1 in <code>ModelDigests.swift</code>) before Core ML loads it.</p>
         </details>
         <details>
           <summary>Can I customize terminology and fix recurring Whisper misspellings?</summary>
-          <p>Yes. In v0.2.39 you can add up to 200 custom terms per app profile for Whisper decoder prompts and save Remembered corrections locally so recurring names, acronyms, and code identifiers are fixed automatically.</p>
+          <p>Yes. You can add up to 200 custom terms per app profile for Whisper decoder prompts and save Remembered corrections locally so recurring names, acronyms, and code identifiers are fixed automatically.</p>
         </details>
         <details>
           <summary>How do I install Plainsay and start using local Whisper or Parakeet?</summary>
@@ -243,7 +251,7 @@
 
     <section>
       <h2 class="kicker">Related guides</h2>
-      <p><a href="/parakeet-vs-whisper-mac/">NVIDIA Parakeet v3 vs. Whisper on Apple Silicon</a> — side-by-side model sizes, 25 vs. 99 languages, decoder prompts, and SHA-256 verification. <a href="/accessibility-mac-dictation/">Hands-free &amp; RSI-friendly Mac dictation</a> — tap-to-toggle hotkeys and Voice Filter. <a href="/offline-mac-dictation/">Offline Mac dictation</a> — zero-account offline setup and privacy boundaries. <a href="/private-mac-dictation/">Private Mac dictation</a> — Private dictation mode, per-app profiles, and local-only workflows. <a href="/free-mac-dictation/">Free Mac dictation</a> — no subscription, account, or word limit. <a href="/verifying-models/">Verifying the speech models</a> — compiled-in digest checks. <a href="/how-it-works/">How it works</a> — ASR internals and paste insertion.</p>
+      <p><a href="/cohere-transcribe-mac/">Cohere Transcribe 2.0 on Mac</a> — opt-in Nano &amp; Full Apache 2.0 models and M4 benchmarks. <a href="/parakeet-vs-whisper-mac/">NVIDIA Parakeet v3 vs. Whisper on Apple Silicon</a> — side-by-side model sizes, 25 vs. 99 languages, decoder prompts, and SHA-256 verification. <a href="/accessibility-mac-dictation/">Hands-free &amp; RSI-friendly Mac dictation</a> — tap-to-toggle hotkeys and Voice Filter. <a href="/offline-mac-dictation/">Offline Mac dictation</a> — zero-account offline setup and privacy boundaries. <a href="/private-mac-dictation/">Private Mac dictation</a> — Private dictation mode, per-app profiles, and local-only workflows. <a href="/free-mac-dictation/">Free Mac dictation</a> — no subscription, account, or word limit. <a href="/verifying-models/">Verifying the speech models</a> — compiled-in digest checks. <a href="/how-it-works/">How it works</a> — ASR internals and paste insertion.</p>
     </section>
 
     <div class="final">
