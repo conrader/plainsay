@@ -228,6 +228,32 @@ struct PrivateArmLiveTests {
         #expect(harness.coordinator.phase == .error(PrivateDictationState.stillArmedMessage))
     }
 
+    @Test("Finishing a private dictation preserves an arm set after disarming that session")
+    func rearmThenFinish() async throws {
+        let harness = PrivateHarness()
+        let hold = TestHold()
+        harness.engine.hold = hold
+        await harness.ready()
+
+        #expect(harness.coordinator.armPrivateNextDictation() == nil)
+        harness.dictate()
+        try await hold.waitUntilEntered()
+        harness.coordinator.disarmPrivate()
+        #expect(harness.coordinator.armPrivateNextDictation() == nil)
+        hold.release()
+        try await harness.settle()
+
+        #expect(harness.inserter.receivedConcealed == [true])
+        #expect(harness.coordinator.privateDictation.isArmed)
+
+        harness.dictate(at: 10)
+        try await harness.settle()
+        #expect(harness.inserter.receivedConcealed == [true, true])
+        #expect(!harness.coordinator.privateDictation.isArmed)
+        #expect(harness.history.records.isEmpty)
+        #expect(harness.engine.pendingFilesDuringTranscribe == [0, 0])
+    }
+
     // MARK: - 3. P10 on cancel and too-short
 
     @Test("3. Cancelling a private recording keeps the arm and says so")

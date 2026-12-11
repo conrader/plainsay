@@ -21,7 +21,12 @@ final class RememberCorrectionModel {
     private let settings: PlainsaySettings
     private(set) var stage: Stage = .hidden
     var from = "" { didSet { clearProblem() } }
-    var to = "" { didSet { clearProblem() } }
+    var to = "" {
+        didSet {
+            clearProblem()
+            if to != oldValue { addToVocabulary = false }
+        }
+    }
     /// Unchecked by default (Q2): ticking it sends the term to remote speech
     /// and Polishing hints and turns on fuzzy repair for it.
     var addToVocabulary = false

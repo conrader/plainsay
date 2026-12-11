@@ -14,7 +14,8 @@ public final class PrivateDictationState {
     /// The next dictation that passes the hotkey guards will be private.
     /// Stays on through refusals, cancels, silence and transcription errors;
     /// only a finished private dictation or "turn off" clears it.
-    public internal(set) var isArmed = false
+    public private(set) var isArmed = false
+    private var currentSessionOwnsArm = false
     public let ephemeral: EphemeralDictation
     /// Voice Edit and correction Previews ask this gate right before each
     /// hosted request; arming cancels the ones still running.
@@ -34,15 +35,25 @@ public final class PrivateDictationState {
         return nil
     }
 
+    /// Claims the current arm for this recording. Disarming releases that
+    /// claim, so a later arm belongs to the next recording.
+    func beginSession() -> DictationPrivacy {
+        currentSessionOwnsArm = isArmed
+        return isArmed ? .privateLocal : .standard
+    }
+
     /// Turns the arm off. The Copy fallback is dropped too, unless a private
     /// session is still in flight and may yet need it.
     func disarm(sessionInFlight: Bool) {
+        currentSessionOwnsArm = false
         isArmed = false
         if !sessionInFlight { ephemeral.wipe() }
     }
 
     /// A private pipeline produced a non-empty transcript, inserted or not.
     func consume() {
+        guard currentSessionOwnsArm else { return }
+        currentSessionOwnsArm = false
         isArmed = false
     }
 

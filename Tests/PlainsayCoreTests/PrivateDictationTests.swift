@@ -298,6 +298,26 @@ struct PrivateDictationTests {
         #expect(harness.coordinator.privateDictation.ephemeral.text == nil)
     }
 
+    @Test("Clipboard result privacy survives clearing the temporary copy and updates on the next fallback")
+    func clipboardResultPrivacy() async throws {
+        let harness = PrivateHarness()
+        harness.inserter.outcome = .noFocusedElement
+        await harness.ready()
+
+        #expect(harness.coordinator.armPrivateNextDictation() == nil)
+        harness.dictate()
+        try await harness.settle()
+        harness.coordinator.privateDictation.ephemeral.wipe()
+        #expect(!harness.coordinator.privateDictation.ephemeral.hasText)
+        #expect(harness.coordinator.phase == .savedToClipboard(.nothingFocused))
+        #expect(harness.coordinator.lastClipboardResultWasPrivate)
+
+        harness.dictate(at: 10)
+        try await harness.settle()
+        #expect(harness.coordinator.phase == .savedToClipboard(.nothingFocused))
+        #expect(!harness.coordinator.lastClipboardResultWasPrivate)
+    }
+
     @Test("8b. An unconfirmed private paste also keeps the in-memory copy; the next start wipes it")
     func unconfirmedPasteAndWipeOnNextStart() async throws {
         let harness = PrivateHarness()
@@ -371,6 +391,22 @@ struct PrivateDictationTests {
         try await cancelled.settle()
         #expect(cancelled.coordinator.privateDictation.isArmed)
         #expect(cancelled.coordinator.sessionPolicy == .standard)
+    }
+
+    @Test("A private transcript made solely of stripped controls keeps the arm")
+    func sanitizedEmptyKeepsArm() async throws {
+        let harness = PrivateHarness()
+        harness.engine.transcript = "\u{202E}"
+        await harness.ready()
+
+        #expect(harness.coordinator.armPrivateNextDictation() == nil)
+        harness.dictate()
+        try await harness.settle()
+
+        #expect(harness.coordinator.privateDictation.isArmed)
+        #expect(harness.coordinator.phase == .error(PrivateDictationState.stillArmedMessage))
+        #expect(!harness.inserter.handledAnything)
+        #expect(harness.history.records.isEmpty)
     }
 
     @Test("A stray tap while armed writes no tooShort record, resets the policy and keeps the arm")
