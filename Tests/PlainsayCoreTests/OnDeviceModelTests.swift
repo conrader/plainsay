@@ -144,6 +144,31 @@ struct OnDeviceModelTests {
         #expect(cohereCodes == Set(["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]))
     }
 
+    @Test("Cohere coverage matches the 14 language codes in FluidAudio")
+    func cohereLanguageCoverage() {
+        #expect(OnDeviceModel.cohereLanguageCodes.count == 14)
+        #expect(OnDeviceModel.cohereLanguageCodes == Set(CohereAsrConfig.Language.allCases.map(\.rawValue)))
+    }
+
+    @Test("Model coverage reports distinct uncovered primary languages in selection order")
+    func unsupportedSpokenLanguages() {
+        let languages = [" EN-US ", "ja-JP", "uk-UA", "pl-PL", "JA", " ", "pt_BR", "ar", "uk"]
+        let scenarios: [(OnDeviceModel, [String])] = [
+            (.baseEN, ["ja", "uk", "pl", "pt", "ar"]),
+            (.smallEN, ["ja", "uk", "pl", "pt", "ar"]),
+            (.parakeetUltra, ["ja", "ar"]),
+            (.parakeetTDT06BV3, ["ja", "ar"]),
+            (.cohereTranscribe2Nano, ["uk"]),
+            (.cohereTranscribe2, ["uk"]),
+            (.distilLargeV3Turbo, []),
+            (.largeV3Turbo, []),
+        ]
+        for (model, expected) in scenarios {
+            #expect(model.unsupportedSpokenLanguages(in: languages) == expected)
+            #expect(model.unsupportedSpokenLanguages(in: []) == [])
+        }
+    }
+
     @Test("Factory selects the requested Parakeet weights and preserves the language hint")
     func factoryParakeetVariants() throws {
         let settings = makeSettings()
