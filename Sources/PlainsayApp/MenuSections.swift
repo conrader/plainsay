@@ -2,7 +2,65 @@ import AppKit
 import SwiftUI
 import PlainsayCore
 
+enum MenuSpeechModelPresentation {
+    static var options: [OnDeviceModel] { OnDeviceModel.allCases }
+
+    static func isVisible(transcriptionSource: TranscriptionSource) -> Bool {
+        transcriptionSource == .onDevice
+    }
+
+    static func shortLabel(for model: OnDeviceModel) -> String {
+        let full = model.displayName
+        guard let separatorRange = full.range(of: " — ") else { return full }
+        return String(full[..<separatorRange.lowerBound])
+    }
+
+    static func menuTitle(for model: OnDeviceModel) -> String {
+        Localization.appFormat(
+            "menu.speechModel.title",
+            fallback: "Speech model: %@",
+            shortLabel(for: model)
+        )
+    }
+
+    static func isOptionDisabled(
+        _ option: OnDeviceModel,
+        isBusy: Bool,
+        isSupportedOnHardware: Bool? = nil
+    ) -> Bool {
+        let supported = isSupportedOnHardware ?? option.isSupportedOnCurrentHardware
+        return isBusy || !supported
+    }
+}
+
 extension MenuContent {
+    /// On-device speech model switcher. Hidden when remote transcription is active.
+    @ViewBuilder
+    var speechModelMenu: some View {
+        if MenuSpeechModelPresentation.isVisible(transcriptionSource: settings.transcriptionSource) {
+            Menu(MenuSpeechModelPresentation.menuTitle(for: settings.model)) {
+                ForEach(MenuSpeechModelPresentation.options, id: \.self) { option in
+                    Button {
+                        guard option != settings.model else { return }
+                        settings.model = option
+                        Task { await coordinator.reloadModel() }
+                    } label: {
+                        if option == settings.model {
+                            Label(option.displayName, systemImage: "checkmark")
+                        } else {
+                            Text(option.displayName)
+                        }
+                    }
+                    .disabled(
+                        MenuSpeechModelPresentation.isOptionDisabled(
+                            option,
+                            isBusy: coordinator.phase.isBusy
+                        )
+                    )
+                }
+            }
+        }
+    }
     /// Languages offered as translation targets: the ones the speaker listed,
     /// plus English (often not listed as a spoken language) and any active
     /// target removed from `spokenLanguages`, deduplicated in order so SwiftUI
