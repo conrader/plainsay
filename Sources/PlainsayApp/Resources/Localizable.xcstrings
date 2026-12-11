@@ -83,6 +83,88 @@
         }
       }
     },
+    "settings.modelCoverage.unsupportedLanguages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Modell unterstützt folgende Sprachen nicht: %@. Versuche es mit %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This model does not support %@. Try %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este modelo no admite los siguientes idiomas: %@. Prueba %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce modèle ne prend pas en charge les langues suivantes : %@. Essayez %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo modello non supporta le seguenti lingue: %@. Prova %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このモデルは次の言語に対応していません：%@。%@をお試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 모델은 다음 언어를 지원하지 않습니다: %@. %@ 모델을 사용해 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit model ondersteunt de volgende talen niet: %@. Probeer %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten model nie obsługuje następujących języków: %@. Wypróbuj %@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este modelo não suporta os seguintes idiomas: %@. Experimente %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта модель не поддерживает следующие языки: %@. Попробуйте %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця модель не підтримує такі мови: %@. Спробуйте %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此模型不支持以下语言：%@。请试用 %@。"
+          }
+        }
+      }
+    },
     "settings.modelCoverage.cohereFull": {
       "localizations": {
         "de": {

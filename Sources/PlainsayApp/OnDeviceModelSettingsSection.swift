@@ -25,6 +25,12 @@ struct OnDeviceModelSettingsSection: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
+            if let modelLanguageWarning {
+                Label(modelLanguageWarning, systemImage: "exclamationmark.triangle")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
             if let modelCoverageNote {
                 Text(modelCoverageNote)
                     .font(.callout)
@@ -49,6 +55,25 @@ struct OnDeviceModelSettingsSection: View {
             fallback: "%@ download, then a one-time preparation for this Mac — %@. After that it runs entirely on this Mac.",
             settings.model.approximateSize,
             preparation
+        )
+    }
+
+    private var modelLanguageWarning: String? {
+        let unsupported = settings.model.unsupportedSpokenLanguages(in: settings.spokenLanguages)
+        guard !unsupported.isEmpty else { return nil }
+
+        let locale = Locale(identifier: Localization.resolvedCode(override: settings.interfaceLanguage))
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        let names = unsupported.map { locale.localizedString(forLanguageCode: $0) ?? $0 }
+        let languages = formatter.string(from: names) ?? names.joined(separator: ", ")
+        let recommendation = OnDeviceModel.recommended(for: settings.spokenLanguages)
+        let modelName = recommendation == .parakeetUltra ? "Parakeet Ultra" : "Whisper Large v3 Turbo"
+        return Localization.appFormat(
+            "settings.modelCoverage.unsupportedLanguages",
+            fallback: "This model does not support %@. Try %@.",
+            languages,
+            modelName
         )
     }
 
