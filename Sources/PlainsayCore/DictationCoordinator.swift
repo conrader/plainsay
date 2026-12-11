@@ -46,6 +46,8 @@ public final class DictationCoordinator {
     /// What this work unit may do (R1): frozen at recording start, `.standard` again when it ends.
     public private(set) var sessionPolicy = DictationSessionPolicy.standard
     public let privateDictation: PrivateDictationState
+    /// Privacy of the last clipboard fallback, independent of the temporary Copy action.
+    public private(set) var lastClipboardResultWasPrivate = false
     /// Source of the engine actually prepared (not the setting); nil while (re)loading or failed.
     public private(set) var preparedSource: TranscriptionSource?
     public private(set) var isCapturingCorrection = false
@@ -797,7 +799,7 @@ public final class DictationCoordinator {
         // apply from the next dictation (entitlement, webmail title and the
         // Polishing provider/key stay live).
         sessionPolicy = .make(
-            privacy: privateDictation.isArmed ? .privateLocal : .standard,
+            privacy: privateDictation.beginSession(),
             defaults: sessionDefaults(),
             profile: resolvedProfile(forCorrection: isCapturingCorrection)
         )
@@ -1001,10 +1003,7 @@ public final class DictationCoordinator {
             """)
 
         guard !transcript.isEmpty else {
-            // Whisper heard nothing worth inserting.
-            Log.pipeline.info("empty transcript — nothing inserted")
-            record(text: "", raw: "", outcome: .silence, duration: duration)
-            if showsStillArmed { flashError(PrivateDictationState.stillArmedMessage) } else { phase = .idle }
+            finishSilentDictation(duration: duration)
             return
         }
 
@@ -1039,6 +1038,10 @@ public final class DictationCoordinator {
         // saw the text before them, on the stage the user corrects. The set
         // frozen at recording start, not the live one.
         finalText = finalizeDictationText(finalText, rules: policy.replacementRules)
+        if policy.privacy == .privateLocal, finalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            finishSilentDictation(duration: duration)
+            return
+        }
         if policy.keepsLastDictation { lastTranscript = finalText }
 
         // Written down *before* the paste is attempted. Insertion is the one
@@ -1091,10 +1094,17 @@ public final class DictationCoordinator {
         }
     }
 
+    private func finishSilentDictation(duration: Double) {
+        Log.pipeline.info("empty transcript — nothing inserted")
+        record(text: "", raw: "", outcome: .silence, duration: duration)
+        if showsStillArmed { flashError(PrivateDictationState.stillArmedMessage) } else { phase = .idle }
+    }
+
     /// The dictation is on the clipboard and nowhere else, so say so and leave
     /// it on screen long enough to be read.
     private func saveToClipboard(historyID: UUID, reason: Phase.ClipboardFallbackReason) {
         if sessionPolicy.writesHistory { history.updateOutcome(id: historyID, to: .insertionUnverified) }
+        lastClipboardResultWasPrivate = sessionPolicy.privacy == .privateLocal
         phase = .savedToClipboard(reason)
         // Longer than the normal reset: this is the one outcome that needs the
         // user to actually read and act on it before it fades.

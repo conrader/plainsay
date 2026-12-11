@@ -179,6 +179,25 @@ struct AppUXHygieneTests {
         #expect(activateCount == 0)
     }
 
+    @Test("Editing a correction target requires fresh Vocabulary consent")
+    @MainActor
+    func editingCorrectionTargetClearsVocabularyConsent() throws {
+        let (_, settings) = try makeCoordinatorAndSettings()
+        let originalVocabulary = settings.dictionary.terms
+        let model = RememberCorrectionModel(settings: settings)
+        model.present(.remember(from: "appleseed", to: "orchard", warning: nil))
+        model.beginEditing()
+        #expect(model.showsVocabularyOption)
+        model.addToVocabulary = true
+
+        model.to = "grove"
+        #expect(!model.addToVocabulary)
+        model.save()
+
+        #expect(settings.replacementRules.rules.map(\.to) == ["grove"])
+        #expect(settings.dictionary.terms == originalVocabulary)
+    }
+
     @Test("APIKeyField ignores empty or whitespace-only drafts on submit so Return cannot wipe Keychain")
     func apiKeyFieldValidatedKeyRejectsWhitespaceAndTrims() {
         #expect(APIKeyField.validatedKey(for: "") == nil)

@@ -50,10 +50,10 @@ struct HUDState: Equatable {
         livePreviewText = coordinator.livePreviewText
         recordingStyle = coordinator.recordingStyle
         // The policy resets when the work unit ends, but a private clipboard
-        // result is still on screen for a few seconds after that.
+        // result can still be on screen after its in-memory copy is cleared.
         let showsPrivateResult: Bool
         if case .savedToClipboard = coordinator.phase {
-            showsPrivateResult = coordinator.privateDictation.ephemeral.hasText
+            showsPrivateResult = coordinator.lastClipboardResultWasPrivate
         } else {
             showsPrivateResult = false
         }
