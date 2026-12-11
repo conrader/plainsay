@@ -312,4 +312,73 @@ struct OnboardingAndAppHardeningTests {
         #expect(speechPreparing != voicePreparing)
         #expect(voicePreparing.localizedCaseInsensitiveContains("voice"))
     }
+
+    @Test("On-device model coverage warning reports unsupported languages and omits warning when covered")
+    @MainActor
+    func modelCoverageWarningFormatsUnsupportedLanguagesAndRecommendation() {
+        // Covered languages return nil across Parakeet Ultra, Cohere 2.0 Nano/Full, and Whisper.
+        #expect(
+            OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+                for: .parakeetUltra,
+                spokenLanguages: ["en", "pl"],
+                interfaceLanguage: "en"
+            ) == nil
+        )
+        #expect(
+            OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+                for: .cohereTranscribe2Nano,
+                spokenLanguages: ["en", "ja"],
+                interfaceLanguage: "en"
+            ) == nil
+        )
+        #expect(
+            OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+                for: .cohereTranscribe2,
+                spokenLanguages: ["en", "ko", "zh"],
+                interfaceLanguage: "en"
+            ) == nil
+        )
+        #expect(
+            OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+                for: .largeV3Turbo,
+                spokenLanguages: ["en", "ja", "pl"],
+                interfaceLanguage: "en"
+            ) == nil
+        )
+
+        // Parakeet Ultra does not cover Japanese; warning names Japanese and the recommended model.
+        let parakeetWarning = OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+            for: .parakeetUltra,
+            spokenLanguages: ["en", "ja"],
+            interfaceLanguage: "en"
+        )
+        #expect(parakeetWarning?.contains("Japanese") == true)
+        #expect(parakeetWarning?.contains(OnDeviceModel.recommended(for: ["en", "ja"]).displayName) == true)
+
+        // Cohere 2.0 Nano and Full do not cover Ukrainian; warning names Ukrainian and the recommended model.
+        let cohereRecommendation = OnDeviceModel.recommended(for: ["en", "uk"]).displayName
+        let cohereNanoWarning = OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+            for: .cohereTranscribe2Nano,
+            spokenLanguages: ["en", "uk"],
+            interfaceLanguage: "en"
+        )
+        #expect(cohereNanoWarning?.contains("Ukrainian") == true)
+        #expect(cohereNanoWarning?.contains(cohereRecommendation) == true)
+
+        let cohereFullWarning = OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+            for: .cohereTranscribe2,
+            spokenLanguages: ["en", "uk"],
+            interfaceLanguage: "en"
+        )
+        #expect(cohereFullWarning == cohereNanoWarning)
+
+        // English-only Whisper warns on non-English languages.
+        let whisperENWarning = OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+            for: .baseEN,
+            spokenLanguages: ["en", "pl"],
+            interfaceLanguage: "en"
+        )
+        #expect(whisperENWarning?.contains("Polish") == true)
+        #expect(whisperENWarning?.contains(OnDeviceModel.recommended(for: ["en", "pl"]).displayName) == true)
+    }
 }
