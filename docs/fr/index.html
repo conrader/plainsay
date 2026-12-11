@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plainsay — Dictée vocale sur Mac, en local</title>
-<meta name="description" content="Plainsay est une app de dictée gratuite sous licence MIT pour Mac. En mode Local, Whisper ou Parakeet tourne sur votre Mac, sans compte ni abonnement.">
+<meta name="description" content="Plainsay est une app de dictée gratuite sous licence MIT pour Mac. En mode Local, Parakeet Ultra, Cohere Transcribe 2.0 en option (Apache 2.0) ou Whisper tournent sur votre Mac, sans compte ni abonnement.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plainsay">
 <meta property="og:title" content="Plainsay — Dictée vocale sur Mac, en local">
-<meta property="og:description" content="Plainsay est une app de dictée gratuite sous licence MIT pour Mac. En mode Local, Whisper ou Parakeet tourne sur votre Mac, sans compte ni abonnement.">
+<meta property="og:description" content="Plainsay est une app de dictée gratuite sous licence MIT pour Mac. En mode Local, Parakeet Ultra, Cohere Transcribe 2.0 en option (Apache 2.0) ou Whisper tournent sur votre Mac, sans compte ni abonnement.">
 <meta property="og:url" content="https://plainsay.app/fr/">
 <meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plainsay — Dictée vocale sur Mac, en local">
-<meta name="twitter:description" content="Plainsay est une app de dictée gratuite sous licence MIT pour Mac. En mode Local, Whisper ou Parakeet tourne sur votre Mac, sans compte ni abonnement.">
+<meta name="twitter:description" content="Plainsay est une app de dictée gratuite sous licence MIT pour Mac. En mode Local, Parakeet Ultra, Cohere Transcribe 2.0 en option (Apache 2.0) ou Whisper tournent sur votre Mac, sans compte ni abonnement.">
 <meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/fr/">
@@ -33,7 +33,7 @@
 <link rel="alternate" hreflang="ru" href="https://plainsay.app/ru/">
 <link rel="alternate" hreflang="uk" href="https://plainsay.app/uk/">
 <link rel="alternate" hreflang="x-default" href="https://plainsay.app/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/fr/", "inLanguage": "fr", "description": "Plainsay est une application de dictée gratuite sous licence MIT pour Mac. En mode Local, Whisper ou Parakeet transcrit entièrement sur votre Mac — sans compte ni abonnement. Plainsay Cloud, facultatif, envoie l’audio enregistré pour une transcription hébergée et le texte de la transcription pour un Polishing hébergé, sans avoir à télécharger de modèle de transcription, pour 4 USD TTC par mois ou 40 USD TTC par an, TVA incluse. Un abonnement Cloud débloque également Auto-translate et la mise en forme des e-mails ; dans la version 0.2.33, ces styles fonctionnent aussi sur la voie de Polishing intégrée à Plainsay Cloud.", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Local (on-device)"}, {"@type": "Offer", "price": "4", "priceCurrency": "USD", "name": "Plainsay Cloud (mensuel, TVA incluse)"}, {"@type": "Offer", "price": "40", "priceCurrency": "USD", "name": "Plainsay Cloud (annuel, TVA incluse)"}], "downloadUrl": "https://api.plainsay.app/releases/Plainsay-latest.dmg", "sameAs": ["https://github.com/conrader/plainsay"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/fr/", "inLanguage": "fr", "description": "Plainsay est une application de dictée gratuite sous licence MIT pour Mac. En mode Local, Parakeet Ultra (par défaut sur Apple Silicon), Cohere Transcribe 2.0 en option (Apache 2.0) ou Whisper transcrivent entièrement sur votre Mac — sans compte ni abonnement. Plainsay Cloud, facultatif, envoie l’audio enregistré pour une transcription hébergée et le texte de la transcription pour un Polishing hébergé, sans avoir à télécharger de modèle de transcription, pour 4 USD TTC par mois ou 40 USD TTC par an, TVA incluse. Un abonnement Cloud débloque également Auto-translate et la mise en forme des e-mails ; dans la version 0.2.33, ces styles fonctionnent aussi sur la voie de Polishing intégrée à Plainsay Cloud.", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Local (on-device)"}, {"@type": "Offer", "price": "4", "priceCurrency": "USD", "name": "Plainsay Cloud (mensuel, TVA incluse)"}, {"@type": "Offer", "price": "40", "priceCurrency": "USD", "name": "Plainsay Cloud (annuel, TVA incluse)"}], "downloadUrl": "https://api.plainsay.app/releases/Plainsay-latest.dmg", "sameAs": ["https://github.com/conrader/plainsay"]}</script>
 <style>
   /* ===================================================================
      Design tokens — transcribed from Sources/PlainsayApp/DesignSystem.swift
@@ -412,7 +412,8 @@
       <div class="links">
         <a href="/compare/" hreflang="en">Comparer les apps</a>
         <a href="/guides/" hreflang="en">Guides (EN)</a>
-        <a href="/changelog/0.2.39/" hreflang="en">Nouveautés 0.2.39</a>
+        <a href="/changelog/0.2.41/" hreflang="en">Nouveautés 0.2.41</a>
+        <a href="/cohere-transcribe-mac/" hreflang="en">Cohere Transcribe 2.0 sur Mac (EN)</a>
         <a href="/verifying-models/" hreflang="en">Vérification des modèles de reconnaissance vocale (EN)</a>
         <a href="/offline-mac-dictation/" hreflang="en">Dictée hors ligne (EN)</a>
         <a href="/dictation-for-developers/" hreflang="en">Pour développeurs (EN)</a>
@@ -504,7 +505,7 @@
     {
       id: "local", eyebrow: "VOIX LOCALE", title: "Sur ce Mac", price: "Gratuit",
       icon: "lock.shield.fill", pair: ["#32D74B", "#66D4CF"],
-      features: ["Whisper ou Parakeet, en local", "La transcription Locale garde l'audio enregistré sur ce Mac", "Aucun compte, aucun abonnement"],
+      features: ["Parakeet Ultra, Cohere Transcribe 2.0 (en option, Apache 2.0) ou Whisper, en local", "La transcription Locale garde l'audio enregistré sur ce Mac", "Aucun compte, aucun abonnement"],
       caveats: ["Modèles multilingues recommandés : 475–632 Mo ; modèles anglais dès 150 Mo", "Le Polishing hébergé peut envoyer le texte de la transcription, sauf s’il est désactivé ou utilise un endpoint local compatible", "Consomme de la mémoire tant que Plainsay tourne"]
     },
     {

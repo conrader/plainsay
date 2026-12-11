@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plainsay — 面向 Mac 的本地设备端语音听写</title>
-<meta name="description" content="Plainsay 是一款适用于 Mac 的免费语音听写应用，采用 MIT 许可证开放源代码。本地模式使用 Whisper 或 Parakeet，完全在你的 Mac 上将语音转为文字，不会把录音发送到外部，也无需账户或订阅。支持 macOS 14 及更高版本，可将说出的内容输入常用应用。">
+<meta name="description" content="Plainsay 是一款适用于 Mac 的免费语音听写应用，采用 MIT 许可证开放源代码。本地模式支持 Parakeet Ultra、可选的 Cohere Transcribe 2.0（Apache 2.0）或 Whisper，完全在你的 Mac 上将语音转为文字，不会把录音发送到外部，也无需账户或订阅。支持 macOS 14 及更高版本，可将说出的内容输入常用应用。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plainsay">
 <meta property="og:title" content="Plainsay — 面向 Mac 的本地设备端语音听写">
-<meta property="og:description" content="Plainsay 是一款适用于 Mac 的免费语音听写应用，采用 MIT 许可证开放源代码。本地模式使用 Whisper 或 Parakeet，完全在你的 Mac 上将语音转为文字，不会把录音发送到外部，也无需账户或订阅。支持 macOS 14 及更高版本，可将说出的内容输入常用应用。">
+<meta property="og:description" content="Plainsay 是一款适用于 Mac 的免费语音听写应用，采用 MIT 许可证开放源代码。本地模式支持 Parakeet Ultra、可选的 Cohere Transcribe 2.0（Apache 2.0）或 Whisper，完全在你的 Mac 上将语音转为文字，不会把录音发送到外部，也无需账户或订阅。支持 macOS 14 及更高版本，可将说出的内容输入常用应用。">
 <meta property="og:url" content="https://plainsay.app/zh/">
 <meta property="og:image" content="https://plainsay.app/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plainsay — 面向 Mac 的本地设备端语音听写">
-<meta name="twitter:description" content="Plainsay 是一款适用于 Mac 的免费语音听写应用，采用 MIT 许可证开放源代码。本地模式使用 Whisper 或 Parakeet，完全在你的 Mac 上将语音转为文字，不会把录音发送到外部，也无需账户或订阅。支持 macOS 14 及更高版本，可将说出的内容输入常用应用。">
+<meta name="twitter:description" content="Plainsay 是一款适用于 Mac 的免费语音听写应用，采用 MIT 许可证开放源代码。本地模式支持 Parakeet Ultra、可选的 Cohere Transcribe 2.0（Apache 2.0）或 Whisper，完全在你的 Mac 上将语音转为文字，不会把录音发送到外部，也无需账户或订阅。支持 macOS 14 及更高版本，可将说出的内容输入常用应用。">
 <meta name="twitter:image" content="https://plainsay.app/assets/social-preview.png">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plainsay.app/zh/">
@@ -33,7 +33,7 @@
 <link rel="alternate" hreflang="ru" href="https://plainsay.app/ru/">
 <link rel="alternate" hreflang="uk" href="https://plainsay.app/uk/">
 <link rel="alternate" hreflang="x-default" href="https://plainsay.app/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/zh/", "inLanguage": "zh-Hans", "description": "Plainsay 是一款面向 Mac 的免费 MIT 许可听写应用。在本地模式下，Whisper 或 Parakeet 完全在你的 Mac 上完成转录，无需账户或订阅。可选的 Plainsay Cloud 会发送录制的音频用于托管转录，并发送转录文本用于托管 Polishing；无需下载转录模型，价格为每月 4 美元或每年 40 美元（含增值税）。Cloud 订阅还会解锁自动翻译和邮件排版；自 v0.2.33 起，这些样式在内置的 Plainsay Cloud Polishing 路径上同样可用。", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Local (on-device)"}, {"@type": "Offer", "price": "4", "priceCurrency": "USD", "name": "Plainsay Cloud（月付，含增值税）"}, {"@type": "Offer", "price": "40", "priceCurrency": "USD", "name": "Plainsay Cloud（年付，含增值税）"}], "downloadUrl": "https://api.plainsay.app/releases/Plainsay-latest.dmg", "sameAs": ["https://github.com/conrader/plainsay"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plainsay", "url": "https://plainsay.app/zh/", "inLanguage": "zh-Hans", "description": "Plainsay 是一款面向 Mac 的免费 MIT 许可听写应用。在本地模式下，Parakeet Ultra（Apple Silicon 默认）、可选的高精度 Cohere Transcribe 2.0（Apache 2.0）或 Whisper 完全在你的 Mac 上完成转录，无需账户或订阅。可选的 Plainsay Cloud 会发送录制的音频用于托管转录，并发送转录文本用于托管 Polishing；无需下载转录模型，价格为每月 4 美元或每年 40 美元（含增值税）。Cloud 订阅还会解锁自动翻译和邮件排版；自 v0.2.33 起，这些样式在内置的 Plainsay Cloud Polishing 路径上同样可用。", "applicationCategory": "ProductivityApplication", "operatingSystem": "macOS 14+", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Local (on-device)"}, {"@type": "Offer", "price": "4", "priceCurrency": "USD", "name": "Plainsay Cloud（月付，含增值税）"}, {"@type": "Offer", "price": "40", "priceCurrency": "USD", "name": "Plainsay Cloud（年付，含增值税）"}], "downloadUrl": "https://api.plainsay.app/releases/Plainsay-latest.dmg", "sameAs": ["https://github.com/conrader/plainsay"]}</script>
 <style>
   /* ===================================================================
      Design tokens — transcribed from Sources/PlainsayApp/DesignSystem.swift
@@ -412,7 +412,8 @@
       <div class="links">
         <a href="/compare/" hreflang="en">应用对比</a>
         <a href="/guides/" hreflang="en">指南 (EN)</a>
-        <a href="/changelog/0.2.39/" hreflang="en">0.2.39 更新日志</a>
+        <a href="/changelog/0.2.41/" hreflang="en">0.2.41 更新日志</a>
+        <a href="/cohere-transcribe-mac/" hreflang="en">Mac 版 Cohere Transcribe 2.0 指南（英文）</a>
         <a href="/verifying-models/" hreflang="en">语音识别模型验证（英文）</a>
         <a href="/offline-mac-dictation/" hreflang="en">离线听写指南 (EN)</a>
         <a href="/dictation-for-developers/" hreflang="en">开发者听写指南 (EN)</a>
@@ -504,7 +505,7 @@
     {
       id: "local", eyebrow: "本地语音", title: "在这台 Mac 上", price: "免费",
       icon: "lock.shield.fill", pair: ["#32D74B", "#66D4CF"],
-      features: ["Whisper 或 Parakeet，设备端运行", "本地转录会将录制音频保留在这台 Mac 上", "无需账号，无需订阅"],
+      features: ["Parakeet Ultra、Cohere Transcribe 2.0（可选，Apache 2.0）或 Whisper，设备端运行", "本地转录会将录制音频保留在这台 Mac 上", "无需账号，无需订阅"],
       caveats: ["推荐多语言模型为 475–632 MB；纯英文模型从 150 MB 起", "除非关闭 Polishing 或使用兼容的本地端点，否则托管式 Polishing 可能会发送转录文本", "Plainsay 运行期间会持续占用内存"]
     },
     {
