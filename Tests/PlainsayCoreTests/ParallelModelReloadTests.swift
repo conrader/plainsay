@@ -252,6 +252,121 @@ struct ParallelModelReloadTests {
         }
     }
 
+    private func localCoordinator(
+        settings: PlainsaySettings, gate: ParallelTestGate, box: CloudEngineCreationBox
+    ) -> DictationCoordinator {
+        settings.transcriptionSource = .onDevice
+        let coordinator = DictationCoordinator(
+            settings: settings,
+            history: TranscriptHistory(directory: temporaryDirectory("local-history")),
+            pendingAudio: PendingAudioStore(directory: temporaryDirectory("local-pending")),
+            recorder: FakeRecorder(),
+            outputMute: FakeOutputMute(),
+            inserter: FakeInserter(),
+            makeEngine: { _, _, onState in
+                box.createdCount += 1
+                let engine = GatedReloadEngine(gate: gate, onStateChange: onState)
+                box.engine = engine
+                return engine
+            },
+            makeCleaner: { _ in NoCleanup() },
+            microphoneAuthorized: { true },
+            usesInjectedEngine: true
+        )
+        coordinator.setCloudSessionToken = { _ in }
+        return coordinator
+    }
+
+    @Test("Duplicate local reload joins preparation without cancelling the engine")
+    func duplicateLocalReload() async {
+        let settings = isolatedSettings("duplicate")
+        let gate = ParallelTestGate()
+        let box = CloudEngineCreationBox()
+        let coordinator = localCoordinator(settings: settings, gate: gate, box: box)
+        let first = Task { await coordinator.reloadModel() }
+        await gate.waitUntilStarted()
+        let generation = coordinator.modelLoadGeneration
+        let original = box.engine
+        Task { @MainActor in await gate.open() }
+        await coordinator.reloadModel()
+        #expect(coordinator.modelState == .ready)
+        await first.value
+        #expect(coordinator.modelLoadGeneration == generation)
+        #expect(box.createdCount == 1)
+        #expect(await original?.shutdownCount == 0)
+    }
+
+    @Test("Explicit retry and changed languages still supersede local preparation", arguments: [true, false])
+    func supersedeLocalReload(retry: Bool) async {
+        let settings = isolatedSettings("supersede")
+        settings.spokenLanguages = ["en"]
+        let gate = ParallelTestGate()
+        let box = CloudEngineCreationBox()
+        let coordinator = localCoordinator(settings: settings, gate: gate, box: box)
+        let first = Task { await coordinator.reloadModel() }
+        await gate.waitUntilStarted()
+        let original = box.engine
+        Task { @MainActor in await gate.open() }
+        if retry {
+            await coordinator.retryModel()
+        } else {
+            settings.spokenLanguages = ["en", "pl"]
+            await coordinator.reloadModel()
+        }
+        await first.value
+        #expect(box.createdCount == 2)
+        #expect(await original?.shutdownCount == 1)
+    }
+
+    @Test("Removal protects selection, resident engine, loading and recording")
+    func cacheRemovalGuards() async throws {
+        let settings = isolatedSettings("guards")
+        settings.model = .baseEN
+        let gate = ParallelTestGate()
+        let coordinator = localCoordinator(settings: settings, gate: gate, box: CloudEngineCreationBox())
+        let first = Task { await coordinator.reloadModel() }
+        await gate.waitUntilStarted()
+        #expect(!coordinator.canRemoveCachedModel(.smallEN))
+        await gate.open()
+        await first.value
+        #expect(coordinator.canRemoveCachedModel(.smallEN))
+        settings.model = .smallEN
+        #expect(!coordinator.canRemoveCachedModel(.baseEN))
+        try await coordinator.removeCachedModel(.smallEN) { _, _ in Issue.record("Deleted new selection") }
+        await coordinator.reloadModel()
+        #expect(coordinator.canRemoveCachedModel(.baseEN))
+        coordinator.handleHotkeyEdge(.down(at: 0))
+        #expect(coordinator.phase == .recording)
+        #expect(!coordinator.canRemoveCachedModel(.baseEN))
+        coordinator.handleHotkeyEdge(.up(at: 0.1))
+    }
+
+    @Test("An external model change waits for a reserved cache deletion")
+    func reloadDuringRemoval() async throws {
+        let settings = isolatedSettings("deletion")
+        settings.model = .baseEN
+        let gate = ParallelTestGate()
+        let box = CloudEngineCreationBox()
+        let coordinator = localCoordinator(settings: settings, gate: gate, box: box)
+        let removal = Task {
+            try await coordinator.removeCachedModel(.smallEN) { _, _ in await gate.wait() }
+        }
+        await gate.waitUntilStarted()
+        #expect(coordinator.isRemovingCachedModel)
+        #expect(!coordinator.canRemoveCachedModel(.largeV3Turbo))
+        settings.model = .smallEN
+        let reload = Task { await coordinator.reloadModel() }
+        for _ in 0..<10 { await Task.yield() }
+        #expect(coordinator.modelLoadGeneration == 1)
+        #expect(box.createdCount == 0)
+        await gate.open()
+        try await removal.value
+        await reload.value
+        #expect(!coordinator.isRemovingCachedModel)
+        #expect(coordinator.cacheRemovalRevision == 1)
+        #expect(box.createdCount == 1)
+    }
+
     @Test("Local transcription prepares immediately while Cloud cleanup account refresh is suspended")
     func localModelPreparesConcurrentlyWithCloudRefresh() async throws {
         var currentToken: String? = nil

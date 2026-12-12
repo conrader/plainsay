@@ -95,7 +95,13 @@ public final class DictationCoordinator {
     private var engineIdleWaiters: [CheckedContinuation<Void, Never>] = []
     /// Reloads form a short serial queue. This prevents an old FluidAudio
     /// cleanup from racing a newer model load through its shared Core ML cache.
-    private var modelReloadTask: Task<Void, Never>?
+    private(set) var modelReloadTask: Task<Void, Never>?
+
+    private(set) var localReload: LocalReload?
+    private(set) var residentModel: OnDeviceModel?
+    var cacheRemoval: Task<Void, Error>?
+    public internal(set) var cacheRemovalRevision: UInt64 = 0
+
     /// Prevents model lifecycle success from dismissing an unrelated,
     /// persistent microphone, hotkey, or transcription error.
     var lastErrorCameFromModelLoad = false
@@ -119,8 +125,8 @@ public final class DictationCoordinator {
     /// recorder fakes to exercise the pipeline without depending on TCC.
     private let microphoneAuthorized: @MainActor @Sendable () -> Bool
     /// Tests pass a fake engine; production resolves one from settings.
-    private let usesInjectedEngine: Bool
-    private let injectedSource: TranscriptionSource
+    let usesInjectedEngine: Bool
+    let injectedSource: TranscriptionSource
 
     let hotkeys: HotkeyMonitor
     public var onVoiceEdit: (() -> Void)? {
@@ -393,22 +399,8 @@ public final class DictationCoordinator {
         }
     }
 
-    public func reloadModel() async {
-        // A model/language change can arrive while Core ML is still preparing
-        // the previous choice. Keep that attempt's watchdog visible until its
-        // cancellation really unwinds, otherwise Settings can fall back to an
-        // untimed "Starting…" state indefinitely.
-        await queueModelReload(preserveProgressWhileCancelling: modelLoadTiming != nil)
-    }
-
-    /// User-initiated retry keeps the stalled timer and its recovery controls
-    /// visible until the old network operation has actually stopped. If that
-    /// cancellation itself hangs, the watchdog can still escalate to restart.
-    public func retryModel() async {
-        await queueModelReload(preserveProgressWhileCancelling: true)
-    }
-
-    private func queueModelReload(preserveProgressWhileCancelling: Bool) async {
+    func queueModelReload(preserveProgressWhileCancelling: Bool) async {
+        localReload = requestedLocalReload
         preparedSource = nil
         modelLoadGeneration &+= 1
         let generation = modelLoadGeneration
@@ -428,25 +420,19 @@ public final class DictationCoordinator {
                   !Task.isCancelled,
                   generation == self.modelLoadGeneration
             else { return }
+            _ = await self.cacheRemoval?.result
+            guard !Task.isCancelled, generation == self.modelLoadGeneration else { return }
             if preserveProgressWhileCancelling {
                 self.applyModelState(.idle)
             }
             await self.performModelReload(generation: generation)
+            if generation == self.modelLoadGeneration {
+                self.modelReloadTask = nil
+                self.localReload = nil
+            }
         }
         modelReloadTask = reload
-
-        // A caller such as `start()` must not continue into crash recovery just
-        // because its own generation was superseded. Follow the queue until the
-        // latest requested model has either become ready or failed.
-        var awaitedGeneration = generation
-        var awaitedReload = reload
-        while true {
-            await awaitedReload.value
-            guard awaitedGeneration != modelLoadGeneration else { return }
-            guard let latestReload = modelReloadTask else { return }
-            awaitedGeneration = modelLoadGeneration
-            awaitedReload = latestReload
-        }
+        await waitForLatestReload()
     }
 
     private func performModelReload(generation: UInt64) async {
@@ -458,6 +444,7 @@ public final class DictationCoordinator {
         let previousEngine = engine
         engine = nil
         await previousEngine?.shutdown()
+        residentModel = nil
         guard !Task.isCancelled, generation == modelLoadGeneration else { return }
 
         let source = usesInjectedEngine ? injectedSource : settings.transcriptionSource
@@ -492,6 +479,10 @@ public final class DictationCoordinator {
                 self.applyReportedModelState(state)
             }
         }
+        guard !Task.isCancelled, generation == modelLoadGeneration else { return }
+        // Settings may have changed while waiting for the old engine to stop.
+        localReload = requestedLocalReload
+        residentModel = localReload?.model
         // Tests inject `makeEngine`; production goes through the factory, which
         // is the only thing that knows about remote providers.
         let engine = usesInjectedEngine

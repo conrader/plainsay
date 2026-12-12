@@ -1,23 +1,77 @@
 import PlainsayCore
 import SwiftUI
 
+@MainActor
+@Observable
+final class ModelCacheListing {
+    private(set) var models: [CachedOnDeviceModel] = []
+    private var generation = 0
+    private(set) var removalError: String?
+    private var removalGeneration = 0
+
+    func clearRemovalError() {
+        removalGeneration &+= 1
+        removalError = nil
+    }
+
+    func remove(_ operation: () async throws -> Void) async {
+        clearRemovalError()
+        let request = removalGeneration
+        do {
+            try await operation()
+        } catch {
+            guard request == removalGeneration else { return }
+            removalError = error.localizedDescription
+        }
+    }
+
+    func refresh(scan: @Sendable () async -> [CachedOnDeviceModel] = {
+        await Task.detached(priority: .utility) { OnDeviceModelStorage.scanCachedModels() }.value
+    }) async {
+        generation &+= 1
+        let request = generation
+        let result = await scan()
+        guard request == generation, !Task.isCancelled else { return }
+        models = result
+    }
+}
+
 struct OnDeviceModelSettingsSection: View {
     @Bindable var settings: PlainsaySettings
     let coordinator: DictationCoordinator
     let onRestart: () -> Void
 
-    @State private var cachedModels: [CachedOnDeviceModel] = []
-    @State private var removingModel: OnDeviceModel?
-    @State private var removalError: String?
+    @State private var listing = ModelCacheListing()
+
+    // Group progress updates so a download doesn't scan the disk on every tick.
+    private struct RefreshKey: Equatable {
+        let model: OnDeviceModel
+        let removalRevision: UInt64
+        let ready: Bool
+        let idle: Bool
+    }
+
+    private var refreshKey: RefreshKey {
+        RefreshKey(model: settings.model, removalRevision: coordinator.cacheRemovalRevision,
+                   ready: coordinator.modelState == .ready, idle: coordinator.modelState == .idle)
+    }
 
     var body: some View {
         Section("On-device model") {
-            Picker("Model", selection: $settings.model) {
+            Picker("Model", selection: Binding(
+                get: { settings.model },
+                set: { model in
+                    guard model != settings.model, !coordinator.isRemovingCachedModel else { return }
+                    settings.model = model
+                    Task { await coordinator.reloadModel() }
+                }
+            )) {
                 ForEach(OnDeviceModel.allCases, id: \.self) { model in
                     Text(model.displayName).tag(model)
                         .disabled(!model.isSupportedOnCurrentHardware)
                 }
             }
+            .disabled(coordinator.isRemovingCachedModel)
             ModelLoadStatusView(
                 state: coordinator.modelState,
                 timing: coordinator.modelLoadTiming,
@@ -41,22 +95,15 @@ struct OnDeviceModelSettingsSection: View {
                     .foregroundStyle(.secondary)
             }
 
-            if !cachedModels.isEmpty {
+            if !listing.models.isEmpty {
                 downloadedModelsView
             }
         }
-        .task {
-            await refreshCachedModels()
+        .task(id: refreshKey) {
+            guard !coordinator.isRemovingCachedModel else { return }
+            await listing.refresh()
         }
-        .onChange(of: settings.model) { _, _ in
-            removalError = nil
-            Task { await refreshCachedModels() }
-        }
-        .onChange(of: coordinator.modelState) { _, newState in
-            if newState == .ready || newState == .idle {
-                Task { await refreshCachedModels() }
-            }
-        }
+        .onChange(of: settings.model) { listing.clearRemovalError() }
     }
 
     private var downloadedModelsView: some View {
@@ -78,7 +125,7 @@ struct OnDeviceModelSettingsSection: View {
                 .monospacedDigit()
             }
 
-            ForEach(cachedModels) { cached in
+            ForEach(listing.models) { cached in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(cached.model.displayName)
                         .font(.callout)
@@ -97,12 +144,12 @@ struct OnDeviceModelSettingsSection: View {
                         }
                         .buttonStyle(.borderless)
                         .foregroundStyle(.red)
-                        .disabled(removingModel != nil)
+                        .disabled(!coordinator.canRemoveCachedModel(cached.model))
                     }
                 }
             }
 
-            if let removalError {
+            if let removalError = listing.removalError {
                 Label(removalError, systemImage: "exclamationmark.triangle")
                     .font(.callout)
                     .foregroundStyle(.red)
@@ -112,36 +159,18 @@ struct OnDeviceModelSettingsSection: View {
     }
 
     private var totalCachedBytes: Int64 {
-        cachedModels.reduce(0) { $0 + $1.sizeBytes }
+        listing.models.reduce(0) { $0 + $1.sizeBytes }
     }
 
     private static func formattedByteCount(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 
-    private func refreshCachedModels() async {
-        let scanned = await Task.detached(priority: .utility) {
-            OnDeviceModelStorage.scanCachedModels()
-        }.value
-        cachedModels = scanned
-    }
-
     private func removeCachedModel(_ model: OnDeviceModel) {
-        let activeModel = settings.model
-        guard model != activeModel, removingModel == nil else { return }
-        removingModel = model
-        removalError = nil
-
+        let selected = settings.model
         Task {
-            do {
-                try await Task.detached(priority: .utility) {
-                    try OnDeviceModelStorage.removeCachedModel(model, activeModel: activeModel)
-                }.value
-                await refreshCachedModels()
-            } catch {
-                removalError = error.localizedDescription
-            }
-            removingModel = nil
+            guard selected == settings.model, coordinator.canRemoveCachedModel(model) else { return }
+            await listing.remove { try await coordinator.removeCachedModel(model) }
         }
     }
 

@@ -15,12 +15,13 @@ enum MenuSpeechModelPresentation {
         return String(full[..<separatorRange.lowerBound])
     }
 
-    static func menuTitle(for model: OnDeviceModel) -> String {
-        Localization.appFormat(
+    static func menuTitle(for model: OnDeviceModel, spokenLanguages: [String] = []) -> String {
+        let title = Localization.appFormat(
             "menu.speechModel.title",
             fallback: "Speech model: %@",
             shortLabel(for: model)
         )
+        return model.unsupportedSpokenLanguages(in: spokenLanguages).isEmpty ? title : "⚠︎ " + title
     }
 
     static func isOptionDisabled(
@@ -38,10 +39,20 @@ extension MenuContent {
     @ViewBuilder
     var speechModelMenu: some View {
         if MenuSpeechModelPresentation.isVisible(transcriptionSource: settings.transcriptionSource) {
-            Menu(MenuSpeechModelPresentation.menuTitle(for: settings.model)) {
+            Menu(MenuSpeechModelPresentation.menuTitle(for: settings.model, spokenLanguages: settings.spokenLanguages)) {
+                if let warning = OnDeviceModelCoveragePresentation.unsupportedLanguagesWarning(
+                    for: settings.model,
+                    spokenLanguages: settings.spokenLanguages,
+                    interfaceLanguage: settings.interfaceLanguage
+                ) {
+                    Label(warning, systemImage: "exclamationmark.triangle")
+                    Divider()
+                }
                 ForEach(MenuSpeechModelPresentation.options, id: \.self) { option in
                     Button {
-                        guard option != settings.model else { return }
+                        guard settings.transcriptionSource == .onDevice, option != settings.model,
+                              !coordinator.phase.isBusy, !coordinator.isRemovingCachedModel,
+                              option.isSupportedOnCurrentHardware else { return }
                         settings.model = option
                         Task { await coordinator.reloadModel() }
                     } label: {
@@ -54,7 +65,7 @@ extension MenuContent {
                     .disabled(
                         MenuSpeechModelPresentation.isOptionDisabled(
                             option,
-                            isBusy: coordinator.phase.isBusy
+                            isBusy: coordinator.phase.isBusy || coordinator.isRemovingCachedModel
                         )
                     )
                 }

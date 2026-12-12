@@ -25,6 +25,15 @@ struct MenuSpeechModelPresentationTests {
         #expect(MenuSpeechModelPresentation.shortLabel(for: .baseEN) == "Base (English)")
     }
 
+    @Test("Menu flags uncovered languages and clears the hint when coverage changes")
+    func languageHint() {
+        for model in [OnDeviceModel.cohereTranscribe2Nano, .cohereTranscribe2] {
+            #expect(MenuSpeechModelPresentation.menuTitle(for: model, spokenLanguages: ["en", "uk"]).contains("⚠︎"))
+            #expect(!MenuSpeechModelPresentation.menuTitle(for: model, spokenLanguages: ["en"]).contains("⚠︎"))
+        }
+        #expect(!MenuSpeechModelPresentation.menuTitle(for: .largeV3Turbo, spokenLanguages: ["uk"]).contains("⚠︎"))
+    }
+
     @Test("Switching is disabled while busy or when model is unsupported on hardware")
     func optionDisabledState() {
         for model in OnDeviceModel.allCases {
