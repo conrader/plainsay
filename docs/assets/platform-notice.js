@@ -28,6 +28,7 @@
 
   const translations = {
     en: {
+      copy: 'Copy Mac download link', copied: 'Copied', manual: 'Copy the selected link manually.',
       heading: 'Plainsay is a Mac app',
       intro: 'Plainsay is a Mac app (Apple silicon, macOS 14+).',
       unavailable: ["It won't run on Windows yet.", "It won't run on Linux yet.", "It won't run on Android yet.", "It won't run on iOS yet.", "It won't run on ChromeOS yet.", "It won't run on this device yet."],
@@ -38,6 +39,7 @@
       privacyLink: 'Privacy policy',
     },
     de: {
+      copy: 'Mac-Downloadlink kopieren', copied: 'Kopiert', manual: 'Kopiere den markierten Link manuell.',
       heading: 'Plainsay ist eine Mac-App',
       intro: 'Plainsay ist eine Mac-App (Apple silicon, macOS 14+).',
       unavailable: ['Unter Windows läuft sie noch nicht.', 'Unter Linux läuft sie noch nicht.', 'Unter Android läuft sie noch nicht.', 'Unter iOS läuft sie noch nicht.', 'Unter ChromeOS läuft sie noch nicht.', 'Auf diesem Gerät läuft sie noch nicht.'],
@@ -48,6 +50,7 @@
       privacyLink: 'Datenschutzerklärung',
     },
     es: {
+      copy: 'Copiar enlace de descarga para Mac', copied: 'Copiado', manual: 'Copia el enlace seleccionado manualmente.',
       heading: 'Plainsay es una app para Mac',
       intro: 'Plainsay es una app para Mac (Apple silicon, macOS 14+).',
       unavailable: ['Todavía no funciona en Windows.', 'Todavía no funciona en Linux.', 'Todavía no funciona en Android.', 'Todavía no funciona en iOS.', 'Todavía no funciona en ChromeOS.', 'Todavía no funciona en este dispositivo.'],
@@ -58,6 +61,7 @@
       privacyLink: 'Política de privacidad',
     },
     fr: {
+      copy: 'Copier le lien de téléchargement pour Mac', copied: 'Copié', manual: 'Copiez le lien sélectionné manuellement.',
       heading: 'Plainsay est une app pour Mac',
       intro: 'Plainsay est une app pour Mac (Apple silicon, macOS 14+).',
       unavailable: ['Elle ne fonctionne pas encore sous Windows.', 'Elle ne fonctionne pas encore sous Linux.', 'Elle ne fonctionne pas encore sur Android.', 'Elle ne fonctionne pas encore sur iOS.', 'Elle ne fonctionne pas encore sous ChromeOS.', 'Elle ne fonctionne pas encore sur cet appareil.'],
@@ -68,6 +72,7 @@
       privacyLink: 'Politique de confidentialité',
     },
     it: {
+      copy: 'Copia il link di download per Mac', copied: 'Copiato', manual: 'Copia manualmente il link selezionato.',
       heading: 'Plainsay è un’app per Mac',
       intro: 'Plainsay è un’app per Mac (Apple silicon, macOS 14+).',
       unavailable: ['Non funziona ancora su Windows.', 'Non funziona ancora su Linux.', 'Non funziona ancora su Android.', 'Non funziona ancora su iOS.', 'Non funziona ancora su ChromeOS.', 'Non funziona ancora su questo dispositivo.'],
@@ -78,6 +83,7 @@
       privacyLink: 'Informativa sulla privacy',
     },
     ja: {
+      copy: 'Mac版のダウンロードリンクをコピー', copied: 'コピーしました', manual: '選択されたリンクを手動でコピーしてください。',
       heading: 'PlainsayはMac用アプリです',
       intro: 'PlainsayはMac用アプリです（Apple silicon、macOS 14以降）。',
       unavailable: ['Windowsにはまだ対応していません。', 'Linuxにはまだ対応していません。', 'Androidにはまだ対応していません。', 'iOSにはまだ対応していません。', 'ChromeOSにはまだ対応していません。', 'このデバイスにはまだ対応していません。'],
@@ -88,6 +94,7 @@
       privacyLink: 'プライバシーポリシー',
     },
     ko: {
+      copy: 'Mac 다운로드 링크 복사', copied: '복사됨', manual: '선택한 링크를 직접 복사하세요.',
       heading: 'Plainsay는 Mac용 앱입니다',
       intro: 'Plainsay는 Mac용 앱입니다(Apple silicon, macOS 14 이상).',
       unavailable: ['아직 Windows에서는 실행되지 않습니다.', '아직 Linux에서는 실행되지 않습니다.', '아직 Android에서는 실행되지 않습니다.', '아직 iOS에서는 실행되지 않습니다.', '아직 ChromeOS에서는 실행되지 않습니다.', '아직 이 기기에서는 실행되지 않습니다.'],
@@ -98,6 +105,7 @@
       privacyLink: '개인정보 처리방침',
     },
     nl: {
+      copy: 'Downloadlink voor Mac kopiëren', copied: 'Gekopieerd', manual: 'Kopieer de geselecteerde link handmatig.',
       heading: 'Plainsay is een Mac-app',
       intro: 'Plainsay is een Mac-app (Apple silicon, macOS 14+).',
       unavailable: ['De app werkt nog niet op Windows.', 'De app werkt nog niet op Linux.', 'De app werkt nog niet op Android.', 'De app werkt nog niet op iOS.', 'De app werkt nog niet op ChromeOS.', 'De app werkt nog niet op dit apparaat.'],
@@ -108,6 +116,7 @@
       privacyLink: 'Privacybeleid',
     },
     pl: {
+      copy: 'Kopiuj link do pobrania na Maca', copied: 'Skopiowano', manual: 'Skopiuj zaznaczony link ręcznie.',
       heading: 'Plainsay to aplikacja na Maca',
       intro: 'Plainsay to aplikacja na Maca (Apple silicon, macOS 14+).',
       unavailable: ['Na Windowsie jeszcze nie działa.', 'Na Linuksie jeszcze nie działa.', 'Na Androidzie jeszcze nie działa.', 'Na iOS jeszcze nie działa.', 'Na ChromeOS jeszcze nie działa.', 'Na tym urządzeniu jeszcze nie działa.'],
@@ -118,6 +127,7 @@
       privacyLink: 'Polityka prywatności',
     },
     pt: {
+      copy: 'Copiar ligação de descarga para Mac', copied: 'Copiado', manual: 'Copie manualmente a ligação selecionada.',
       heading: 'O Plainsay é uma aplicação para Mac',
       intro: 'O Plainsay é uma aplicação para Mac (Apple silicon, macOS 14+).',
       unavailable: ['Ainda não funciona no Windows.', 'Ainda não funciona no Linux.', 'Ainda não funciona no Android.', 'Ainda não funciona no iOS.', 'Ainda não funciona no ChromeOS.', 'Ainda não funciona neste dispositivo.'],
@@ -128,6 +138,7 @@
       privacyLink: 'Política de privacidade',
     },
     ru: {
+      copy: 'Скопировать ссылку для скачивания на Mac', copied: 'Скопировано', manual: 'Скопируйте выделенную ссылку вручную.',
       heading: 'Plainsay — приложение для Mac',
       intro: 'Plainsay — приложение для Mac (Apple silicon, macOS 14+).',
       unavailable: ['На Windows оно пока не работает.', 'На Linux оно пока не работает.', 'На Android оно пока не работает.', 'На iOS оно пока не работает.', 'На ChromeOS оно пока не работает.', 'На этом устройстве оно пока не работает.'],
@@ -138,6 +149,7 @@
       privacyLink: 'Политика конфиденциальности',
     },
     uk: {
+      copy: 'Скопіювати посилання для завантаження на Mac', copied: 'Скопійовано', manual: 'Скопіюйте виділене посилання вручну.',
       heading: 'Plainsay — застосунок для Mac',
       intro: 'Plainsay — застосунок для Mac (Apple silicon, macOS 14+).',
       unavailable: ['На Windows він поки не працює.', 'На Linux він поки не працює.', 'На Android він поки не працює.', 'На iOS він поки не працює.', 'На ChromeOS він поки не працює.', 'На цьому пристрої він поки не працює.'],
@@ -148,6 +160,7 @@
       privacyLink: 'Політика конфіденційності',
     },
     zh: {
+      copy: '复制 Mac 版下载链接', copied: '已复制', manual: '请手动复制选中的链接。',
       heading: 'Plainsay 是一款 Mac 应用',
       intro: 'Plainsay 是一款 Mac 应用（Apple silicon，macOS 14 及以上）。',
       unavailable: ['目前还不能在 Windows 上运行。', '目前还不能在 Linux 上运行。', '目前还不能在 Android 上运行。', '目前还不能在 iOS 上运行。', '目前还不能在 ChromeOS 上运行。', '目前还不能在此设备上运行。'],
@@ -167,7 +180,7 @@
     fetch(`${api}/r/non-mac?e=${event}`, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => {});
   }
 
-  let dialog, overlay, email, website, submit, status, anyway, returnFocus;
+  let dialog, overlay, copyLink, copyStatus, fallbackLink, email, website, submit, status, anyway, returnFocus;
   let nativeDialog = false;
   let active = false;
   let savedOverflow;
@@ -211,6 +224,9 @@
       .pn-dialog .pn-label{display:block;font:600 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202721;margin:0 0 8px}
       .pn-dialog .pn-email{font:inherit;background:#fff;color:#202721;border:1px solid #92998c;border-radius:7px;padding:11px 12px;min-width:0;width:100%;margin:0 0 12px}
       .pn-dialog .pn-submit{font:600 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#254d3e;color:#fff;border:1px solid #254d3e;border-radius:7px;padding:12px 18px;cursor:pointer;width:100%}
+      .pn-dialog .pn-handoff{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #d8dbd1}
+      .pn-dialog .pn-handoff .pn-email{margin:12px 0 0}
+      .pn-dialog .pn-status:empty{margin:0}
       .pn-dialog .pn-submit:disabled{opacity:.65;cursor:wait}
       .pn-dialog .pn-status{font:inherit;font-size:14px;color:#254d3e;margin:12px 0 0;max-width:none}
       .pn-dialog .pn-status.pn-error{color:#923c25}
@@ -240,6 +256,32 @@
     header.append(heading, close);
     const description = element('p', 'pn-text', `${strings.intro} ${strings.unavailable[platforms.indexOf(platform)]}`);
     description.id = 'pn-description';
+    const handoff = element('div', 'pn-handoff');
+    copyLink = element('button', 'pn-submit', strings.copy);
+    copyLink.type = 'button';
+    copyStatus = element('p', 'pn-status');
+    copyStatus.id = 'pn-copy-status';
+    copyStatus.setAttribute('aria-live', 'polite');
+    fallbackLink = element('input', 'pn-email');
+    fallbackLink.readOnly = true;
+    fallbackLink.value = `${api}/releases/Plainsay-latest.dmg`;
+    fallbackLink.setAttribute('aria-label', strings.copy);
+    fallbackLink.setAttribute('aria-describedby', copyStatus.id);
+    copyLink.addEventListener('click', async () => {
+      copyStatus.textContent = '';
+      try {
+        await navigator.clipboard.writeText(fallbackLink.value);
+        fallbackLink.hidden = true;
+        copyStatus.textContent = strings.copied;
+      } catch {
+        if (!active) return;
+        fallbackLink.hidden = false;
+        copyStatus.textContent = strings.manual;
+        fallbackLink.focus();
+        fallbackLink.select();
+      }
+    });
+    handoff.append(copyLink, fallbackLink, copyStatus);
     const form = element('form');
     const label = element('label', 'pn-label', strings.label);
     label.htmlFor = 'pn-email';
@@ -296,7 +338,7 @@
     const privacyLink = element('a', '', strings.privacyLink);
     privacyLink.href = '/privacy/#waitlist';
     privacy.append(privacyLink);
-    dialog.append(header, description, form, anyway, privacy);
+    dialog.append(header, description, handoff, form, anyway, privacy);
     if (nativeDialog) {
       document.body.append(dialog);
       dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeNotice(); });
@@ -309,12 +351,12 @@
     }
     // Also trap focus in the fallback on browsers without native modal support.
     document.addEventListener('focusin', (event) => {
-      if (active && !nativeDialog && !dialog.contains(event.target)) email.focus();
+      if (active && !nativeDialog && !dialog.contains(event.target)) copyLink.focus();
     });
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { event.preventDefault(); closeNotice(); }
       if (event.key !== 'Tab') return;
-      const items = Array.from(dialog.querySelectorAll('button:not(:disabled), input:not([tabindex="-1"]), a[href]'));
+      const items = Array.from(dialog.querySelectorAll('button:not(:disabled), input:not([hidden]):not([tabindex="-1"]), a[href]'));
       if (!items.length) return;
       const first = items[0], last = items[items.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -327,6 +369,8 @@
     returnFocus = link;
     anyway.href = link.href;
     if (active) return;
+    fallbackLink.hidden = true;
+    copyStatus.textContent = '';
     savedOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     if (nativeDialog) dialog.showModal();
@@ -337,7 +381,7 @@
       overlay.hidden = false;
     }
     active = true;
-    email.focus();
+    copyLink.focus();
   }
 
   function handleDownload(event) {
