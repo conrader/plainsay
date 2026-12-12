@@ -4,7 +4,7 @@ import ApplicationServices
 /// Why a dictation could not go where it was aimed.
 ///
 /// String-backed on purpose: these names go into the unified log, which is
-/// where a report of "it did not paste" gets diagnosed from, and the three
+/// where a report of "it did not paste" gets diagnosed from, and the distinct
 /// causes need different fixes. Renaming one makes older logs unsearchable.
 public enum PasteTargetLoss: String, Equatable, Sendable {
     /// The app quit while the dictation was being transcribed or polished.
@@ -16,6 +16,8 @@ public enum PasteTargetLoss: String, Equatable, Sendable {
     /// The right app is in front, but focus inside it is on a different
     /// window than the one dictated into.
     case windowChanged
+    /// The user moved to a different control inside the same app.
+    case elementChanged
 }
 
 /// Whether the dictation may be pasted.
@@ -58,10 +60,17 @@ public struct PasteTargetObservation: Equatable, Sendable {
     /// probe.
     public let focusedWindowStillMatches: Bool?
 
-    public init(isTerminated: Bool, front: PasteTargetFront, focusedWindowStillMatches: Bool?) {
+    /// Nil if either focused element was unavailable.
+    public let focusedElementStillMatches: Bool?
+
+    public init(
+        isTerminated: Bool, front: PasteTargetFront, focusedWindowStillMatches: Bool?,
+        focusedElementStillMatches: Bool? = nil
+    ) {
         self.isTerminated = isTerminated
         self.front = front
         self.focusedWindowStillMatches = focusedWindowStillMatches
+        self.focusedElementStillMatches = focusedElementStillMatches
     }
 
     /// "Not frontmost" here means another app is.
@@ -80,11 +89,14 @@ public protocol DictationPasteTargeting: Sendable {
     var bundleIdentifier: String? { get }
     /// Get the focus back if it has moved, then say whether pasting is safe.
     func reacquire() async -> PasteTargetDecision
+    /// Check again without attempting activation or suspending before ⌘V.
+    func revalidate() -> PasteTargetDecision
     /// How the last `reacquire` reached its decision, for the log.
     var lastReport: PasteTargetReport? { get }
 }
 
 extension DictationPasteTargeting {
+    public func revalidate() -> PasteTargetDecision { .paste }
     public var lastReport: PasteTargetReport? { nil }
 }
 
@@ -99,7 +111,7 @@ public struct PasteTargetReport: Equatable, Sendable {
     public let frontmostBundleIdentifier: String?
 }
 
-/// The app — and where Accessibility will say, the exact window — that was in
+/// The app — and where Accessibility will say, the exact window and control — that was in
 /// front when a dictation started.
 ///
 /// Remembered because a dictation is not instantaneous. Transcription and
@@ -117,6 +129,7 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
     /// "wrong window" for ordinary typing. `DictationInsertionAnchor` compares
     /// window elements with `CFEqual` for exactly this reason.
     private let window: AXUIElement?
+    private let element: AXUIElement?
     /// How long an accepted activation gets to take effect.
     ///
     /// 200ms is what `DictationInsertionAnchor.replace` already waits after
@@ -129,6 +142,7 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
     init(application: NSRunningApplication, activationDelay: Duration = .milliseconds(200)) {
         self.application = application
         self.window = FocusedWindow.focusedWindow(of: application)
+        self.element = FocusedWindow.focusedElement(of: application)
         self.activationDelay = activationDelay
     }
 
@@ -181,6 +195,10 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
         return decision
     }
 
+    public func revalidate() -> PasteTargetDecision {
+        Self.decide(observe())
+    }
+
     /// The verdict, as a pure function of what was observed.
     ///
     /// Separated from every AppKit call that feeds it because none of the
@@ -206,13 +224,10 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
         case .unknown: return (.paste, "frontmostUnknown")
         case .target: break
         }
-        // Only a positive "different window" withholds the paste. Reading an
-        // unanswerable probe as the wrong window would send every dictation in
-        // an app that publishes no focused window to the clipboard — worse
-        // than the bug being guarded against, because text would stop
-        // arriving where it currently arrives fine.
-        guard let sameWindow = observation.focusedWindowStillMatches else { return (.paste, "windowUnverified") }
-        return sameWindow ? (.paste, "targetInFront") : lost(.windowChanged)
+        // Missing AX information is common in Electron and terminal apps.
+        if observation.focusedWindowStillMatches == false { return lost(.windowChanged) }
+        if observation.focusedElementStillMatches == false { return lost(.elementChanged) }
+        return (.paste, observation.focusedWindowStillMatches == nil ? "windowUnverified" : "targetInFront")
     }
 
     private nonisolated static func lost(_ loss: PasteTargetLoss) -> (decision: PasteTargetDecision, reason: String) {
@@ -220,10 +235,15 @@ public final class FrontmostPasteTarget: DictationPasteTargeting {
     }
 
     private func observe() -> PasteTargetObservation {
-        PasteTargetObservation(
+        let sameWindow = focusedWindowStillMatches()
+        let sameElement = element.flatMap { captured in
+            FocusedWindow.focusedElement(of: application).map { CFEqual(captured, $0) }
+        }
+        return PasteTargetObservation(
             isTerminated: application.isTerminated,
             front: front(),
-            focusedWindowStillMatches: focusedWindowStillMatches()
+            focusedWindowStillMatches: sameWindow,
+            focusedElementStillMatches: sameElement
         )
     }
 

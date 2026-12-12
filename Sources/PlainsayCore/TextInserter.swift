@@ -59,14 +59,10 @@ public enum TextInsertionOutcome: Sendable, Equatable {
     /// at all), so a synthetic ⌘V has nowhere safe to land. The text was left
     /// on the clipboard either way.
     case noFocusedElement
-    /// There *was* somewhere to paste, but not where the dictation was aimed:
-    /// the app quit, focus would not come back, or a different window of it is
-    /// in front now. No ⌘V was sent. The text is on the clipboard.
-    ///
-    /// Produced by `DictationCoordinator`, not by an inserter — which window a
-    /// dictation belongs to is a fact about the dictation, not about the
-    /// mechanics of pasting.
+    /// The original target was lost before ⌘V. The text is on the clipboard.
     case targetUnavailable(PasteTargetLoss)
+    /// Cancellation or a newer clipboard write prevented ⌘V.
+    case interrupted(clipboardKept: Bool)
     /// ⌘V was sent, but Accessibility could not show a focused text field —
     /// only a focused window vouched for it (an Electron app, or an unreadable
     /// probe). The paste may have landed nowhere, so the dictation was left on
@@ -106,6 +102,9 @@ public protocol TextInserting: Sendable {
     /// protocol requirement cannot take a default argument; the extension
     /// below forwards to the unmarked versions for conformers that predate it.
     @MainActor func insert(_ text: String, keepOnClipboard: Bool, concealed: Bool) async -> TextInsertionOutcome
+    @MainActor func insert(
+        _ text: String, keepOnClipboard: Bool, concealed: Bool, target: (any DictationPasteTargeting)?
+    ) async -> TextInsertionOutcome
     @MainActor func copyToClipboard(_ text: String, concealed: Bool)
 }
 
@@ -116,8 +115,33 @@ extension TextInserting {
     }
 
     @MainActor
+    public func insert(
+        _ text: String, keepOnClipboard: Bool, concealed: Bool, target: (any DictationPasteTargeting)?
+    ) async -> TextInsertionOutcome {
+        await insert(text, keepOnClipboard: keepOnClipboard, concealed: concealed)
+    }
+
+    @MainActor
     public func copyToClipboard(_ text: String, concealed: Bool) {
         copyToClipboard(text)
+    }
+}
+
+/// Clipboard operations needed between snapshot capture and restoration.
+@MainActor
+protocol InsertionPasteboard: AnyObject {
+    var changeCount: Int { get }
+    func writeDictation(_ text: String, concealed: Bool)
+    func restoreSnapshot(_ snapshot: PasteboardSnapshot)
+}
+
+extension NSPasteboard: InsertionPasteboard {
+    func writeDictation(_ text: String, concealed: Bool) {
+        ConcealedPasteboard.write(text, to: self, concealed: concealed)
+    }
+
+    func restoreSnapshot(_ snapshot: PasteboardSnapshot) {
+        snapshot.restore(to: self)
     }
 }
 
@@ -151,11 +175,19 @@ public struct PasteboardTextInserter: TextInserting {
 
     @MainActor
     public func insert(_ text: String, keepOnClipboard: Bool, concealed: Bool) async -> TextInsertionOutcome {
+        await insert(text, keepOnClipboard: keepOnClipboard, concealed: concealed, target: nil)
+    }
+
+    @MainActor
+    public func insert(
+        _ text: String, keepOnClipboard: Bool, concealed: Bool, target: (any DictationPasteTargeting)?
+    ) async -> TextInsertionOutcome {
         await insert(
             text,
+            target: target,
             keepOnClipboard: keepOnClipboard,
             concealed: concealed,
-            pasteboard: .general,
+            pasteboard: NSPasteboard.general,
             isTrusted: { AXIsProcessTrusted() },
             certaintyProbe: { Self.pasteTargetCertainty() },
             captureSnapshot: { PasteboardSnapshot.capture(from: $0) },
@@ -165,14 +197,15 @@ public struct PasteboardTextInserter: TextInserting {
     }
 
     @MainActor
-    func insert(
+    func insert<Board: InsertionPasteboard>(
         _ text: String,
+        target: (any DictationPasteTargeting)? = nil,
         keepOnClipboard: Bool,
         concealed: Bool,
-        pasteboard: NSPasteboard,
+        pasteboard: Board,
         isTrusted: @MainActor () -> Bool,
         certaintyProbe: @MainActor () -> PasteTargetCertainty,
-        captureSnapshot: @MainActor (NSPasteboard) -> PasteboardSnapshot,
+        captureSnapshot: @MainActor (Board) -> PasteboardSnapshot,
         sendPaste: @MainActor () -> Void,
         sleep: @MainActor (Duration) async -> Void
     ) async -> TextInsertionOutcome {
@@ -195,7 +228,7 @@ public struct PasteboardTextInserter: TextInserting {
         let shouldRestore = Self.restoresPreviousClipboard(certainty: certainty, keepOnClipboard: keepOnClipboard)
         let snapshot = shouldRestore ? captureSnapshot(pasteboard) : nil
 
-        ConcealedPasteboard.write(text, to: pasteboard, concealed: concealed)
+        pasteboard.writeDictation(text, concealed: concealed)
         // `changeCount` increments on every write to the pasteboard, ours
         // included. Recorded right after our own write, so a mismatch later
         // means someone else — the user copying something else, another
@@ -215,6 +248,12 @@ public struct PasteboardTextInserter: TextInserting {
         }
 
         await sleep(pasteDelay)
+        // AX may block while the target responds. Check ownership after that
+        // probe so a copy during either wait cannot become our paste.
+        let decision = Task.isCancelled ? nil : target?.revalidate()
+        let stillOurs = pasteboard.changeCount == changeCountAfterOurWrite
+        guard stillOurs, !Task.isCancelled else { return .interrupted(clipboardKept: stillOurs) }
+        if case .keepOnClipboard(let loss) = decision { return .targetUnavailable(loss) }
         sendPaste()
 
         if shouldRestore, let snapshot {
@@ -229,7 +268,7 @@ public struct PasteboardTextInserter: TextInserting {
             // still processing ⌘V. Leaving the dictated text on the clipboard is safer
             // than causing the app to paste stale pre-dictation content.
             if !Task.isCancelled, pasteboard.changeCount == changeCountAfterOurWrite {
-                snapshot.restore(to: pasteboard)
+                pasteboard.restoreSnapshot(snapshot)
             }
         }
 

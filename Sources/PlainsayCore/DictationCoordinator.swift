@@ -1067,7 +1067,7 @@ public final class DictationCoordinator {
         }
         let isPrivate = policy.privacy == .privateLocal
         if isPrivate { privateDictation.consume() }
-        // Short of a confirmed paste the private text stays on the clipboard; keep one in-memory way back.
+        // Keep private text recoverable in memory even if a newer copy interrupted the paste.
         if isPrivate, outcome != .inserted { privateDictation.ephemeral.set(finalText) }
 
         switch outcome {
@@ -1080,6 +1080,9 @@ public final class DictationCoordinator {
             playSound("Pop")
         case .noFocusedElement:
             saveToClipboard(historyID: historyID, reason: .nothingFocused)
+        case .interrupted:
+            if policy.writesHistory { history.updateOutcome(id: historyID, to: .insertionUnverified) }
+            flashError(Localization.coreString("coordinator.pasteInterrupted", fallback: "Paste interrupted. Copy the dictation from the Plainsay menu."))
         case .targetUnavailable(let loss):
             saveToClipboard(historyID: historyID, reason: .targetGone(loss))
         }
@@ -1133,14 +1136,8 @@ public final class DictationCoordinator {
 
     /// Puts the dictation where it was aimed, or nowhere at all.
     ///
-    /// This used to notice that the user had switched windows mid-dictation,
-    /// log it, and paste anyway: "stealing focus back would be more surprising
-    /// than a stray paste." With Cloud Polishing in the path that wait is
-    /// seconds long, and the stray paste lands in whatever the user moved on
-    /// to — somebody else's chat window, the wrong document. So it is the
-    /// other way round now: the target is asked for its focus back, and if it
-    /// will not come, the dictation waits on the clipboard rather than going
-    /// somewhere nobody dictated into.
+    /// Reacquire before capturing a correction anchor. The inserter checks
+    /// the original target once more after its pasteboard delay.
     private func insert(_ text: String) async -> (outcome: TextInsertionOutcome, anchor: DictationInsertionAnchor?) {
         defer {
             targetApp = nil
@@ -1162,7 +1159,9 @@ public final class DictationCoordinator {
             } else {
                 anchor = nil
             }
-            outcome = await inserter.insert(text, keepOnClipboard: keepOnClipboard, concealed: policy.concealsPasteboard)
+            outcome = await inserter.insert(
+                text, keepOnClipboard: keepOnClipboard, concealed: policy.concealsPasteboard, target: pasteTarget
+            )
         }
 
         // The app is named because it is the first thing anyone diagnosing

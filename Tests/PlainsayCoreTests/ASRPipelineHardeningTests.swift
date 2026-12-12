@@ -103,6 +103,39 @@ struct ASRPipelineHardeningTests {
         ])
     }
 
+    @Test("A failed forced retry preserves the prior transcript, including relaxed decoding", arguments: [true, false])
+    func failedForcedRetry(relaxed: Bool) async throws {
+        var calls = 0
+        let text = try await WhisperKitEngine.executeTranscribe(
+            samples: [0.25], spokenLanguages: ["pl"], isEnglishOnly: false
+        ) { isRelaxed, forced in
+            calls += 1
+            if relaxed && !isRelaxed { return ("", []) }
+            if forced == nil { return ("привет мир", ["ru"]) }
+            #expect(forced == "pl")
+            #expect(isRelaxed == relaxed)
+            throw TranscriptionError.failed("decoder error")
+        }
+        #expect(calls == (relaxed ? 3 : 2))
+        #expect(text == "привет мир")
+    }
+
+    @Test("Forced retry propagates both explicit cancellation and a cancelled decoder task", arguments: [true, false])
+    func forcedRetryCancellation(explicit: Bool) async {
+        let task = Task {
+            try await WhisperKitEngine.executeTranscribe(
+                samples: [0.25], spokenLanguages: ["pl"], isEnglishOnly: false
+            ) { _, forced in
+                guard let forced else { return ("привет мир", ["ru"]) }
+                #expect(forced == "pl")
+                if explicit { throw CancellationError() }
+                withUnsafeCurrentTask { $0?.cancel() }
+                throw TranscriptionError.failed("decoder stopped")
+            }
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+    }
+
     @Test("English-only Whisper models never run a redundant forced-language retry pass")
     func englishOnlyModelSkipsLanguageForceRetry() async throws {
         let audible = [Float](repeating: 0.25, count: 16_000)
@@ -312,6 +345,30 @@ struct ASRPipelineHardeningTests {
         coordinator.handleHotkeyEdge(.up(at: 5))
         try await waitUntil { !coordinator.mayStillWriteHistory && !coordinator.phase.isBusy }
         #expect(probe.events == ["reacquire", "insert"])
+    }
+
+    @Test("Interrupted paste never recopies over the user and preserves normal or private recovery", arguments: [true, false])
+    @MainActor
+    func interruptedPasteRecovery(isPrivate: Bool) async throws {
+        let engine = FakeEngine()
+        engine.transcript = "ship it"
+        let inserter = FakeInserter()
+        inserter.outcome = .interrupted(clipboardKept: false)
+        let (coordinator, _, history) = makeCoordinator(label: "interrupted", engine: engine, inserter: inserter)
+        await coordinator.reloadModel()
+        if isPrivate { #expect(coordinator.armPrivateNextDictation() == nil) }
+        coordinator.handleHotkeyEdge(.down(at: 0))
+        coordinator.handleHotkeyEdge(.up(at: 1))
+        try await waitUntil { !coordinator.mayStillWriteHistory && !coordinator.phase.isBusy }
+        #expect(inserter.copied.isEmpty)
+        #expect(coordinator.lastErrorMessage != nil)
+        #expect(coordinator.privateDictation.ephemeral.hasText == isPrivate)
+        if isPrivate {
+            #expect(history.records.isEmpty)
+        } else {
+            #expect(history.records.first?.outcome == .insertionUnverified)
+            #expect(coordinator.lastDictation?.text == "ship it")
+        }
     }
 
     @Test("Duplicate endRecording before pipeline starts cannot corrupt sessionPolicy or engine work count")

@@ -65,7 +65,7 @@ final class DictationUsageAttempt {
 
     func insertion(_ outcome: TextInsertionOutcome) {
         switch outcome {
-        case .noFocusedElement, .targetUnavailable: failures.append(.insertion)
+        case .noFocusedElement, .targetUnavailable, .interrupted: failures.append(.insertion)
         default: break
         }
     }
