@@ -9,6 +9,15 @@ final class ModelCacheListing {
     private(set) var removalError: String?
     private var removalGeneration = 0
 
+    func showsSeparateSection(for source: TranscriptionSource) -> Bool {
+        source != .onDevice && !models.isEmpty
+    }
+
+    func bulkRemovalCandidates(coordinator: DictationCoordinator) -> [OnDeviceModel]? {
+        let removable = models.map(\.model).filter { coordinator.canRemoveCachedModel($0) }
+        return removable.count >= 2 ? removable : nil
+    }
+
     func clearRemovalError() {
         removalGeneration &+= 1
         removalError = nil
@@ -40,21 +49,7 @@ struct OnDeviceModelSettingsSection: View {
     @Bindable var settings: PlainsaySettings
     let coordinator: DictationCoordinator
     let onRestart: () -> Void
-
-    @State private var listing = ModelCacheListing()
-
-    // Group progress updates so a download doesn't scan the disk on every tick.
-    private struct RefreshKey: Equatable {
-        let model: OnDeviceModel
-        let removalRevision: UInt64
-        let ready: Bool
-        let idle: Bool
-    }
-
-    private var refreshKey: RefreshKey {
-        RefreshKey(model: settings.model, removalRevision: coordinator.cacheRemovalRevision,
-                   ready: coordinator.modelState == .ready, idle: coordinator.modelState == .idle)
-    }
+    let listing: ModelCacheListing
 
     var body: some View {
         Section("On-device model") {
@@ -96,81 +91,9 @@ struct OnDeviceModelSettingsSection: View {
             }
 
             if !listing.models.isEmpty {
-                downloadedModelsView
+                Divider()
+                DownloadedModelsStorageView(settings: settings, coordinator: coordinator, listing: listing)
             }
-        }
-        .task(id: refreshKey) {
-            guard !coordinator.isRemovingCachedModel else { return }
-            await listing.refresh()
-        }
-        .onChange(of: settings.model) { listing.clearRemovalError() }
-    }
-
-    private var downloadedModelsView: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Divider()
-            HStack {
-                Text(Localization.appString("settings.downloadedModels.title", fallback: "Downloaded models"))
-                    .font(.subheadline.weight(.medium))
-                Spacer()
-                Text(
-                    Localization.appFormat(
-                        "settings.downloadedModels.total",
-                        fallback: "%@ total",
-                        Self.formattedByteCount(totalCachedBytes)
-                    )
-                )
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            }
-
-            ForEach(listing.models) { cached in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(cached.model.displayName)
-                        .font(.callout)
-                    Spacer()
-                    Text(Self.formattedByteCount(cached.sizeBytes))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                    if cached.model == settings.model {
-                        Text(Localization.appString("settings.downloadedModels.inUse", fallback: "In use"))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Button(Localization.appString("settings.downloadedModels.remove", fallback: "Remove")) {
-                            removeCachedModel(cached.model)
-                        }
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(.red)
-                        .disabled(!coordinator.canRemoveCachedModel(cached.model))
-                    }
-                }
-            }
-
-            if let removalError = listing.removalError {
-                Label(removalError, systemImage: "exclamationmark.triangle")
-                    .font(.callout)
-                    .foregroundStyle(.red)
-            }
-        }
-        .padding(.top, 4)
-    }
-
-    private var totalCachedBytes: Int64 {
-        listing.models.reduce(0) { $0 + $1.sizeBytes }
-    }
-
-    private static func formattedByteCount(_ bytes: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
-    }
-
-    private func removeCachedModel(_ model: OnDeviceModel) {
-        let selected = settings.model
-        Task {
-            guard selected == settings.model, coordinator.canRemoveCachedModel(model) else { return }
-            await listing.remove { try await coordinator.removeCachedModel(model) }
         }
     }
 
@@ -222,6 +145,88 @@ struct OnDeviceModelSettingsSection: View {
             )
         default:
             nil
+        }
+    }
+}
+
+struct DownloadedModelsStorageView: View {
+    let settings: PlainsaySettings
+    let coordinator: DictationCoordinator
+    let listing: ModelCacheListing
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(Localization.appString("settings.downloadedModels.title", fallback: "Downloaded models"))
+                    .font(.subheadline.weight(.medium))
+                Spacer()
+                Text(
+                    Localization.appFormat(
+                        "settings.downloadedModels.total",
+                        fallback: "%@ total",
+                        Self.formattedByteCount(totalCachedBytes)
+                    )
+                )
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                if let models = listing.bulkRemovalCandidates(coordinator: coordinator) {
+                    Button(Localization.appString("settings.downloadedModels.removeUnused", fallback: "Remove unused")) {
+                        remove(models)
+                    }
+                    .buttonStyle(.borderless)
+                    .controlSize(.small)
+                    .foregroundStyle(.red)
+                }
+            }
+
+            ForEach(listing.models) { cached in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(cached.model.displayName)
+                        .font(.callout)
+                    Spacer()
+                    Text(Self.formattedByteCount(cached.sizeBytes))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    if cached.model == coordinator.activeOnDeviceModel {
+                        Text(Localization.appString("settings.downloadedModels.inUse", fallback: "In use"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Button(Localization.appString("settings.downloadedModels.remove", fallback: "Remove")) {
+                            remove([cached.model])
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.red)
+                        .disabled(!coordinator.canRemoveCachedModel(cached.model))
+                    }
+                }
+            }
+
+            if let removalError = listing.removalError {
+                Label(removalError, systemImage: "exclamationmark.triangle")
+                    .font(.callout)
+                    .foregroundStyle(.red)
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private var totalCachedBytes: Int64 {
+        listing.models.reduce(0) { $0 + $1.sizeBytes }
+    }
+
+    private static func formattedByteCount(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
+    private func remove(_ models: [OnDeviceModel]) {
+        let source = settings.transcriptionSource
+        let selected = settings.model
+        Task {
+            guard source == settings.transcriptionSource, selected == settings.model else { return }
+            await listing.remove { try await coordinator.removeUnusedCachedModels(models) }
         }
     }
 }

@@ -6,6 +6,31 @@ import Testing
 
 @Suite("App windows and settings hardening")
 struct AppWindowsAndSettingsHardeningTests {
+    @Test("Remote and Cloud show downloaded models only when present and release the local selection",
+          arguments: [TranscriptionSource.remote, .cloud])
+    @MainActor
+    func downloadedModels(source: TranscriptionSource) async throws {
+        let (coordinator, settings) = try makeCoordinatorAndSettings()
+        settings.model = .baseEN
+        settings.transcriptionSource = source
+        let listing = ModelCacheListing()
+        #expect(!listing.showsSeparateSection(for: source))
+        let base = CachedOnDeviceModel(model: .baseEN, directory: URL(fileURLWithPath: "/tmp/base"), sizeBytes: 1)
+        let small = CachedOnDeviceModel(model: .smallEN, directory: URL(fileURLWithPath: "/tmp/small"), sizeBytes: 2)
+        await listing.refresh { [base] }
+        #expect(listing.showsSeparateSection(for: source))
+        #expect(coordinator.activeOnDeviceModel == nil)
+        #expect(listing.bulkRemovalCandidates(coordinator: coordinator) == nil)
+        await listing.refresh { [base, small] }
+        #expect(listing.bulkRemovalCandidates(coordinator: coordinator) == [.baseEN, .smallEN])
+        settings.transcriptionSource = .onDevice
+        #expect(!listing.showsSeparateSection(for: .onDevice))
+        #expect(coordinator.activeOnDeviceModel == .baseEN)
+        #expect(listing.bulkRemovalCandidates(coordinator: coordinator) == nil)
+        settings.model = .largeV3Turbo
+        #expect(listing.bulkRemovalCandidates(coordinator: coordinator) == [.baseEN, .smallEN])
+    }
+
     // MARK: - Window controllers
 
     @Test("SettingsWindowController deminiaturizes a minimized window and releases it on close")

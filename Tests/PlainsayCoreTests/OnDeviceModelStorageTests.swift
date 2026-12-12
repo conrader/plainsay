@@ -106,6 +106,15 @@ final class OnDeviceModelStorageTests: XCTestCase {
         )
     }
 
+    func testRemoveWithoutActiveModelDeletesCache() throws {
+        let resolve = resolver(root: tempRoot)
+        let directory = try XCTUnwrap(resolve(.baseEN))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data([1]).write(to: directory.appending(path: "weights.bin"))
+        try OnDeviceModelStorage.removeCachedModel(.baseEN, activeModel: nil, directoryResolver: resolve)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
     func testRemoveRefusesSymlinkAndUnsafePaths() throws {
         let fm = FileManager.default
         let resolve = resolver(root: tempRoot)
@@ -122,7 +131,7 @@ final class OnDeviceModelStorageTests: XCTestCase {
         XCTAssertThrowsError(
             try OnDeviceModelStorage.removeCachedModel(
                 .baseEN,
-                activeModel: .parakeetUltra,
+                activeModel: nil,
                 directoryResolver: resolve
             )
         ) { error in
@@ -136,7 +145,7 @@ final class OnDeviceModelStorageTests: XCTestCase {
         XCTAssertThrowsError(
             try OnDeviceModelStorage.removeCachedModel(
                 .smallEN,
-                activeModel: .parakeetUltra,
+                activeModel: nil,
                 directoryResolver: { _ in URL(fileURLWithPath: "/") }
             )
         ) { error in
