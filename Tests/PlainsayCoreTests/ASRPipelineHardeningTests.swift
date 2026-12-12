@@ -240,13 +240,14 @@ struct ASRPipelineHardeningTests {
     @MainActor
     private func makeCoordinator(
         label: String,
+        directory: URL? = nil,
         recorder: FakeRecorder = FakeRecorder(),
         engine: any TranscriptionEngine = FakeEngine(),
         inserter: any TextInserting = FakeInserter(),
         capturePasteTarget: (@MainActor @Sendable () -> (any DictationPasteTargeting)?)? = nil,
         injectedSource: TranscriptionSource = .onDevice
     ) -> (coordinator: DictationCoordinator, settings: PlainsaySettings, history: TranscriptHistory) {
-        let base = FileManager.default.temporaryDirectory
+        let base = directory ?? FileManager.default.temporaryDirectory
             .appendingPathComponent("plainsay-hardening-\(label)-\(UUID().uuidString)", isDirectory: true)
         let settings = PlainsaySettings(
             defaults: UserDefaults(suiteName: "plainsay.hardening.\(label).\(UUID().uuidString)")!
@@ -354,7 +355,7 @@ struct ASRPipelineHardeningTests {
         engine.transcript = "ship it"
         let inserter = FakeInserter()
         inserter.outcome = .interrupted(clipboardKept: false)
-        let (coordinator, _, history) = makeCoordinator(label: "interrupted", engine: engine, inserter: inserter)
+        let (coordinator, settings, history) = makeCoordinator(label: "interrupted", engine: engine, inserter: inserter)
         await coordinator.reloadModel()
         if isPrivate { #expect(coordinator.armPrivateNextDictation() == nil) }
         coordinator.handleHotkeyEdge(.down(at: 0))
@@ -365,10 +366,78 @@ struct ASRPipelineHardeningTests {
         #expect(coordinator.privateDictation.ephemeral.hasText == isPrivate)
         if isPrivate {
             #expect(history.records.isEmpty)
+            #expect(coordinator.copyableLastDictation == nil)
+            coordinator.copyLastDictation()
+            #expect(inserter.copied.isEmpty)
         } else {
             #expect(history.records.first?.outcome == .insertionUnverified)
             #expect(coordinator.lastDictation?.text == "ship it")
+            settings.historyEnabled = false
+            #expect(coordinator.applyHistoryPolicy())
+            #expect(coordinator.copyableLastDictation == nil)
+            #expect(coordinator.lastTranscript == nil)
         }
+    }
+
+    @Test("Interrupted standard paste with History off preserves the newer copy until explicit recovery")
+    @MainActor
+    func interruptedPasteWithoutHistory() async throws {
+        @MainActor
+        final class ConcurrentCopyInserter: TextInserting, InsertionPasteboard {
+            var changeCount = 0
+            var contents = "original"
+            var pasteEvents = 0
+
+            func insert(_ text: String, keepOnClipboard: Bool) async -> TextInsertionOutcome {
+                await PasteboardTextInserter().insert(
+                    text, keepOnClipboard: keepOnClipboard, concealed: false,
+                    pasteboard: self, isTrusted: { true }, certaintyProbe: { .confirmed },
+                    captureSnapshot: { _ in PasteboardSnapshot(items: []) },
+                    sendPaste: { pasteEvents += 1 },
+                    sleep: { _ in copyToClipboard("newer copy") }
+                )
+            }
+
+            func copyToClipboard(_ text: String) {
+                writeDictation(text, concealed: false)
+            }
+
+            func writeDictation(_ text: String, concealed: Bool) {
+                #expect(!concealed)
+                contents = text
+                changeCount += 1
+            }
+
+            func restoreSnapshot(_ snapshot: PasteboardSnapshot) {
+                Issue.record("Must not restore over a newer copy")
+            }
+        }
+
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let engine = FakeEngine()
+        engine.transcript = "ship it"
+        let inserter = ConcurrentCopyInserter()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let (coordinator, settings, history) = makeCoordinator(
+            label: "interrupted-no-history", directory: base, engine: engine, inserter: inserter
+        )
+        settings.historyEnabled = false
+        #expect(coordinator.applyHistoryPolicy())
+        await coordinator.reloadModel()
+        coordinator.handleHotkeyEdge(.down(at: 0))
+        coordinator.handleHotkeyEdge(.up(at: 1))
+        try await waitUntil { !coordinator.mayStillWriteHistory && !coordinator.phase.isBusy }
+
+        #expect(coordinator.lastErrorMessage != nil)
+        #expect(inserter.contents == "newer copy")
+        #expect(coordinator.copyableLastDictation == "ship it")
+        coordinator.copyLastDictation()
+        #expect(inserter.contents == "ship it")
+        #expect(inserter.pasteEvents == 0)
+        #expect(history.records.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: base.appendingPathComponent("history/history.json").path))
+        #expect(coordinator.clearAllStoredDictations())
+        #expect(coordinator.copyableLastDictation == nil)
     }
 
     @Test("Duplicate endRecording before pipeline starts cannot corrupt sessionPolicy or engine work count")

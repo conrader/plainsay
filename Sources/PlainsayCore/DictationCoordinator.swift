@@ -311,6 +311,19 @@ public final class DictationCoordinator {
         machine.mode = settings.hotkeyMode
     }
 
+    public func copyLastDictation() {
+        if let record = lastCopyableRecord {
+            history.copyToClipboard(record)
+        } else if let text = lastDictation?.text {
+            inserter.copyToClipboard(text)
+        }
+    }
+
+    func forgetLastDictation() {
+        lastDictation = nil
+        lastTranscript = nil
+    }
+
     /// Clears the transcript history *and* any raw staged audio. "Clear
     /// history" in the UI should erase both — the recovery `.f32` files hold the
     /// same dictations as audio, and leaving them behind would defeat the point.
@@ -319,8 +332,7 @@ public final class DictationCoordinator {
     /// shows that from `history.deletionFailed`, with a retry.
     @discardableResult
     public func clearAllStoredDictations() -> Bool {
-        lastDictation = nil
-        lastTranscript = nil
+        forgetLastDictation()
         let cleared = history.clear()
         return history.purgeAudio(pendingAudio) && cleared
     }
@@ -794,7 +806,7 @@ public final class DictationCoordinator {
             defaults: sessionDefaults(),
             profile: resolvedProfile(forCorrection: isCapturingCorrection)
         )
-        if !sessionPolicy.keepsLastDictation { lastTranscript = nil; lastDictation = nil }
+        if !sessionPolicy.keepsLastDictation { forgetLastDictation() }
         phase = .recording
         beginEngineWork()
         elapsed = 0

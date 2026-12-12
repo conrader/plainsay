@@ -61,11 +61,18 @@ public final class EphemeralDictation {
     /// is one of the ways it expires.
     @discardableResult
     public func copy(to pasteboard: NSPasteboard = .general) -> Bool {
+        copy { item in
+            pasteboard.clearContents()
+            pasteboard.writeObjects([item])
+        }
+    }
+
+    func copy(writeItem: (NSPasteboardItem) -> Void) -> Bool {
         guard let text else {
             wipe()
             return false
         }
-        ConcealedPasteboard.write(text, to: pasteboard, concealed: true)
+        writeItem(ConcealedPasteboard.concealedItem(text))
         wipe()
         return true
     }
@@ -92,12 +99,17 @@ public enum ConcealedPasteboard {
             pasteboard.setString(text, forType: .string)
             return
         }
+        pasteboard.writeObjects([concealedItem(text)])
+    }
+
+    @MainActor
+    static func concealedItem(_ text: String) -> NSPasteboardItem {
         // One item carrying all three types, so a manager that inspects the
         // item sees the markers next to the text they describe.
         let item = NSPasteboardItem()
         item.setString(text, forType: .string)
         item.setString("", forType: concealedType)
         item.setString("", forType: transientType)
-        pasteboard.writeObjects([item])
+        return item
     }
 }
