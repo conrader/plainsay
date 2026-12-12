@@ -142,6 +142,7 @@ public final class DictationCoordinator {
     /// teardown is deferred until after the active event-tap callback returns.
     private var cancellationPending = false
     private(set) var voiceFilter: VoiceFilterEngine?
+    var recoveryFilterOverride: (@MainActor ([Float]) async throws -> VoiceFilterOutcome)?
     private var voiceFilterGeneration: UInt64 = 0
     var makeVoiceFilter: @MainActor (@escaping @Sendable (SpeechModelLoadState) -> Void) -> VoiceFilterEngine = {
         VoiceFilterEngine(onStateChange: $0)
@@ -173,7 +174,8 @@ public final class DictationCoordinator {
 
     public init(
         settings: PlainsaySettings = .shared,
-        history: TranscriptHistory = TranscriptHistory(),
+        history: TranscriptHistory? = nil,
+        historyDirectory: URL? = nil,
         pendingAudio: PendingAudioStore = PendingAudioStore(),
         cloud: PlainsayCloudClient = PlainsayCloudClient(),
         recorder: any AudioRecording = AudioRecorder(),
@@ -196,7 +198,9 @@ public final class DictationCoordinator {
         usageStatistics: UsageStatistics? = nil
     ) {
         self.settings = settings
-        self.history = history
+        self.history = history ?? TranscriptHistory(
+            maxAge: settings.historyMaxAge, isEnabled: settings.historyEnabled, directory: historyDirectory
+        )
         self.pendingAudio = pendingAudio
         self.cloud = cloud
         self.recorder = recorder
@@ -226,10 +230,7 @@ public final class DictationCoordinator {
             self?.toggleTranslation()
         }
 
-        // The default `history` argument is built before settings can be
-        // consulted, so it starts enabled with the default window. Reconcile
-        // it here — otherwise a user who turned history off would have it
-        // silently recording again after every launch.
+        // Also reconcile injected stores and purge pending audio when History is off.
         applyHistoryPolicy()
         privateDictation.hostedEdits.refusal = { [weak self] in self?.editingRefusal }
     }
@@ -314,15 +315,14 @@ public final class DictationCoordinator {
     /// history" in the UI should erase both — the recovery `.f32` files hold the
     /// same dictations as audio, and leaving them behind would defeat the point.
     ///
-    /// Returns false if some transcript could not be deleted; the History tab
+    /// Returns false if some transcript or recording could not be deleted; the History tab
     /// shows that from `history.deletionFailed`, with a retry.
     @discardableResult
     public func clearAllStoredDictations() -> Bool {
         lastDictation = nil
         lastTranscript = nil
         let cleared = history.clear()
-        pendingAudio.purgeAll()
-        return cleared
+        return history.purgeAudio(pendingAudio) && cleared
     }
 
     /// AX read of the target window's title for the webmail check. Stays at
@@ -896,7 +896,7 @@ public final class DictationCoordinator {
         defer { finishEngineWork() }
         // On disk before transcription, deleted after. Whatever survives a
         // crash here is a dictation that was never turned into text.
-        let staged = sessionPolicy.stagesRecoveryAudio ? pendingAudio.save(samples) : nil
+        let staged = stageRecoveryAudio(samples)
         defer { pendingAudio.discard(staged) }
 
         await runPipeline(samples, stoppedAtRecordingLimit: stoppedAtRecordingLimit)
