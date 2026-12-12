@@ -162,7 +162,18 @@ struct TranscriptHistoryTests {
         )
         history.add(record)
 
-        #expect(history.copyToClipboard(record))
+        // Exercise both pasteboard outcomes without replacing a user's
+        // clipboard or requiring a logged-in GUI session on the build host.
+        let failed = history.copyToClipboard(record) { _ in false }
+        #expect(!failed)
+        #expect(history.hasUnacknowledgedInsertion)
+        var written: String?
+        let copied = history.copyToClipboard(record) { text in
+            written = text
+            return true
+        }
+        #expect(copied)
+        #expect(written == record.text)
         #expect(!history.hasUnacknowledgedInsertion)
         #expect(history.mostRecent?.outcome == .insertionUnverifiedAcknowledged)
     }

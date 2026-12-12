@@ -17,6 +17,31 @@ import Foundation
 public struct PendingAudioStore: Sendable {
     private let directory: URL
 
+    // Publish these restrictions atomically with the audio via renameat.
+    // No sidecar can get lost, outlive a purge, or expose a profile name.
+    struct RecoveryPolicy: Equatable, Sendable {
+        let source: TranscriptionSource
+        let requiresVoiceFilter: Bool
+        let allowsCleanup: Bool
+
+        var suffix: String {
+            ".v1.\(source.rawValue).\(requiresVoiceFilter).\(allowsCleanup)"
+        }
+
+        static func read(from url: URL) -> Self {
+            let parts = url.lastPathComponent.components(separatedBy: ".")
+            guard parts.count == 6, UUID(uuidString: parts[0]) != nil, parts[1] == "v1",
+                  let source = TranscriptionSource(rawValue: parts[2]),
+                  let filter = Bool(parts[3]), let cleanup = Bool(parts[4]), parts[5] == "f32"
+            else {
+                // Older builds stored only a UUID. Never upload audio or text
+                // without an explicit policy, including for unknown versions.
+                return Self(source: .onDevice, requiresVoiceFilter: false, allowsCleanup: false)
+            }
+            return Self(source: source, requiresVoiceFilter: filter, allowsCleanup: cleanup)
+        }
+    }
+
     /// How long an un-recovered recording is kept before `prune` discards it,
     /// and how many are kept regardless of age. Recovery normally clears these
     /// within a launch or two; the caps bound the failure case where recovery
@@ -36,6 +61,10 @@ public struct PendingAudioStore: Sendable {
     /// Writes samples as raw little-endian Float32 and returns their handle.
     @discardableResult
     public func save(_ samples: [Float]) -> URL? {
+        save(samples, policy: nil)
+    }
+
+    func save(_ samples: [Float], policy: RecoveryPolicy?) -> URL? {
         guard !samples.isEmpty else { return nil }
         PrivateFiles.makePrivateDirectory(at: directory)
         guard let dirFD = openStoreDirectory() else {
@@ -46,7 +75,7 @@ public struct PendingAudioStore: Sendable {
 
         let id = UUID().uuidString
         let stageName = ".\(id).tmp"
-        let finalName = "\(id).f32"
+        let finalName = "\(id)\(policy?.suffix ?? "").f32"
         let url = directory.appendingPathComponent(finalName)
         let data = samples.withUnsafeBufferPointer { Data(buffer: $0) }
 
@@ -144,17 +173,19 @@ public struct PendingAudioStore: Sendable {
         let modified: Date
     }
 
-    private func listEntries(in dirFD: Int32) -> [DirectoryEntry] {
+    private func listEntries(in dirFD: Int32) -> [DirectoryEntry]? {
         let dupFD = dup(dirFD)
-        guard dupFD >= 0 else { return [] }
+        guard dupFD >= 0 else { return nil }
         guard let dir = fdopendir(dupFD) else {
             close(dupFD)
-            return []
+            return nil
         }
         defer { closedir(dir) }
 
         var entries: [DirectoryEntry] = []
-        while let entry = readdir(dir) {
+        while true {
+            errno = 0
+            guard let entry = readdir(dir) else { return errno == 0 ? entries : nil }
             let name = withUnsafePointer(to: &entry.pointee.d_name) { ptr in
                 ptr.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: entry.pointee.d_name)) {
                     String(cString: $0)
@@ -162,7 +193,10 @@ public struct PendingAudioStore: Sendable {
             }
             if name == "." || name == ".." { continue }
             var info = stat()
-            guard fstatat(dirFD, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else { continue }
+            guard fstatat(dirFD, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else {
+                if errno == ENOENT { continue }
+                return nil
+            }
             let kind = Int(info.st_mode) & Int(S_IFMT)
             #if canImport(Darwin)
             let ts = info.st_mtimespec
@@ -177,7 +211,6 @@ public struct PendingAudioStore: Sendable {
                 modified: modified
             ))
         }
-        return entries
     }
 
     /// Called once the audio has been through the pipeline.
@@ -193,7 +226,7 @@ public struct PendingAudioStore: Sendable {
         guard let dirFD = openStoreDirectory() else { return [] }
         defer { close(dirFD) }
 
-        return listEntries(in: dirFD)
+        return (listEntries(in: dirFD) ?? [])
             .filter { $0.isRegularFile && ($0.name as NSString).pathExtension == "f32" }
             .sorted { $0.modified < $1.modified }
             .map { directory.appendingPathComponent($0.name) }
@@ -254,7 +287,7 @@ public struct PendingAudioStore: Sendable {
         // files) left behind by an interrupted write, using a 60s grace period
         // unless `effectiveMaxAge` is smaller.
         let tempGrace = min(effectiveMaxAge, 60)
-        let allEntries = listEntries(in: dirFD)
+        guard let allEntries = listEntries(in: dirFD) else { return }
         for entry in allEntries where entry.isRegularFile && Self.isStagingFilename(entry.name) {
             if now.timeIntervalSince(entry.modified) > tempGrace {
                 _ = unlinkat(dirFD, entry.name, 0)
@@ -283,12 +316,16 @@ public struct PendingAudioStore: Sendable {
 
     /// Removes every staged recording — the raw-audio counterpart to clearing
     /// transcript history.
-    public func purgeAll() {
-        guard let dirFD = openStoreDirectory() else { return }
+    @discardableResult
+    public func purgeAll() -> Bool {
+        guard let dirFD = openStoreDirectory() else { return errno == ENOENT }
         defer { close(dirFD) }
-        for entry in listEntries(in: dirFD) {
+        guard let entries = listEntries(in: dirFD) else { return false }
+        var removed = true
+        for entry in entries {
             let flags: Int32 = entry.isDirectory ? AT_REMOVEDIR : 0
-            _ = unlinkat(dirFD, entry.name, flags)
+            if unlinkat(dirFD, entry.name, flags) != 0 && errno != ENOENT { removed = false }
         }
+        return removed
     }
 }

@@ -224,7 +224,10 @@ struct ReplacementRulesPipelineTests {
         let h = RulesHarness(rules: [jason], polishing: true)
         h.engine.transcript = "open the jason file"
         h.cleaner.output = "Open the jason file."
-        _ = try #require(h.pending.save([Float](repeating: 0.1, count: Int(whisperSampleRate))))
+        _ = try #require(h.pending.save(
+            [Float](repeating: 0.1, count: Int(whisperSampleRate)),
+            policy: .init(source: .onDevice, requiresVoiceFilter: false, allowsCleanup: true)
+        ))
         await h.coordinator.reloadModel()
         await h.coordinator.recoverInterruptedAudio()
         let record = try #require(h.history.records.first)

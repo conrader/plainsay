@@ -95,7 +95,10 @@ struct PendingAudioStoreTests {
         ])
 
         // Stage 0.5s of audio (>= minimumDuration).
-        _ = try #require(pending.save([Float](repeating: 0.1, count: 8_000)))
+        _ = try #require(pending.save(
+            [Float](repeating: 0.1, count: 8_000),
+            policy: .init(source: .onDevice, requiresVoiceFilter: false, allowsCleanup: true)
+        ))
 
         let engine = FakeEngine()
         engine.transcript = "I use plain say with Kowalsky."
@@ -314,5 +317,121 @@ private struct StubCleaner: TextCleaning {
     let output: String
     func clean(_ transcript: String, dictionary: TermDictionary, style: CleanupStyle) async throws -> String {
         output
+    }
+}
+
+@Suite("Pending audio privacy")
+@MainActor
+struct PendingAudioPrivacyTests {
+    private let root = FileManager.default.temporaryDirectory.appendingPathComponent("pending-\(UUID())")
+    private let settings = PlainsaySettings(defaults: UserDefaults(suiteName: "pending.\(UUID())")!)
+    private let cleaner = FakeCleaner()
+    private let samples = [Float](repeating: 0.1, count: 16_000)
+    private var directory: URL { root.appendingPathComponent("audio") }
+    private var store: PendingAudioStore { PendingAudioStore(directory: directory) }
+
+    private func coordinator(_ engine: any TranscriptionEngine, source: TranscriptionSource = .onDevice) async -> DictationCoordinator {
+        settings.transcriptionSource = source
+        settings.playFeedbackSounds = false
+        settings.livePreviewEnabled = false
+        let cleaner = self.cleaner
+        let coordinator = DictationCoordinator(
+            settings: settings, historyDirectory: root.appendingPathComponent("history"), pendingAudio: store,
+            recorder: FakeRecorder(), outputMute: FakeOutputMute(), inserter: FakeInserter(),
+            makeEngine: { _, _, _ in engine }, makeCleaner: { _ in cleaner },
+            microphoneAuthorized: { true }, captureTargetBundleIdentifier: { "com.example.editor" },
+            usesInjectedEngine: true, injectedSource: source
+        )
+        await coordinator.reloadModel()
+        return coordinator
+    }
+
+    @Test("Recovery retains a profile's Polishing Off and requires filtering before remote speech")
+    func frozenRestrictions() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        settings.voiceFilterEnabled = true
+        settings.appProfiles = [DictationProfile(name: "Editor", bundleIdentifiers: ["com.example.editor"], polishing: .off)]
+        let original = await coordinator(FakeEngine(), source: .remote)
+        original.handleHotkeyEdge(.down(at: 0))
+        settings.voiceFilterEnabled = false
+        settings.appProfiles = []
+        let url = try #require(original.stageRecoveryAudio(samples))
+        _ = original.cancelDictation()
+
+        let engine = FakeEngine()
+        let relaunched = await coordinator(engine, source: .remote)
+        await relaunched.recoverInterruptedAudio()
+        #expect(engine.receivedSampleCount == 0)
+        #expect(store.load(url) == samples)
+        relaunched.recoveryFilterOverride = { audio in Array(audio.prefix(8_000)) }
+        await relaunched.recoverInterruptedAudio()
+        #expect(engine.receivedSampleCount == 8_000)
+        #expect(cleaner.received == nil)
+        #expect(relaunched.history.records.first?.outcome == .recovered)
+        #expect(store.recoverable().isEmpty)
+    }
+
+    @Test("Legacy and on-device audio cannot be uploaded even after a Speech switch")
+    func localOnly() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        _ = try #require(store.save(samples))
+        _ = try #require(store.save(samples, policy: .init(source: .onDevice, requiresVoiceFilter: false, allowsCleanup: false)))
+        let remote = FakeEngine()
+        let cloud = await coordinator(remote, source: .remote)
+        await cloud.recoverInterruptedAudio()
+        #expect(remote.receivedSampleCount == 0)
+        #expect(store.recoverable().count == 2)
+        let local = await coordinator(FakeEngine())
+        await local.recoverInterruptedAudio()
+        #expect(local.history.records.count == 2)
+        #expect(cleaner.received == nil)
+        #expect(store.recoverable().isEmpty)
+    }
+
+    @Test("History off removes pending data and stages nothing while ordinary ASR is suspended")
+    func disableHistory() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let engine = BlockingRecoveryEngine()
+        let active = await coordinator(engine)
+        _ = try #require(store.save(samples, policy: .init(source: .remote, requiresVoiceFilter: true, allowsCleanup: true)))
+        settings.historyEnabled = false
+        #expect(active.applyHistoryPolicy())
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+        active.handleHotkeyEdge(.down(at: 0))
+        #expect(!active.sessionPolicy.stagesRecoveryAudio)
+        active.handleHotkeyEdge(.up(at: 1))
+        await engine.waitUntilStarted()
+        let files = try? FileManager.default.contentsOfDirectory(atPath: directory.path)
+        await engine.resume(with: "no history")
+        await active.reloadModel()
+        #expect(files == [])
+        #expect(active.history.records.isEmpty)
+    }
+
+    @Test("Disabled launch purges before recovery and deletion failures can be retried")
+    func disabledLaunch() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        settings.historyEnabled = false
+        _ = try #require(store.save(samples))
+        let obstacle = directory.appendingPathComponent("nonempty")
+        try FileManager.default.createDirectory(at: obstacle, withIntermediateDirectories: false)
+        try Data([1]).write(to: obstacle.appendingPathComponent("child"))
+        let engine = FakeEngine()
+        let active = await coordinator(engine)
+        #expect(store.recoverable().isEmpty)
+        #expect(active.history.deletionFailed)
+        #expect(!active.history.retryDeletion())
+        settings.historyEnabled = true
+        #expect(!active.applyHistoryPolicy())
+        #expect(active.stageRecoveryAudio(samples) == nil)
+        settings.historyEnabled = false
+        #expect(!active.applyHistoryPolicy())
+        try FileManager.default.removeItem(at: obstacle)
+        #expect(active.history.retryDeletion())
+        #expect(!active.history.deletionFailed)
+        _ = try #require(store.save(samples))
+        await active.recoverInterruptedAudio()
+        #expect(engine.receivedSampleCount == 0)
+        #expect(store.recoverable().isEmpty)
     }
 }

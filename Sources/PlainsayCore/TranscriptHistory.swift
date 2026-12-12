@@ -75,7 +75,17 @@ public final class TranscriptHistory {
     /// Something that should have been deleted — by Clear, the off switch, or
     /// the age window — may still be on disk. `retryDeletion()` retries it, as
     /// do Clear, turning history off again, and every retention pass.
-    public var deletionFailed: Bool { purgeFailed || retentionFailed || expiredOnDisk }
+    public var deletionFailed: Bool { purgeFailed || retentionFailed || expiredOnDisk || failedAudioPurge != nil }
+
+    // Retain the store only while the History warning needs a retry target.
+    private var failedAudioPurge: PendingAudioStore?
+    var audioPurgeOutstanding: Bool { failedAudioPurge != nil }
+
+    func purgeAudio(_ store: PendingAudioStore) -> Bool {
+        let removed = store.purgeAll()
+        failedAudioPurge = removed ? nil : store
+        return removed
+    }
 
     /// Absence from `records` does not prove absence from disk while a read,
     /// backup, save or deletion is unresolved. A later recovery (or relaunch)
@@ -345,8 +355,9 @@ public final class TranscriptHistory {
     /// never deleting what the user has not.
     @discardableResult
     public func retryDeletion() -> Bool {
+        if let failedAudioPurge { _ = purgeAudio(failedAudioPurge) }
         if !isEnabled || (purgeFailed && records.isEmpty) {
-            return purgeFromDisk()
+            return purgeFromDisk() && !deletionFailed
         }
         if purgeFailed {
             let copiesGone = HistoryFile.removeCopies(of: fileURL)
@@ -362,9 +373,15 @@ public final class TranscriptHistory {
     /// record's persistent not-pasted reminder without changing its badge.
     @discardableResult
     public func copyToClipboard(_ record: TranscriptRecord) -> Bool {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        let copied = pasteboard.setString(record.text, forType: .string)
+        copyToClipboard(record) { text in
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            return pasteboard.setString(text, forType: .string)
+        }
+    }
+
+    func copyToClipboard(_ record: TranscriptRecord, write: (String) -> Bool) -> Bool {
+        let copied = write(record.text)
         if copied, record.outcome == .insertionUnverified {
             updateOutcome(id: record.id, to: .insertionUnverifiedAcknowledged)
         }

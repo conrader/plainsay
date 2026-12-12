@@ -41,6 +41,7 @@ public struct DictationSessionPolicy: Sendable, Equatable {
     public let allowsCleanup: Bool
     /// Crash-recovery `.f32` staging in `PendingAudioStore`.
     public let stagesRecoveryAudio: Bool
+    let requiresVoiceFilter: Bool
     /// Every `TranscriptHistory` write for this session, including outcome
     /// rewrites and acknowledgements.
     public let writesHistory: Bool
@@ -87,8 +88,9 @@ public struct DictationSessionPolicy: Sendable, Equatable {
     private init(privacy: DictationPrivacy, defaults: DictationDefaults, profile: DictationProfile?) {
         let standard = privacy == .standard
         self.privacy = privacy
-        stagesRecoveryAudio = standard
-        writesHistory = standard
+        stagesRecoveryAudio = standard && defaults.historyEnabled
+        requiresVoiceFilter = defaults.voiceFilterEnabled
+        writesHistory = standard && defaults.historyEnabled
         writesDebugAudio = standard
         keepsLastDictation = standard
         logsBundleIdentifiers = standard
@@ -167,6 +169,8 @@ public struct DictationSessionPolicy: Sendable, Equatable {
 /// when recording starts so the resolver itself stays pure.
 public struct DictationDefaults: Sendable, Equatable {
     public var dictionary: TermDictionary
+    public var historyEnabled: Bool
+    public var voiceFilterEnabled: Bool
     public var cleanupEnabled: Bool
     public var emailModeEnabled: Bool
     public var translationTargetLanguage: String?
@@ -174,12 +178,16 @@ public struct DictationDefaults: Sendable, Equatable {
 
     public init(
         dictionary: TermDictionary = TermDictionary(),
+        historyEnabled: Bool = true,
+        voiceFilterEnabled: Bool = false,
         cleanupEnabled: Bool = true,
         emailModeEnabled: Bool = false,
         translationTargetLanguage: String? = nil,
         replacementRules: ReplacementRuleSet = ReplacementRuleSet()
     ) {
         self.dictionary = dictionary
+        self.historyEnabled = historyEnabled
+        self.voiceFilterEnabled = voiceFilterEnabled
         self.cleanupEnabled = cleanupEnabled
         self.emailModeEnabled = emailModeEnabled
         self.translationTargetLanguage = translationTargetLanguage

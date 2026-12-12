@@ -29,6 +29,31 @@ struct HistoryRetentionSafetyTests {
     private let fixedNow = Date(timeIntervalSince1970: 1_800_000_000)
     nonisolated private static let notRoot = getuid() != 0
 
+    @Test("The first launch read honors 90 days for both the live file and damaged backups")
+    func launchWithLongRetention() throws {
+        try withDirectory { dir in
+            let suite = "plainsay.retention.launch.\(UUID())"
+            let defaults = try #require(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            PlainsaySettings(defaults: defaults).historyRetentionDays = 90
+            let date = Date().addingTimeInterval(-45 * day)
+            let item = TranscriptRecord(date: date, text: "keep me", rawText: "keep me", outcome: .inserted,
+                                        durationSeconds: 1, targetApp: nil)
+            let bytes = Data("[\(try json(item))]".utf8)
+            try bytes.write(to: liveURL(dir))
+            let backup = try #require(HistoryFile.backUp(liveURL(dir), original: bytes, now: date))
+            try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: backup.path)
+
+            let coordinator = DictationCoordinator(
+                settings: PlainsaySettings(defaults: defaults), historyDirectory: dir,
+                pendingAudio: PendingAudioStore(directory: dir.appendingPathComponent("audio"))
+            )
+            #expect(coordinator.history.records.map(\.id) == [item.id])
+            #expect(try Data(contentsOf: liveURL(dir)) == bytes)
+            #expect(try Data(contentsOf: backup) == bytes)
+        }
+    }
+
     // MARK: - Fixtures
 
     private func withDirectory(_ body: (URL) throws -> Void) throws {

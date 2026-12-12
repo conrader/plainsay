@@ -10,6 +10,8 @@ extension DictationCoordinator {
     func sessionDefaults() -> DictationDefaults {
         DictationDefaults(
             dictionary: settings.dictionary,
+            historyEnabled: settings.historyEnabled,
+            voiceFilterEnabled: settings.voiceFilterEnabled,
             cleanupEnabled: settings.cleanupEnabled,
             emailModeEnabled: settings.emailModeEnabled,
             translationTargetLanguage: settings.translationTargetLanguage,
