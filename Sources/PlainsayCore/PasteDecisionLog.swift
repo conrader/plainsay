@@ -36,6 +36,10 @@ enum PasteDecisionLog {
             decision = "keepOnClipboard"
             reason = "nothingFocused"
             clipboardKept = true
+        case .interrupted(let kept):
+            decision = "interrupted"
+            reason = kept ? "cancelled" : "clipboardChanged"
+            clipboardKept = kept
         case .targetUnavailable(let loss):
             decision = "keepOnClipboard"
             reason = loss.rawValue

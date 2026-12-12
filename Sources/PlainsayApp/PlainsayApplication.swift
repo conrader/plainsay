@@ -259,9 +259,9 @@ struct MenuContent: View {
 
             // The recovery path when a paste didn't land: get the words back
             // without hunting through Settings.
-            if let last = coordinator.history.records.first(where: { !$0.text.isEmpty }) {
+            if coordinator.copyableLastDictation != nil {
                 Button("Copy last dictation") {
-                    coordinator.history.copyToClipboard(last)
+                    coordinator.copyLastDictation()
                 }
                 .keyboardShortcut(
                     coordinator.privateDictation.ephemeral.hasText ? nil : KeyboardShortcut("c", modifiers: [.command, .shift])

@@ -2543,6 +2543,88 @@
         }
       }
     },
+    "coordinator.pasteInterrupted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfügen unterbrochen. Kopiere das Diktat über das Plainsay-Menü."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste interrupted. Copy the dictation from the Plainsay menu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió el pegado. Copia el dictado desde el menú de Plainsay."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collage interrompu. Copiez la dictée depuis le menu de Plainsay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla interrotto. Copia la dettatura dal menu di Plainsay."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペーストが中断されました。Plainsay メニューから音声入力のテキストをコピーしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "붙여넣기가 중단되었습니다. Plainsay 메뉴에서 받아쓰기 내용을 복사하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plakken onderbroken. Kopieer het dictaat via het Plainsay-menu."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przerwano wklejanie. Skopiuj dyktowany tekst z menu Plainsay."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colagem interrompida. Copie o ditado pelo menu do Plainsay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставка прервана. Скопируйте диктовку из меню Plainsay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставлення перервано. Скопіюйте диктування з меню Plainsay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴已中断。请从 Plainsay 菜单复制听写内容。"
+          }
+        }
+      }
+    },
     "coordinator.modelStatus.downloading": {
       "localizations": {
         "de": {

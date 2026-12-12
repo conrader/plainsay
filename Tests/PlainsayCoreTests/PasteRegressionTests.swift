@@ -82,4 +82,112 @@ struct PasteRegressionTests {
         // pulling Plainsay over the app the user is actually in.
         #expect(FrontmostPasteTarget.target(for: NSRunningApplication.current) == nil)
     }
+
+    @MainActor
+    private final class MemoryBoard: InsertionPasteboard {
+        var changeCount = 0
+        var text = "old"
+
+        func writeDictation(_ text: String, concealed: Bool) {
+            self.text = text
+            changeCount += 1
+        }
+
+        func restoreSnapshot(_ snapshot: PasteboardSnapshot) {
+            text = "old"
+            changeCount += 1
+        }
+    }
+
+    @MainActor
+    private final class FieldTarget: DictationPasteTargeting {
+        let bundleIdentifier: String? = "example.editor"
+        let captured: Int?
+        var current: Int?
+
+        init(_ field: Int?) {
+            captured = field
+            current = field
+        }
+
+        func reacquire() async -> PasteTargetDecision { revalidate() }
+
+        func revalidate() -> PasteTargetDecision {
+            FrontmostPasteTarget.decide(PasteTargetObservation(
+                isTerminated: false, front: .target, focusedWindowStillMatches: true,
+                focusedElementStillMatches: captured.flatMap { field in current.map { $0 == field } }
+            ))
+        }
+    }
+
+    @Test("The final check blocks a field switch during pasteDelay and tolerates missing AX identity")
+    @MainActor
+    func revalidateBeforePaste() async {
+        for (start, end): (Int?, Int?) in [(1, 2), (1, 1), (1, nil), (nil, 2), (nil, nil)] {
+            let target = FieldTarget(start)
+            let initial = await target.reacquire()
+            #expect(initial == .paste)
+            let board = MemoryBoard()
+            var events = 0
+            let outcome = await PasteboardTextInserter().insert(
+                "dictation", target: target, keepOnClipboard: false, concealed: false,
+                pasteboard: board, isTrusted: { true },
+                certaintyProbe: { end == nil ? .unconfirmed : .confirmed },
+                captureSnapshot: { _ in PasteboardSnapshot(items: []) },
+                sendPaste: { events += 1 },
+                sleep: { _ in target.current = end }
+            )
+            if start == 1 && end == 2 {
+                #expect(outcome == .targetUnavailable(.elementChanged))
+                #expect(events == 0)
+                #expect(board.text == "dictation")
+            } else {
+                #expect(outcome == (end == nil ? .insertedUnconfirmed : .inserted))
+                #expect(events == 1)
+            }
+        }
+    }
+
+    @Test("Copy during pasteDelay wins without sending ⌘V or restoring a snapshot", arguments: [true, false])
+    @MainActor
+    func concurrentCopy(keep: Bool) async {
+        let board = MemoryBoard()
+        var events = 0
+        var delays: [Duration] = []
+        let outcome = await PasteboardTextInserter().insert(
+            "dictation", keepOnClipboard: keep, concealed: false,
+            pasteboard: board, isTrusted: { true }, certaintyProbe: { .confirmed },
+            captureSnapshot: { _ in PasteboardSnapshot(items: []) },
+            sendPaste: { events += 1 },
+            sleep: { delay in
+                delays.append(delay)
+                #expect(board.text == "dictation")
+                board.writeDictation("new copy", concealed: false)
+            }
+        )
+        #expect(delays == [.milliseconds(20)])
+        #expect(events == 0)
+        #expect(!outcome.sentPaste)
+        #expect(outcome == .interrupted(clipboardKept: false))
+        #expect(board.text == "new copy")
+    }
+
+    @Test("Cancellation during pasteDelay skips the event and leaves the transcript recoverable")
+    @MainActor
+    func cancelledBeforePaste() async {
+        let task = Task { @MainActor in
+            let board = MemoryBoard()
+            let outcome = await PasteboardTextInserter().insert(
+                "dictation", keepOnClipboard: false, concealed: true,
+                pasteboard: board, isTrusted: { true }, certaintyProbe: { .confirmed },
+                captureSnapshot: { _ in PasteboardSnapshot(items: []) },
+                sendPaste: { Issue.record("Unexpected paste") },
+                sleep: { _ in withUnsafeCurrentTask { $0?.cancel() } }
+            )
+            #expect(board.text == "dictation")
+            return outcome
+        }
+        let outcome = await task.value
+        #expect(outcome == .interrupted(clipboardKept: true))
+    }
 }

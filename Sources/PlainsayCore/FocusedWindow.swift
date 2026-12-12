@@ -60,6 +60,14 @@ public enum FocusedWindow {
     static func focusedWindow(
         of application: NSRunningApplication, messagingTimeout: Float? = defaultMessagingTimeout
     ) -> AXUIElement? {
+        focusedElement(of: application, attribute: kAXFocusedWindowAttribute, messagingTimeout: messagingTimeout)
+    }
+
+    static func focusedElement(
+        of application: NSRunningApplication,
+        attribute: String = kAXFocusedUIElementAttribute,
+        messagingTimeout: Float? = defaultMessagingTimeout
+    ) -> AXUIElement? {
         // Asking an app that has not granted us Accessibility returns an error
         // rather than prompting, which is what we want here — a dictation is in
         // flight and a permission dialog would steal the focus we are about to
@@ -72,13 +80,13 @@ public enum FocusedWindow {
         }
         let app = AXUIElementCreateApplication(application.processIdentifier)
         if let messagingTimeout { AXUIElementSetMessagingTimeout(app, messagingTimeout) }
-        var windowRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &windowRef) == .success,
-              let windowValue = windowRef, CFGetTypeID(windowValue) == AXUIElementGetTypeID()
+        var elementRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(app, attribute as CFString, &elementRef) == .success,
+              let value = elementRef, CFGetTypeID(value) == AXUIElementGetTypeID()
         else { return nil }
-        let window = windowValue as! AXUIElement
-        if let messagingTimeout { AXUIElementSetMessagingTimeout(window, messagingTimeout) }
-        return window
+        let element = value as! AXUIElement
+        if let messagingTimeout { AXUIElementSetMessagingTimeout(element, messagingTimeout) }
+        return element
     }
 
     private static func value(_ attribute: String, of window: AXUIElement) -> AXValue? {

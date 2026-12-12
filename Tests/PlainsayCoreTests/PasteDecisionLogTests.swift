@@ -44,6 +44,18 @@ struct PasteDecisionLogTests {
         ) == "paste decision=keepOnClipboard reason=nothingFocused target=none reactivationAttempted=false frontmost=unknown clipboardKept=true")
     }
 
+    @Test("Interrupted paste reports whether the clipboard still contains the dictation", arguments: [true, false])
+    func interrupted(kept: Bool) {
+        let line = PasteDecisionLog.message(
+            outcome: .interrupted(clipboardKept: kept), report: nil,
+            targetBundleIdentifier: nil, frontmostBundleIdentifier: nil,
+            keepOnClipboardSetting: !kept
+        )
+        #expect(line.contains("decision=interrupted"))
+        #expect(line.contains(kept ? "reason=cancelled" : "reason=clipboardChanged"))
+        #expect(line.contains("clipboardKept=\(kept)"))
+    }
+
     @Test("Every policy outcome has a stable reason name")
     func policyReasons() {
         func reason(_ front: PasteTargetFront, _ window: Bool?, terminated: Bool = false) -> String {

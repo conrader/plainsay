@@ -233,8 +233,15 @@ public actor WhisperKitEngine: TranscriptionEngine {
             // relaxed decoding does not re-trigger silence suppression.
             let detectedSummary = result.languages.joined(separator: ",")
             Log.model.info("detected \(detectedSummary), outside spoken-languages list — retrying forced to \(forced)")
-            let retried = try await runPass(usedRelaxed, forced)
-            if !retried.text.isEmpty { return retried.text }
+            try Task.checkCancellation()
+            do {
+                let retried = try await runPass(usedRelaxed, forced)
+                try Task.checkCancellation()
+                if !retried.text.isEmpty { return retried.text }
+            } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                Log.model.warning("Forced-language retry failed; keeping the previous transcript: \(error, privacy: .private)")
+            }
         }
 
         return result.text

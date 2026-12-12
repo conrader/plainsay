@@ -338,20 +338,31 @@ struct PrivateDictationTests {
     }
 
     @Test("Copy writes concealed + transient markers and ends the in-memory copy")
-    func ephemeralCopy() {
+    func ephemeralCopy() throws {
         let clock = PrivateTestClock()
         let ephemeral = EphemeralDictation(now: { clock.now })
         ephemeral.set("My PIN hint is the blue door")
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("com.plainsay.tests.private.\(UUID().uuidString)"))
-        defer { pasteboard.releaseGlobally() }
-
-        #expect(ephemeral.copy(to: pasteboard))
-        #expect(pasteboard.string(forType: .string) == "My PIN hint is the blue door")
-        let types = pasteboard.types ?? []
+        let text: String?
+        let types: [NSPasteboard.PasteboardType]
+        if CGSessionCopyCurrentDictionary() == nil {
+            // Headless SSH sessions have no pasteboard server. Inspect the item at handoff.
+            var captured: NSPasteboardItem?
+            #expect(ephemeral.copy { captured = $0 })
+            let item = try #require(captured)
+            text = item.string(forType: .string)
+            types = item.types
+        } else {
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name("com.plainsay.tests.private.\(UUID().uuidString)"))
+            defer { pasteboard.releaseGlobally() }
+            #expect(ephemeral.copy(to: pasteboard))
+            text = pasteboard.string(forType: .string)
+            types = pasteboard.types ?? []
+        }
+        #expect(text == "My PIN hint is the blue door")
         #expect(types.contains(ConcealedPasteboard.concealedType))
         #expect(types.contains(ConcealedPasteboard.transientType))
         #expect(ephemeral.text == nil)
-        #expect(!ephemeral.copy(to: pasteboard))
+        #expect(!ephemeral.copy { _ in Issue.record("Unexpected second copy") })
     }
 
     @Test("9. Only a finished private dictation consumes the arm")

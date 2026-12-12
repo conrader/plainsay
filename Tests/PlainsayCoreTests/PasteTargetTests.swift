@@ -56,6 +56,21 @@ struct PasteTargetTests {
         )
     }
 
+    @Test("A different control in the same window blocks paste even when the window probe is inconclusive")
+    func fieldIdentity() {
+        for window: Bool? in [true, nil] {
+            for matches: Bool? in [true, false, nil] {
+                let observation = PasteTargetObservation(
+                    isTerminated: false, front: .target, focusedWindowStillMatches: window,
+                    focusedElementStillMatches: matches
+                )
+                let expected: PasteTargetDecision = matches == false ? .keepOnClipboard(.elementChanged) : .paste
+                #expect(FrontmostPasteTarget.decide(observation) == expected)
+            }
+        }
+        #expect(PasteTargetLoss.elementChanged.rawValue == "elementChanged")
+    }
+
     @Test("A window that cannot be read is no evidence, and does not block the paste")
     func unreadableWindowStillPastes() {
         // nil is "could not tell" — no Accessibility grant, or an app that
