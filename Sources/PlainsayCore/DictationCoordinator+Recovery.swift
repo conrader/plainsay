@@ -14,11 +14,11 @@ extension DictationCoordinator {
 
     // Unlike interactive dictation, unattended recovery must defer when a
     // required filter cannot run. Never fall back to the original samples.
-    private func filterRecoveryAudio(_ samples: [Float]) async throws -> [Float] {
+    private func filterRecoveryAudio(_ samples: [Float]) async throws -> VoiceFilterOutcome {
         if let recoveryFilterOverride { return try await recoveryFilterOverride(samples) }
         guard let embedding = settings.voiceEmbedding, VoiceFilterEngine.hasPositiveEnergy(embedding),
               let voiceFilter, await voiceFilter.isReady else { throw VoiceFilterError.notReady }
-        return try await voiceFilter.filtered(samples: samples, matching: embedding)
+        return try await voiceFilter.filter(samples: samples, matching: embedding)
     }
 
     /// Transcribes audio that a previous run captured but never processed.
@@ -58,8 +58,14 @@ extension DictationCoordinator {
 
             let raw: String
             do {
-                let filtered = policy.requiresVoiceFilter || settings.voiceFilterEnabled
-                    ? try await filterRecoveryAudio(samples) : samples
+                var filtered = samples
+                if policy.requiresVoiceFilter || settings.voiceFilterEnabled {
+                    let outcome = try await filterRecoveryAudio(samples)
+                    // Like an unavailable model, an inconclusive match leaves
+                    // the file staged for a later retry within normal retention.
+                    guard outcome.matchedEnrolledSpeaker else { continue }
+                    filtered = outcome.samples
+                }
                 guard !Task.isCancelled, settings.historyEnabled, !history.audioPurgeOutstanding, !filtered.isEmpty,
                       preparedSource == .onDevice || preparedSource == settings.transcriptionSource,
                       FileManager.default.fileExists(atPath: url.path) else { continue }

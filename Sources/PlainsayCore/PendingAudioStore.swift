@@ -314,10 +314,39 @@ public struct PendingAudioStore: Sendable {
         }
     }
 
+    // Keep the marker outside the directory being swept. Even if that
+    // directory cannot be opened, a retry must precede the next recovery.
+    private var purgeMarker: String {
+        directory.deletingLastPathComponent()
+            .appendingPathComponent(".\(directory.lastPathComponent).purge-pending").path
+    }
+
+    // If the parent itself is read-only, persist intent independently of
+    // the audio volume. Scope it to this store, just like the marker.
+    private var purgeFallbackKey: String { "pendingAudioPurge:" + purgeMarker }
+
+    var purgePending: Bool {
+        var info = stat()
+        return lstat(purgeMarker, &info) == 0 || UserDefaults.standard.bool(forKey: purgeFallbackKey)
+    }
+
     /// Removes every staged recording — the raw-audio counterpart to clearing
     /// transcript history.
     @discardableResult
     public func purgeAll() -> Bool {
+        let marker = purgeMarker
+        let fd = open(marker, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        if fd >= 0 {
+            close(fd)
+        } else if errno != EEXIST {
+            UserDefaults.standard.set(true, forKey: purgeFallbackKey)
+        }
+        guard removeAllEntries(), unlink(marker) == 0 || errno == ENOENT else { return false }
+        UserDefaults.standard.removeObject(forKey: purgeFallbackKey)
+        return true
+    }
+
+    private func removeAllEntries() -> Bool {
         guard let dirFD = openStoreDirectory() else { return errno == ENOENT }
         defer { close(dirFD) }
         guard let entries = listEntries(in: dirFD) else { return false }
@@ -326,6 +355,8 @@ public struct PendingAudioStore: Sendable {
             let flags: Int32 = entry.isDirectory ? AT_REMOVEDIR : 0
             if unlinkat(dirFD, entry.name, flags) != 0 && errno != ENOENT { removed = false }
         }
-        return removed
+        guard removed, let checkFD = openStoreDirectory() else { return false }
+        defer { close(checkFD) }
+        return listEntries(in: checkFD)?.isEmpty == true
     }
 }

@@ -259,26 +259,13 @@ public actor VoiceFilterEngine {
         matching embedding: [Float],
         threshold: Float
     ) -> VoiceFilterOutcome {
-        let untouched = VoiceFilterOutcome(samples: samples, removed: [])
+        let untouched = VoiceFilterOutcome(samples: samples, removed: [], matchedEnrolledSpeaker: false)
         guard !samples.isEmpty,
               !segments.isEmpty,
               threshold.isFinite,
               threshold > 0,
               hasPositiveEnergy(embedding)
         else { return untouched }
-        let enrolledIDs = Set(
-            segments
-                .filter { segment in
-                    guard segment.embedding.count == embedding.count,
-                          hasPositiveEnergy(segment.embedding)
-                    else { return false }
-                    let distance = SpeakerUtilities.cosineDistance(segment.embedding, embedding)
-                    return distance.isFinite && distance < threshold
-                }
-                .map(\.speakerId)
-        )
-        guard !enrolledIDs.isEmpty else { return untouched }
-
         func range(of segment: TimedSpeakerSegment) -> Range<Int>? {
             guard segment.startTimeSeconds.isFinite, segment.endTimeSeconds.isFinite else { return nil }
             let startDouble = Double(segment.startTimeSeconds) * whisperSampleRate
@@ -289,6 +276,19 @@ public actor VoiceFilterEngine {
             let end = Int(min(max(0, endDouble), maxCount))
             return start < end ? start..<end : nil
         }
+
+        let enrolledIDs = Set(
+            segments
+                .filter { segment in
+                    guard range(of: segment) != nil, segment.embedding.count == embedding.count,
+                          hasPositiveEnergy(segment.embedding)
+                    else { return false }
+                    let distance = SpeakerUtilities.cosineDistance(segment.embedding, embedding)
+                    return distance.isFinite && distance < threshold
+                }
+                .map(\.speakerId)
+        )
+        guard !enrolledIDs.isEmpty else { return untouched }
 
         let otherSegments = segments.filter { !enrolledIDs.contains($0.speakerId) }
         // The diarizer's last window starts at the last multiple of its
@@ -333,7 +333,7 @@ public actor VoiceFilterEngine {
         if let start = removedStart {
             removed.append(Double(start) / whisperSampleRate..<Double(samples.count) / whisperSampleRate)
         }
-        return kept.isEmpty ? untouched : VoiceFilterOutcome(samples: kept, removed: removed)
+        return kept.isEmpty ? untouched : VoiceFilterOutcome(samples: kept, removed: removed, matchedEnrolledSpeaker: true)
     }
 
     public func shutdown() {
@@ -355,6 +355,9 @@ public struct VoiceFilterOutcome: Sendable {
     public let samples: [Float]
     /// Removed stretches in seconds from the start of the recording, in order.
     public let removed: [Range<Double>]
+    /// A confirmed match may keep every sample. An interactive fallback can
+    /// also keep every sample, but is never sufficient for unattended ASR.
+    public let matchedEnrolledSpeaker: Bool
 
     /// "20.00-25.00s, 41.00-43.54s", or "none".
     public static func describe(_ ranges: [Range<Double>]) -> String {

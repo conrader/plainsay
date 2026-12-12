@@ -1,3 +1,5 @@
+import Darwin
+import FluidAudio
 import Foundation
 import Testing
 @testable import PlainsayCore
@@ -363,12 +365,88 @@ struct PendingAudioPrivacyTests {
         await relaunched.recoverInterruptedAudio()
         #expect(engine.receivedSampleCount == 0)
         #expect(store.load(url) == samples)
-        relaunched.recoveryFilterOverride = { audio in Array(audio.prefix(8_000)) }
+        relaunched.recoveryFilterOverride = { audio in
+            VoiceFilterOutcome(samples: Array(audio.prefix(8_000)), removed: [0.5..<1], matchedEnrolledSpeaker: true)
+        }
         await relaunched.recoverInterruptedAudio()
         #expect(engine.receivedSampleCount == 8_000)
         #expect(cleaner.received == nil)
         #expect(relaunched.history.records.first?.outcome == .recovered)
         #expect(store.recoverable().isEmpty)
+    }
+
+    @Test("Interactive fallbacks never reach remote recovery ASR")
+    func inconclusiveFilter() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = try #require(store.save(samples, policy: .init(
+            source: .remote, requiresVoiceFilter: true, allowsCleanup: false
+        )))
+        let remote = FakeEngine()
+        let active = await coordinator(remote, source: .remote)
+        let enrolled: [Float] = [1, 0, 0, 0]
+        func segment(_ embedding: [Float]) -> TimedSpeakerSegment {
+            TimedSpeakerSegment(speakerId: "1", embedding: embedding,
+                                startTimeSeconds: 0, endTimeSeconds: 1, qualityScore: 1)
+        }
+        for segments in [[], [segment([0, 1, 0, 0])]] {
+            var ranFilter = false
+            active.recoveryFilterOverride = { audio in
+                ranFilter = true
+                let result = VoiceFilterEngine.filtering(audio, segments: segments, matching: enrolled, threshold: 0.6)
+                #expect(result.samples == audio)
+                #expect(!result.matchedEnrolledSpeaker)
+                return result
+            }
+            await active.recoverInterruptedAudio()
+            #expect(ranFilter)
+            #expect(remote.receivedSampleCount == 0)
+            #expect(active.history.records.isEmpty)
+            #expect(store.load(url) == samples)
+        }
+
+        // A genuine single-speaker match can also keep every sample.
+        let match = segment(enrolled)
+        active.recoveryFilterOverride = { audio in
+            VoiceFilterEngine.filtering(audio, segments: [match], matching: enrolled, threshold: 0.6)
+        }
+        await active.recoverInterruptedAudio()
+        #expect(remote.receivedSampleCount == samples.count)
+        #expect(store.recoverable().isEmpty)
+    }
+
+    @Test("Re-enabling History cannot resurrect an undeletable recording after relaunch")
+    func purgeSurvivesRelaunch() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let remote = FakeEngine()
+        let original = await coordinator(remote, source: .remote)
+        let url = try #require(store.save(samples, policy: .init(
+            source: .remote, requiresVoiceFilter: false, allowsCleanup: false
+        )))
+        // Keep a real, readable recording in place through both failed purges.
+        try #require(chflags(url.path, UInt32(UF_IMMUTABLE)) == 0)
+        defer { _ = chflags(url.path, 0) }
+        settings.historyEnabled = false
+        #expect(!original.applyHistoryPolicy())
+        settings.historyEnabled = true
+        #expect(!original.applyHistoryPolicy())
+        #expect(store.purgePending)
+
+        let blocked = await coordinator(remote, source: .remote)
+        await blocked.recoverInterruptedAudio()
+        #expect(blocked.history.deletionFailed)
+        #expect(blocked.stageRecoveryAudio(samples) == nil)
+        #expect(store.load(url) == samples)
+        #expect(store.purgePending)
+        #expect(remote.receivedSampleCount == 0)
+
+        try #require(chflags(url.path, 0) == 0)
+        let retried = await coordinator(remote, source: .remote)
+        #expect(!store.purgePending)
+        #expect(!retried.history.deletionFailed)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        await retried.recoverInterruptedAudio()
+        #expect(remote.receivedSampleCount == 0)
+        #expect(retried.history.records.isEmpty)
     }
 
     @Test("Legacy and on-device audio cannot be uploaded even after a Speech switch")

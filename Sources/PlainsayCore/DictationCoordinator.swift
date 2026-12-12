@@ -142,7 +142,7 @@ public final class DictationCoordinator {
     /// teardown is deferred until after the active event-tap callback returns.
     private var cancellationPending = false
     private(set) var voiceFilter: VoiceFilterEngine?
-    var recoveryFilterOverride: (@MainActor ([Float]) async throws -> [Float])?
+    var recoveryFilterOverride: (@MainActor ([Float]) async throws -> VoiceFilterOutcome)?
     private var voiceFilterGeneration: UInt64 = 0
     var makeVoiceFilter: @MainActor (@escaping @Sendable (SpeechModelLoadState) -> Void) -> VoiceFilterEngine = {
         VoiceFilterEngine(onStateChange: $0)

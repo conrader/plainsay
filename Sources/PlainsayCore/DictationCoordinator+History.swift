@@ -15,7 +15,10 @@ extension DictationCoordinator {
     /// saying so until `history.retryDeletion()` or a later change succeeds.
     @discardableResult
     public func applyHistoryPolicy() -> Bool {
-        if !settings.historyEnabled { _ = history.purgeAudio(pendingAudio) }
+        // Also runs synchronously at launch, before staging or recovery.
+        if !settings.historyEnabled || pendingAudio.purgePending {
+            _ = history.purgeAudio(pendingAudio)
+        }
         let applied = history.applyPolicy(isEnabled: settings.historyEnabled, maxAge: settings.historyMaxAge)
         if !applied { Log.history.error("history settings applied, but some stored dictations could not be deleted") }
         return applied
