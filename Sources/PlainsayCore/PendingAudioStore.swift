@@ -327,7 +327,9 @@ public struct PendingAudioStore: Sendable {
 
     var purgePending: Bool {
         var info = stat()
-        return lstat(purgeMarker, &info) == 0 || UserDefaults.standard.bool(forKey: purgeFallbackKey)
+        if lstat(purgeMarker, &info) == 0 { return true }
+        guard errno == ENOENT else { return true }
+        return UserDefaults.standard.bool(forKey: purgeFallbackKey)
     }
 
     /// Removes every staged recording — the raw-audio counterpart to clearing

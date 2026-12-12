@@ -414,6 +414,26 @@ struct PendingAudioPrivacyTests {
         #expect(store.recoverable().isEmpty)
     }
 
+    @Test("An unreadable purge marker fails closed and the defaults fallback blocks recovery")
+    func purgeMarkerLookupFailure() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        // A regular file in place of the parent forces ENOTDIR even as root.
+        try Data().write(to: root)
+        #expect(store.purgePending)
+        #expect(!store.purgeAll())
+
+        // Restore access without a marker. Only the persisted fallback remains.
+        try FileManager.default.removeItem(at: root)
+        let url = try #require(store.save(samples))
+        #expect(store.purgePending)
+        let engine = FakeEngine()
+        let relaunched = await coordinator(engine)
+        await relaunched.recoverInterruptedAudio()
+        #expect(engine.receivedSampleCount == 0)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(!store.purgePending)
+    }
+
     @Test("Re-enabling History cannot resurrect an undeletable recording after relaunch")
     func purgeSurvivesRelaunch() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
