@@ -3,26 +3,51 @@ import Foundation
 extension DictationCoordinator {
     public var isRemovingCachedModel: Bool { cacheRemoval != nil }
 
+    public var activeOnDeviceModel: OnDeviceModel? {
+        settings.transcriptionSource == .onDevice ? settings.model : nil
+    }
+
+    private func isUnused(_ model: OnDeviceModel) -> Bool {
+        model != activeOnDeviceModel && model != residentModel && modelReloadTask == nil && !phase.isBusy
+    }
+
     public func canRemoveCachedModel(_ model: OnDeviceModel) -> Bool {
-        settings.transcriptionSource == .onDevice && model != settings.model &&
-            model != residentModel && modelReloadTask == nil && !phase.isBusy && !isRemovingCachedModel
+        !isRemovingCachedModel && isUnused(model)
     }
 
     public func removeCachedModel(_ model: OnDeviceModel) async throws {
-        try await removeCachedModel(model) { model, selected in
-            try OnDeviceModelStorage.removeCachedModel(model, activeModel: selected)
+        try await removeUnusedCachedModels([model])
+    }
+
+    public func removeUnusedCachedModels(_ models: [OnDeviceModel]) async throws {
+        try await removeUnusedCachedModels(models) { model, active in
+            try OnDeviceModelStorage.removeCachedModel(model, activeModel: active)
         }
     }
 
-    // Reserve the cache on the main actor before dispatching filesystem work.
-    // Even a reload initiated outside Settings must wait for deletion to finish.
     func removeCachedModel(
         _ model: OnDeviceModel,
-        remove: @escaping @Sendable (OnDeviceModel, OnDeviceModel) async throws -> Void
+        remove: @escaping @Sendable (OnDeviceModel, OnDeviceModel?) async throws -> Void
     ) async throws {
-        guard canRemoveCachedModel(model) else { return }
-        let selected = settings.model
-        let removal = Task.detached(priority: .utility) { try await remove(model, selected) }
+        try await removeUnusedCachedModels([model], remove: remove)
+    }
+
+    // Reserve the entire batch before yielding. A queued reload waits for this
+    // task, and a change of selection can still protect a later item.
+    func removeUnusedCachedModels(
+        _ models: [OnDeviceModel],
+        remove: @escaping @Sendable (OnDeviceModel, OnDeviceModel?) async throws -> Void
+    ) async throws {
+        var seen = Set<OnDeviceModel>()
+        let candidates = models.filter { canRemoveCachedModel($0) && seen.insert($0).inserted }
+        guard !candidates.isEmpty else { return }
+        let removal = Task { @MainActor in
+            for model in candidates {
+                guard isUnused(model) else { continue }
+                let active = activeOnDeviceModel
+                try await Task.detached(priority: .utility) { try await remove(model, active) }.value
+            }
+        }
         cacheRemoval = removal
         defer {
             cacheRemoval = nil

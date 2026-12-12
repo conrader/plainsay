@@ -252,10 +252,11 @@ struct ParallelModelReloadTests {
         }
     }
 
-    private func localCoordinator(
-        settings: PlainsaySettings, gate: ParallelTestGate, box: CloudEngineCreationBox
+    private func gatedCoordinator(
+        settings: PlainsaySettings, gate: ParallelTestGate, box: CloudEngineCreationBox,
+        source: TranscriptionSource = .onDevice
     ) -> DictationCoordinator {
-        settings.transcriptionSource = .onDevice
+        settings.transcriptionSource = source
         let coordinator = DictationCoordinator(
             settings: settings,
             history: TranscriptHistory(directory: temporaryDirectory("local-history")),
@@ -271,7 +272,7 @@ struct ParallelModelReloadTests {
             },
             makeCleaner: { _ in NoCleanup() },
             microphoneAuthorized: { true },
-            usesInjectedEngine: true
+            usesInjectedEngine: true, injectedSource: source
         )
         coordinator.setCloudSessionToken = { _ in }
         return coordinator
@@ -282,7 +283,7 @@ struct ParallelModelReloadTests {
         let settings = isolatedSettings("duplicate")
         let gate = ParallelTestGate()
         let box = CloudEngineCreationBox()
-        let coordinator = localCoordinator(settings: settings, gate: gate, box: box)
+        let coordinator = gatedCoordinator(settings: settings, gate: gate, box: box)
         let first = Task { await coordinator.reloadModel() }
         await gate.waitUntilStarted()
         let generation = coordinator.modelLoadGeneration
@@ -302,7 +303,7 @@ struct ParallelModelReloadTests {
         settings.spokenLanguages = ["en"]
         let gate = ParallelTestGate()
         let box = CloudEngineCreationBox()
-        let coordinator = localCoordinator(settings: settings, gate: gate, box: box)
+        let coordinator = gatedCoordinator(settings: settings, gate: gate, box: box)
         let first = Task { await coordinator.reloadModel() }
         await gate.waitUntilStarted()
         let original = box.engine
@@ -323,7 +324,7 @@ struct ParallelModelReloadTests {
         let settings = isolatedSettings("guards")
         settings.model = .baseEN
         let gate = ParallelTestGate()
-        let coordinator = localCoordinator(settings: settings, gate: gate, box: CloudEngineCreationBox())
+        let coordinator = gatedCoordinator(settings: settings, gate: gate, box: CloudEngineCreationBox())
         let first = Task { await coordinator.reloadModel() }
         await gate.waitUntilStarted()
         #expect(!coordinator.canRemoveCachedModel(.smallEN))
@@ -341,15 +342,86 @@ struct ParallelModelReloadTests {
         coordinator.handleHotkeyEdge(.up(at: 0.1))
     }
 
+    @Test("Remote caches unlock after reload and remain protected while recording")
+    func remoteCacheRemoval() async throws {
+        let settings = isolatedSettings("remote-cache")
+        settings.model = .baseEN
+        let gate = ParallelTestGate()
+        let coordinator = gatedCoordinator(
+            settings: settings, gate: gate, box: CloudEngineCreationBox(), source: .remote
+        )
+        let reload = Task { await coordinator.reloadModel() }
+        await gate.waitUntilStarted()
+        #expect(coordinator.residentModel == nil)
+        #expect(!coordinator.canRemoveCachedModel(.baseEN))
+        try await coordinator.removeCachedModel(.baseEN) { _, _ in Issue.record("Deleted during reload") }
+        await gate.open()
+        await reload.value
+        #expect(coordinator.canRemoveCachedModel(.baseEN))
+        try await coordinator.removeCachedModel(.baseEN) { model, active in
+            #expect(model == .baseEN)
+            #expect(active == nil)
+        }
+        #expect(coordinator.cacheRemovalRevision == 1)
+        coordinator.handleHotkeyEdge(.down(at: 0))
+        #expect(coordinator.phase == .recording)
+        #expect(!coordinator.canRemoveCachedModel(.baseEN))
+        try await coordinator.removeUnusedCachedModels([.baseEN, .smallEN]) { _, _ in
+            Issue.record("Deleted while recording")
+        }
+        coordinator.handleHotkeyEdge(.up(at: 0.1))
+    }
+
+    @Test("Bulk cleanup protects both the resident engine and the pending local selection")
+    func protectedBatch() async throws {
+        let settings = isolatedSettings("protected-batch")
+        settings.model = .baseEN
+        let gate = ParallelTestGate()
+        await gate.open()
+        let coordinator = gatedCoordinator(settings: settings, gate: gate, box: CloudEngineCreationBox())
+        await coordinator.reloadModel()
+        settings.transcriptionSource = .remote
+        #expect(!coordinator.canRemoveCachedModel(.baseEN))
+        try await coordinator.removeCachedModel(.baseEN) { _, _ in Issue.record("Deleted resident model") }
+        settings.transcriptionSource = .onDevice
+        settings.model = .smallEN
+        try await coordinator.removeUnusedCachedModels([.baseEN, .smallEN, .largeV3Turbo]) { model, active in
+            #expect(model == .largeV3Turbo)
+            #expect(active == .smallEN)
+        }
+        #expect(coordinator.cacheRemovalRevision == 1)
+    }
+
+    @Test("A batch stops on the first failure and releases the cache for a rescan")
+    func batchFailure() async throws {
+        let settings = isolatedSettings("failed-batch")
+        let coordinator = gatedCoordinator(
+            settings: settings, gate: ParallelTestGate(), box: CloudEngineCreationBox(), source: .remote
+        )
+        do {
+            try await coordinator.removeUnusedCachedModels([.baseEN, .smallEN, .largeV3Turbo]) { model, _ in
+                if model == .smallEN { throw CocoaError(.fileWriteUnknown) }
+                #expect(model == .baseEN)
+            }
+            Issue.record("Missing removal error")
+        } catch {
+            #expect((error as? CocoaError)?.code == .fileWriteUnknown)
+        }
+        #expect(coordinator.cacheRemovalRevision == 1)
+        #expect(coordinator.canRemoveCachedModel(.largeV3Turbo))
+    }
+
     @Test("An external model change waits for a reserved cache deletion")
     func reloadDuringRemoval() async throws {
         let settings = isolatedSettings("deletion")
         settings.model = .baseEN
         let gate = ParallelTestGate()
         let box = CloudEngineCreationBox()
-        let coordinator = localCoordinator(settings: settings, gate: gate, box: box)
+        let coordinator = gatedCoordinator(settings: settings, gate: gate, box: box)
         let removal = Task {
-            try await coordinator.removeCachedModel(.smallEN) { _, _ in await gate.wait() }
+            try await coordinator.removeUnusedCachedModels([.largeV3Turbo, .smallEN]) { model, _ in
+                if model == .smallEN { await gate.wait() }
+            }
         }
         await gate.waitUntilStarted()
         #expect(coordinator.isRemovingCachedModel)

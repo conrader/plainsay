@@ -114,7 +114,7 @@ public enum OnDeviceModelStorage {
 
     public static func removeCachedModel(
         _ model: OnDeviceModel,
-        activeModel: OnDeviceModel,
+        activeModel: OnDeviceModel?,
         fileManager: FileManager = .default,
         directoryResolver: ((OnDeviceModel) -> URL?)? = nil
     ) throws {

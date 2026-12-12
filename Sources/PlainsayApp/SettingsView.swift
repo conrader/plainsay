@@ -233,6 +233,21 @@ struct SpeechSettings: View {
     @State private var editingKeyRevision = 0
     @State private var remoteConfigReloadTask: Task<Void, Never>?
 
+    @State private var listing = ModelCacheListing()
+
+    // Group progress updates so a download doesn't scan the disk on every tick.
+    private struct RefreshKey: Equatable {
+        let model: OnDeviceModel
+        let removalRevision: UInt64
+        let ready: Bool
+        let idle: Bool
+    }
+
+    private var refreshKey: RefreshKey {
+        RefreshKey(model: settings.model, removalRevision: coordinator.cacheRemovalRevision,
+                   ready: coordinator.modelState == .ready, idle: coordinator.modelState == .idle)
+    }
+
     private var currentASRAPIKey: String { _ = asrKeyRevision; return settings.apiKey(for: settings.asrProvider) }
     private var currentCleanupAPIKey: String { _ = editingKeyRevision; return settings.apiKey(for: settings.cleanupProvider) }
     private var cleanupIsConfigured: Bool { _ = editingKeyRevision; return settings.cleanupIsConfigured }
@@ -252,7 +267,9 @@ struct SpeechSettings: View {
             }
 
             if settings.transcriptionSource == .onDevice {
-                OnDeviceModelSettingsSection(settings: settings, coordinator: coordinator, onRestart: restartPlainsay)
+                OnDeviceModelSettingsSection(
+                    settings: settings, coordinator: coordinator, onRestart: restartPlainsay, listing: listing
+                )
 
                 Section {
                     Toggle("Live preview (experimental)", isOn: $settings.livePreviewEnabled)
@@ -317,6 +334,12 @@ struct SpeechSettings: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
+                }
+            }
+
+            if listing.showsSeparateSection(for: settings.transcriptionSource) {
+                Section {
+                    DownloadedModelsStorageView(settings: settings, coordinator: coordinator, listing: listing)
                 }
             }
 
@@ -447,7 +470,16 @@ struct SpeechSettings: View {
             ReplacementRulesSection(settings: settings)
         }
         .formStyle(.grouped)
-        .onChange(of: settings.transcriptionSource) { cancelRemoteConfigReload(flush: false); Task { await coordinator.reloadModel() } }
+        .task(id: refreshKey) {
+            guard !coordinator.isRemovingCachedModel else { return }
+            await listing.refresh()
+        }
+        .onChange(of: settings.model) { listing.clearRemovalError() }
+        .onChange(of: settings.transcriptionSource) {
+            listing.clearRemovalError()
+            cancelRemoteConfigReload(flush: false)
+            Task { await coordinator.reloadModel() }
+        }
         .onChange(of: settings.asrProvider) { if settings.transcriptionSource == .remote { cancelRemoteConfigReload(flush: false); Task { await coordinator.reloadModel() } } }
         .onChange(of: settings.asrModel) { if settings.transcriptionSource == .remote { scheduleRemoteConfigReload() } }
         .onChange(of: settings.asrBaseURL) { if settings.transcriptionSource == .remote, settings.asrProvider == .custom { scheduleRemoteConfigReload() } }
