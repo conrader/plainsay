@@ -33,6 +33,9 @@ p{max-width:62ch}
 .eyebrow{font-size:12px;font-weight:650;letter-spacing:.035em;margin-bottom:20px;color:var(--green)}
 .hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:58px;padding:84px 0 72px}
 .hero-copy{min-width:0}
+.hero .trust{font-size:13px;color:var(--muted);margin-top:12px;text-wrap:pretty}
+.benchmark{max-width:none;padding:22px 0;border-block:1px solid var(--line);font-size:15px;text-align:center;text-wrap:balance}
+.benchmark a{color:var(--green);font-weight:600}
 .hero .intro{font-size:18px;line-height:1.65;color:var(--muted);margin:25px 0 28px;max-width:40ch}
 .actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .brew-install{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-top:16px;padding:6px 8px 6px 12px;background:var(--white);border:1px solid var(--line);border-radius:7px}
@@ -53,7 +56,6 @@ p{max-width:62ch}
 .hud{position:absolute;bottom:-38px;left:50%;width:310px;transform:translateX(-50%) rotate(2deg);pointer-events:none}
 .product-example figcaption{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);padding-top:12px}
 .example-note{font-size:10px;color:var(--muted);text-align:right;margin-top:5px}
-.proof{display:flex;justify-content:space-between;gap:20px;padding:23px 0;border-block:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
 .section{padding:82px 0;border-bottom:1px solid var(--line)}
 .split{display:grid;grid-template-columns:1fr 1.2fr;gap:100px}
 .split>div>p:last-child{color:var(--muted);margin-top:24px;max-width:34ch}
@@ -126,13 +128,12 @@ footer{padding:30px 0;border-top:1px solid var(--line)}
 .nav-links{gap:16px}
 .nav-links>a:first-child,.nav-links>a:nth-child(3){display:none}
 .brand{font-size:18px}
-.hero{grid-template-columns:1fr;gap:52px;padding:48px 0}
-.hero h1{font-size:56px}
-.hero .intro{font-size:17px}
+.hero{grid-template-columns:1fr;gap:52px;padding:28px 0 48px}
+.benchmark{text-align:left;text-wrap:pretty}
+.hero h1{font-size:clamp(38px,11vw,56px)}
+.hero .intro{font-size:17px;margin:18px 0}
 .paper{min-height:300px;max-width:430px;margin-inline:auto}
 .product-example figcaption{flex-direction:row}
-.proof{gap:12px;font-size:11px}
-.proof span{width:45%}
 .section{padding:54px 0}
 .split,.questions{grid-template-columns:1fr;gap:32px}
 .split>div>p:last-child{max-width:100%}
@@ -154,6 +155,3 @@ h2{font-size:39px}
 .paper{transform:none}
 .hud{transform:translateX(-50%)}
 }
-
-
-.free-note{font-size:14px;font-weight:500;color:var(--green);margin-top:20px;max-width:40ch}.hero .free-note+.fine{margin-top:8px}

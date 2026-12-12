@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/logo.svg" alt="Plainsay" width="96" height="96"></p>
 <h1 align="center">Plainsay</h1>
 <p align="center"><strong>Hold a key. Speak. Release. Get text at your cursor—or safely on the clipboard.</strong><br>
-A native Mac dictation app in a 12 MB download, with Whisper, Parakeet, and Cohere running locally.<br>
+A native Mac dictation app in a 16 MB DMG. Download Whisper, Parakeet, or Cohere separately to dictate locally.<br>
 Free, open-source alternative to Wispr Flow and Superwhisper — runs on your Mac.</p>
 <p align="center">
   <a href="https://github.com/conrader/plainsay/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/conrader/plainsay?style=flat-square"></a>
@@ -12,7 +12,7 @@ Free, open-source alternative to Wispr Flow and Superwhisper — runs on your Ma
   <img alt="Apple silicon" src="https://img.shields.io/badge/Apple%20silicon-required-14161A?style=flat-square&logo=apple">
 </p>
 <p align="center"><code>brew install --cask conrader/plainsay/plainsay</code> · <a href="https://api.plainsay.app/releases/Plainsay-latest.dmg"><strong>Download the notarized DMG</strong></a></p>
-<p align="center"><strong>12 MB native app · free Local mode · no account · usage statistics off by default</strong></p>
+<p align="center"><strong>16 MB DMG · free Local mode · no account · usage statistics off by default</strong></p>
 <p align="center"><a href="https://github.com/conrader/plainsay"><strong>⭐ Star Plainsay on GitHub</strong></a>, the simplest way to help other Mac users find it.</p>
 
 <p align="center">
@@ -123,7 +123,8 @@ It is the simplest way to help more Mac users find the project.
 
 ## Why Plainsay?
 
-- **Small, native Mac app.** The current notarized DMG is about 12 MB. Plainsay
+- **Small, native Mac app.** The current notarized DMG is about 16 MB. The
+  default Parakeet Ultra model downloads separately (632.2 MB). Plainsay
   is written in Swift and stays out of the way in the menu bar.
 - **On-device speech recognition.** Parakeet Ultra is the default for its 25
   supported European languages on Apple silicon. Choose the optional Cohere
@@ -168,7 +169,7 @@ price, what stays on your Mac, what needs an account.
 
 | App | Speech processing | Free Mac usage | Paid option | License |
 |---|---|---|---|---|
-| **Plainsay** (12 MB DMG) | Local Whisper, Parakeet, or Cohere. Optional Cloud | No word/minute quotas in Local mode (up to 10 min/recording), no account | Optional Cloud: US$4/mo or US$40/yr (VAT incl.) | MIT (Mac client) |
+| **Plainsay** (16 MB DMG) | Local Whisper, Parakeet, or Cohere. Optional Cloud | No word/minute quotas in Local mode (up to 10 min/recording), no account | Optional Cloud: US$4/mo or US$40/yr (VAT incl.) | MIT (Mac client) |
 | [Wispr Flow](https://plainsay.app/vs/wispr-flow/) | Cloud transcription | 2,000 words/week on desktop (slows down at 2,000; blocked at 5,000 until weekly reset) | Pro: US$15/mo (US$12/mo annual) | Proprietary |
 | [Superwhisper](https://plainsay.app/vs/superwhisper/) | Local models (Fast/Nano/Standard free); Pro adds cloud transcription via proxy | Free catalog models | Pro: US$8.49/mo, US$84.99/yr, or US$249.99 once | Proprietary |
 | [VoiceInk](https://plainsay.app/vs/voiceink/) | Local models incl. Whisper & Parakeet; optional cloud providers | Build from source or 7-day trial of official build | Paid one-time license | GPL-3.0 |

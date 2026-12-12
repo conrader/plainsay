@@ -19,4 +19,27 @@ tbody tr:last-child>*{border-bottom:0}td a{font-size:12px;white-space:nowrap}
 .comparison-links{padding:0;list-style:none;margin:24px 0;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
 .comparison-links li{padding:17px 0;border-bottom:1px solid var(--line)}.comparison-links a{font-size:17px;font-weight:550}.comparison-links span{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 .home-comparisons h2{margin-bottom:20px}.home-comparisons>p:not(.eyebrow){color:var(--muted)}
-@media(max-width:620px){.article-hero{padding:38px 0}.article-hero .intro{font-size:17px}.article-section{padding:28px 0}.article-section h2{font-size:29px}.comparison-links{grid-template-columns:1fr}.article-section p{font-size:15px}th,td{padding:12px 14px}table{min-width:620px}.article-hero h1{font-size:43px}.comparison-page .nav-links>a:first-child{display:none}.comparison-page .nav-links>a:nth-child(2){display:none}.comparison-page .nav-links>a:last-child{display:inline-flex;white-space:nowrap}}
+.quick-comparisons{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.quick-comparisons a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--green);font-size:15px;font-weight:550}
+.quick-comparisons a:hover{background:#e9ede3}
+.article-section>.button{margin-top:20px}
+@media(max-width:620px){
+  .article-hero{padding:38px 0}
+  .article-hero .intro{font-size:17px}
+  .article-section{padding:28px 0}
+  .article-section h2{font-size:29px}
+  .comparison-links{grid-template-columns:1fr}
+  .article-section p{font-size:15px}
+  .comparison-page .nav-links>a:first-child{display:none}
+  .comparison-page .nav-links>a:nth-child(2){display:none}
+  .comparison-page .nav-links>a:last-child{display:inline-flex;white-space:nowrap}
+  .table-scroll table{min-width:540px;font-size:15px;line-height:1.55}
+  .table-scroll :is(th,td){padding:12px 10px;overflow-wrap:anywhere}
+  .table-scroll tr>:first-child{position:sticky;left:0;background:var(--white);box-shadow:1px 0 var(--line)}
+  .table-scroll thead tr>:first-child{background:#e9ede3}
+  .table-scroll a,.comparison-links a,.comparison-page .actions a{display:inline-flex;align-items:center;min-height:44px}
+  .table-scroll td a{font-size:14px;white-space:normal}
+  .comparison-page :is(.button,.brew-copy){min-height:44px;text-align:center}
+  .comparison-page .actions{gap:8px}
+  .comparison-page .article-hero h1{font-size:clamp(36px,10.5vw,43px)}
+}
