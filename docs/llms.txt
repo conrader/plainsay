@@ -90,7 +90,7 @@ compare active recording time with the samples actually captured.
 - [NVIDIA Parakeet v3 vs. Whisper on Apple Silicon Mac](https://plainsay.app/parakeet-vs-whisper-mac/): exact comparison of all 8 on-device models shipped in Plainsay v0.2.41 (Parakeet Ultra default, Parakeet TDT 0.6B v3, opt-in Cohere Transcribe 2.0 Nano & Full, and four WhisperKit models), download sizes, 14 vs. 25 vs. 99 languages, decoder prompt support, wrong-language retry, 2026-12-11 M4 benchmarks, and compiled-in SHA-256 + git-blob SHA-1 digest verification
 - [Cohere Transcribe 2.0 on Mac (Apple Silicon)](https://plainsay.app/cohere-transcribe-mac/): opt-in Cohere Transcribe 2.0 Nano (529.8 MB, 305 ms, 4.40% PL WER) and Full (4.26 GB, 1.806 s, 2.17% PL WER) on Apple silicon Macs, 14 supported languages, Apache 2.0 license, compiled-in SHA-256 verification, and honest speed-vs-accuracy guidance vs. Parakeet Ultra and WhisperKit
 - [Benchmark](https://github.com/conrader/plainsay/blob/main/BENCHMARK.md): WER and latency for both on-device engines on a public dataset, reproducible with documented build-and-run commands
-- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation, macOS Voice Control, Talon Voice, Typeless, AudioPen, Voicenotes, Vibe, Whispering, Otter.ai, Buzz, Granola, OpenWhispr, Muesli, SpeechPulse, and Letterly — including which cases we recommend a competitor for
+- [Compare Mac dictation apps](https://plainsay.app/compare/): all the main options side by side — Plainsay, Wispr Flow, superwhisper, VoiceInk, MacWhisper, Apple Dictation, Handy, FluidVoice, Spokenly, Aqua Voice, Dragon for Mac, Willow Voice, Aiko, Monologue, Hex, BetterDictation, macOS Voice Control, Talon Voice, Typeless, AudioPen, Voicenotes, Vibe, Whispering, Otter.ai, Buzz, Granola, OpenWhispr, Muesli, SpeechPulse, Letterly, Voibe, and Mumble — including which cases we recommend a competitor for
 - [Who makes Plainsay](https://plainsay.app/about/): the registered company behind the app, how to reach us, and what we publish so the privacy claims can be checked
 - [vs Wispr Flow](https://plainsay.app/vs/wispr-flow/): free desktop dictation slows at 2,000 words and stops at 5,000 until the weekly reset
 - [vs VoiceInk](https://plainsay.app/vs/voiceink/): open-source dictation, with a 7-day trial of the official build
@@ -121,6 +121,8 @@ compare active recording time with the samples actually captured.
 - [vs Muesli](https://plainsay.app/vs/muesli/): Two native Apple Silicon dictation apps, with bot-free meetings, screen history, and agent plugins in Muesli.
 - [vs SpeechPulse](https://plainsay.app/vs/speechpulse/): Free on-device Mac dictation and SpeechPulse’s one-time license for Mac and Windows.
 - [vs Letterly](https://plainsay.app/vs/letterly/): Free offline Mac dictation and Letterly’s synced voice notes, meeting recaps, and cloud rewrites.
+- [vs Voibe](https://plainsay.app/vs/voibe/): Free Mac dictation or workspace-aware Developer Mode in Cursor, VS Code, and Windsurf?
+- [vs Mumble](https://plainsay.app/vs/mumble/): Two free Mac dictation apps compared on mixed languages, AI cleanup, and telemetry.
 
 ## Translations
 
