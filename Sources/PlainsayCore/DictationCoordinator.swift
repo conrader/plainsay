@@ -96,6 +96,18 @@ public final class DictationCoordinator {
     /// Reloads form a short serial queue. This prevents an old FluidAudio
     /// cleanup from racing a newer model load through its shared Core ML cache.
     private var modelReloadTask: Task<Void, Never>?
+    private struct LocalReload: Equatable {
+        let model: OnDeviceModel
+        let languages: [String]
+        let needsCloud: Bool
+    }
+
+    private var localReload: LocalReload?
+    private var residentModel: OnDeviceModel?
+    private var cacheRemoval: Task<Void, Error>?
+    public private(set) var cacheRemovalRevision: UInt64 = 0
+    public var isRemovingCachedModel: Bool { cacheRemoval != nil }
+
     /// Prevents model lifecycle success from dismissing an unrelated,
     /// persistent microphone, hotkey, or transcription error.
     var lastErrorCameFromModelLoad = false
@@ -393,7 +405,44 @@ public final class DictationCoordinator {
         }
     }
 
+    public func canRemoveCachedModel(_ model: OnDeviceModel) -> Bool {
+        settings.transcriptionSource == .onDevice && model != settings.model &&
+            model != residentModel && modelReloadTask == nil && !phase.isBusy && !isRemovingCachedModel
+    }
+
+    public func removeCachedModel(_ model: OnDeviceModel) async throws {
+        try await removeCachedModel(model) { model, selected in
+            try OnDeviceModelStorage.removeCachedModel(model, activeModel: selected)
+        }
+    }
+
+    // Reserve the cache on the main actor before dispatching filesystem work.
+    // Even a reload initiated outside Settings must wait for deletion to finish.
+    func removeCachedModel(
+        _ model: OnDeviceModel,
+        remove: @escaping @Sendable (OnDeviceModel, OnDeviceModel) async throws -> Void
+    ) async throws {
+        guard canRemoveCachedModel(model) else { return }
+        let selected = settings.model
+        let removal = Task.detached(priority: .utility) { try await remove(model, selected) }
+        cacheRemoval = removal
+        defer {
+            cacheRemoval = nil
+            cacheRemovalRevision &+= 1
+        }
+        try await removal.value
+    }
+
+    private var requestedLocalReload: LocalReload? {
+        guard (usesInjectedEngine ? injectedSource : settings.transcriptionSource) == .onDevice else { return nil }
+        return LocalReload(model: settings.model, languages: settings.spokenLanguages, needsCloud: needsCloudAccount)
+    }
+
     public func reloadModel() async {
+        if let requested = requestedLocalReload, requested == localReload {
+            await waitForLatestReload()
+            return
+        }
         // A model/language change can arrive while Core ML is still preparing
         // the previous choice. Keep that attempt's watchdog visible until its
         // cancellation really unwinds, otherwise Settings can fall back to an
@@ -409,6 +458,7 @@ public final class DictationCoordinator {
     }
 
     private func queueModelReload(preserveProgressWhileCancelling: Bool) async {
+        localReload = requestedLocalReload
         preparedSource = nil
         modelLoadGeneration &+= 1
         let generation = modelLoadGeneration
@@ -428,24 +478,27 @@ public final class DictationCoordinator {
                   !Task.isCancelled,
                   generation == self.modelLoadGeneration
             else { return }
+            _ = await self.cacheRemoval?.result
+            guard !Task.isCancelled, generation == self.modelLoadGeneration else { return }
             if preserveProgressWhileCancelling {
                 self.applyModelState(.idle)
             }
             await self.performModelReload(generation: generation)
+            if generation == self.modelLoadGeneration {
+                self.modelReloadTask = nil
+                self.localReload = nil
+            }
         }
         modelReloadTask = reload
+        await waitForLatestReload()
+    }
 
+    private func waitForLatestReload() async {
         // A caller such as `start()` must not continue into crash recovery just
         // because its own generation was superseded. Follow the queue until the
         // latest requested model has either become ready or failed.
-        var awaitedGeneration = generation
-        var awaitedReload = reload
-        while true {
-            await awaitedReload.value
-            guard awaitedGeneration != modelLoadGeneration else { return }
-            guard let latestReload = modelReloadTask else { return }
-            awaitedGeneration = modelLoadGeneration
-            awaitedReload = latestReload
+        while let reload = modelReloadTask {
+            await reload.value
         }
     }
 
@@ -458,6 +511,7 @@ public final class DictationCoordinator {
         let previousEngine = engine
         engine = nil
         await previousEngine?.shutdown()
+        residentModel = nil
         guard !Task.isCancelled, generation == modelLoadGeneration else { return }
 
         let source = usesInjectedEngine ? injectedSource : settings.transcriptionSource
@@ -492,6 +546,10 @@ public final class DictationCoordinator {
                 self.applyReportedModelState(state)
             }
         }
+        guard !Task.isCancelled, generation == modelLoadGeneration else { return }
+        // Settings may have changed while waiting for the old engine to stop.
+        localReload = requestedLocalReload
+        residentModel = localReload?.model
         // Tests inject `makeEngine`; production goes through the factory, which
         // is the only thing that knows about remote providers.
         let engine = usesInjectedEngine

@@ -447,7 +447,6 @@ struct SpeechSettings: View {
             ReplacementRulesSection(settings: settings)
         }
         .formStyle(.grouped)
-        .onChange(of: settings.model) { if settings.transcriptionSource == .onDevice { Task { await coordinator.reloadModel() } } }
         .onChange(of: settings.transcriptionSource) { cancelRemoteConfigReload(flush: false); Task { await coordinator.reloadModel() } }
         .onChange(of: settings.asrProvider) { if settings.transcriptionSource == .remote { cancelRemoteConfigReload(flush: false); Task { await coordinator.reloadModel() } } }
         .onChange(of: settings.asrModel) { if settings.transcriptionSource == .remote { scheduleRemoteConfigReload() } }
